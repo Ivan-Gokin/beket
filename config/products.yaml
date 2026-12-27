@@ -29,15 +29,13 @@
   words: [WordPress, Joomla, Page Builder, iCagenda, Balbooa, Drupal, Magento, Adobe Commerce, TYPO3, Craft CMS, OpenCart, Bitrix, MODX, SharePoint, IIS, Internet Information Services, ASP.NET, .NET Framework, NemesIIS, PHP, phpMyAdmin,
           Adminer, Apache HTTP Server, Tomcat, Struts, nginx, NGINX, LiteSpeed, cPanel, Plesk, Node.js, React, Next.js, Laravel, Livewire, jQuery, OpenSSL, OpenJDK, Log4j, Spring Framework, Spring Boot]
 
-# Off for now. Attackers use these a lot too, so switch them on if they fit you
 - key: remote
   name: Remote support and administration
-  active: false
   words: [ScreenConnect, SimpleHelp, TeamViewer, AnyDesk, BeyondTrust, N-able, N-central, RustDesk, MeshCentral, Remote Utilities, Ivanti Endpoint Manager, Web Help Desk, Zammad, Omnissa, ConnectWise]
 - key: servers
   name: Virtualisation, backup and file servers
-  active: false
   words: [VMware, VMWare, vCenter, ESXi, Proxmox, Hyper-V, Veeam, Acronis, Synology, QNAP, Nextcloud, ownCloud, MOVEit, Serv-U, Wing FTP Server, ProFTPD, SQL Server, PostgreSQL, MySQL, MongoDB, Redis]
+# Off for now. Switch it on if you run your own telephony
 - key: phones
   name: Office telephony
   active: false

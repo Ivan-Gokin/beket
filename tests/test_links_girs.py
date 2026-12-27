@@ -193,7 +193,8 @@ def test_a_silent_requirement_is_pointed_out(store, monkeypatch):  # noqa: F811
 @pytest.mark.parametrize("title, category", [
     ("WinRAR Path Traversal", "Everyday programs"), ("Fortinet FortiMail Path Traversal", "Mail servers and webmail"), ("Fortinet FortiWeb Path Traversal", "Firewalls, VPN and routers"),
     ("Apple iOS and iPadOS SQL Injection", "Operating systems and phones"), ("Cisco IOS Cross-Site Request Forgery", "Firewalls, VPN and routers"), ("Joomla Content Editor flaw", "Websites and their components"),
-    ("Quantum CatDV Server Missing Authentication", ""), ("Hackers exploit Coinbase deposit bug", ""), ("VMware vCenter Server Improper Authentication", "")])       # virtualisation is off
+    ("Quantum CatDV Server Missing Authentication", ""), ("Hackers exploit Coinbase deposit bug", ""), ("VMware vCenter Server Improper Authentication", "Virtualisation, backup and file servers"),
+    ("ConnectWise ScreenConnect Path Traversal", "Remote support and administration"), ("Mitel MiCollab SQL Injection", "")])       # telephony is off
 def test_watched_products(title, category):
     assert girs.Requirements().product(title) == category
 
@@ -201,9 +202,9 @@ def test_watched_products(title, category):
 def test_switching_categories(tmp_path):
     for name in ("girs.yaml", "products.yaml"):
         (tmp_path / name).write_text((girs.CONFIG / name).read_text("utf-8"), "utf-8")
-    (tmp_path / "my_girs.yaml").write_text("categories: {servers: true, apps: false}\nproducts: [catdv]")
+    (tmp_path / "my_girs.yaml").write_text("categories: {phones: true, apps: false}\nproducts: [catdv]")
     needs = girs.Requirements(tmp_path)
-    assert [needs.product(t) for t in ("VMware vCenter flaw", "WinRAR flaw", "Quantum CatDV flaw")] == ["Virtualisation, backup and file servers", "", "Your own products"]
+    assert [needs.product(t) for t in ("Mitel MiCollab flaw", "WinRAR flaw", "Quantum CatDV flaw")] == ["Office telephony", "", "Your own products"]
     for bad in ("categories: {cars: true}", "categories: [servers]", "categories: {servers: maybe}"):
         (tmp_path / "my_girs.yaml").write_text(bad)
         with pytest.raises(SystemExit):
