@@ -380,6 +380,20 @@ After that the site updates itself after each collection and each change of your
 
 With your own domain, enter it under Settings > Pages and add the variable `SITE_ADDRESS`.
 
+## Build something else from the same facts
+
+`facts.json` in the `data` branch holds the facts in one file, made for other projects: `https://raw.githubusercontent.com/<you>/<repo>/data/facts.json`. It is rebuilt after every collection.
+
+| Part | One entry | Key |
+| --- | --- | --- |
+| `groups` | Names, cluster numbers, who is behind it and who says so, the fields it goes after, ways in, last seen, and the day a person approved it | A number in `clusters`, such as UAC-0050. Names differ between companies, numbers don't |
+| `reports` | Address, dates, source, groups, the fields it speaks of, tools, ATT&CK techniques, CVEs | `url` |
+
+- **Facts only.** It has no advice, no risk ratings, no controls and no report texts. What to conclude is up to the project that reads it.
+- **An empty `reviewed` means that no person has checked the group yet.** Techniques marked "found by words" come from word rules.
+- **Keep a copy** in your project and update it by a reviewed change, so a mistake here never breaks your site.
+- `schema` goes up if a field changes its meaning or disappears. New fields can appear without that.
+
 ## Change it
 
 - **Your own settings:** the `my_` files above.
@@ -402,6 +416,7 @@ Each run loads the `data` branch and saves it at the end. If you add a report wh
 | `brief/links.csv` | Every report a brief ever linked to: date, requirement, source, title and address |
 | `brief/<run>.*.md` | Every brief in both languages, and its check list |
 | `landscape/`, `cert_ua/` | Who attacks Ukraine, and CERT-UA's reports, see above |
+| `facts.json` | Groups and reports in one file for other projects, see above |
 | `landscape/techniques.csv` | The history of techniques: group, technique, date, words, report. Kept forever |
 | `reference/groups.json`, `reference/rules.json` | The last good copies of the group names, and of the links to detection rules |
 | `state/state.json` | What has been seen, and feed health |

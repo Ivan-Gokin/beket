@@ -9,7 +9,7 @@ from pathlib import Path
 
 import httpx
 
-from . import brief, cleanup, deliver, girs, knowledge, landscape, language, parse, pipeline, relations, reports, site, sources as catalog, team, topics, ttps
+from . import brief, cleanup, deliver, facts, girs, knowledge, landscape, language, parse, pipeline, relations, reports, site, sources as catalog, team, topics, ttps
 from .content import PLACE
 from .fetch import FetchError, fetch, make_client
 from .sources import load_config
@@ -115,6 +115,7 @@ def write_landscape(store, now):
     ttps.update(store, attacks, ttps.Attack(), now.date().isoformat())
     described = [{**r, "techniques": f["techniques"], "groups": (f["read"] or ([],))[0], "people": f["people"], "cves": f["cves"]}
                  for r in reports_ for f in [team.facts(r, land, techniques, links)]]
+    store.put(facts.KEY, facts.text(facts.build(land, attacks, described, topics.directory(store), now)).encode())
     return land, attacks, links, described
 
 
