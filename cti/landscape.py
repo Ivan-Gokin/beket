@@ -52,7 +52,7 @@ def load_config(folder=CONTENT):
                 raise SystemExit(f"{name}: a group needs a name, and its aim must be one of {', '.join(AIMS)}: {g}")
             if g.get("url") and not str(g["url"]).startswith("https://"):
                 raise SystemExit(f"{name}: the address of who says so must start with https://: {g}")
-            if unknown := set(g.get("hits") or []) - set(sectors):
+            if unknown := {*(g.get("hits") or []), *(g.get("not_hits") or [])} - set(sectors):
                 raise SystemExit(f"{name}: {g['name']} goes after {', '.join(sorted(map(str, unknown)))}, which is not under sectors")
             if g.get("family", "none") not in families:
                 raise SystemExit(f"{name}: the family of {g['name']} must be one of {', '.join(families)}")
@@ -195,7 +195,7 @@ class Landscape:
                         "service": cited.get("service", ""), "sure": cited.get("sure", ""), "words": cited.get("words", ""), "by": cited.get("by", ""), "url": cited.get("url", ""),
                         "aim": judged.get("aim", "unclear"), "probably": bool(judged.get("probably")), "goal": judged.get("goal", ""), "note": judged.get("note", ""), "warn": judged.get("warn", ""), "reviewed": str(judged.get("reviewed", "")),
                         "status": "active" if age <= ACTIVE else "quiet" if age <= QUIET else "dormant", "most_active": group in ranked,
-                        "path": judged.get("path", ""), "ways": judged.get("ways") or [], "hits": [k for k in self.sectors if k in said or k == "any" and k in (judged.get("hits") or [])], "victims": said, "seen": seen, "fresh": fresh[::-1],
+                        "path": judged.get("path", ""), "ways": judged.get("ways") or [], "hits": [k for k in self.sectors if k in said and k not in (judged.get("not_hits") or []) or k == "any" and k in (judged.get("hits") or [])], "victims": said, "seen": seen, "fresh": fresh[::-1],
                         "week": age <= WEEK, "new_ttp": any(now.date() - date.fromisoformat(f["date"]) <= WEEK for f in fresh),
                         "first": mine[0]["date"], "last": mine[-1]["date"], "last_url": mine[-1]["url"],
                         "year": sum(now.date() - date.fromisoformat(r["date"]) <= timedelta(days=365) for r in mine),

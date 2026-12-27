@@ -9,9 +9,9 @@ from . import knowledge, parse
 from .content import WORDS
 from .fetch import FetchError, fetch, host_allowed
 
-KEY, VERSION = "reference/read.json", 1        # VERSION goes up when the rules should read everything again
+KEY, VERSION = "reference/read.json", 2        # VERSION goes up when the rules should read everything again
 PER_RUN, PAUSE, TRIES, BIGGEST = 12, 2, 3, 40_000_000
-VICTIM, DISGUISE, NO_VICTIM = WORDS("victim"), WORDS("disguise"), WORDS("not_victims")
+VICTIM, DISGUISE, NO_VICTIM, HOME, ABROAD = (WORDS(name) for name in ("victim", "disguise", "not_victims", "home", "abroad"))
 SHOWN = 170         # characters of the sentence
 
 
@@ -20,7 +20,7 @@ def victims_in(title, text, about=None):
     out = {}
     plain = re.sub(r"\.(?=\S)", "\u00b7", f"{title}\n{text}")          # dots inside names and addresses end no sentence
     for sentence in re.split(r"(?<=[.!?;])\s+|\n", plain):
-        if len(sentence) > 900 or not VICTIM.search(sentence) or DISGUISE.search(sentence) or NO_VICTIM.search(sentence) or about and not about(sentence):
+        if len(sentence) > 900 or not VICTIM.search(sentence) or DISGUISE.search(sentence) or NO_VICTIM.search(sentence) or ABROAD.search(sentence) and not HOME.search(sentence) or about and not about(sentence):
             continue
         for field, words in knowledge.SECTORS.items():
             if field not in out and (m := words.search(sentence)):

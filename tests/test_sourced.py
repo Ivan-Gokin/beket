@@ -19,6 +19,8 @@ NOW = datetime(2026, 12, 27, tzinfo=timezone.utc)
     ("Листи нібито від міністерства надіслано бухгалтерам.", set()),                                            # unclear who is who, so nothing is claimed
     ("We recommend that hospitals protect themselves against such attacks.", set()),
     ("Hospitals are important. The malware steals files.", set()),                                              # no sentence says that they were hit
+    ("Hackers used the same virus to attack hospitals in Romania.", set()), ("They attacked hospitals in Romania and Ukraine.", {"health"}),
+    ("Енергетична інфраструктура вразлива до атак в умовах обстрілів.", set()),
     ("The report was prepared together with banks against fraud.", set()),
 ])
 def test_only_a_sentence_that_names_the_target_counts(text, want):
@@ -70,4 +72,7 @@ def test_a_person_can_add_a_field_with_its_report(tmp_path):
     (tmp_path / "tools.yaml").write_text("kinds: {}\ntools: []")
     land = landscape.Landscape(topics.Rules([], [], []), tmp_path)
     [g] = land.table(land.rows(LocalStore(tmp_path / "d")), NOW)
-    assert g["hits"] == ["any", "health"] and g["victims"]["health"]["url"] == "https://v.example/1"
+    assert g["hits"] == ["any", "health"]
+    (tmp_path / "my_landscape.yaml").write_text("groups: [{name: X, not_hits: [health]}]")          # the rule was wrong, says a person
+    assert landscape.Landscape(topics.Rules([], [], []), tmp_path).table(land.rows(LocalStore(tmp_path / "d")), NOW)[0]["hits"] == ["any"]
+    assert g["victims"]["health"]["url"] == "https://v.example/1"

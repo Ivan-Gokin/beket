@@ -26,7 +26,7 @@ KEY, TABLE = f"{PLACE.folder}/reports.jsonl", f"{PLACE.folder}/reports.csv"
 BIGGEST = 60_000_000            # screenshots are embedded in the page
 PER_RUN, PAGES_PER_RUN, PAUSE = 15, 10, 2
 RECENT = timedelta(days=14)
-FACTS = 3                       # goes up when facts() stores something new
+FACTS = 4                       # goes up when facts() stores something new
 CELL = 32_000                   # a spreadsheet cell holds 32,767 characters
 
 STATED = re.compile(r"\bT1\d{3}(?:\.\d{3})?\b")
@@ -104,7 +104,7 @@ def facts(r, land, techniques, links):
 
 def digest(r, land, techniques, links):
     """The row without its text."""
-    return {**{k: v for k, v in r.items() if k != "text"}, "facts": facts(r, land, techniques, links)}
+    return {**{k: v for k, v in r.items() if k != "text"}, **({"read": FACTS} if "text" in r else {}), "facts": facts(r, land, techniques, links)}
 
 
 def strip(store, land, techniques, links):
@@ -137,7 +137,7 @@ def read_archive(store, state, client, sleep, run_id, now, digest=None):
     at = state.setdefault(PLACE.folder, {"page": 0, "done": False, "missed": []})
     if at.get("facts") != FACTS:        # the program wants to know more than it once stored: read the archive again, bit by bit
         at.update(page=0, done=False, facts=FACTS)
-    have, new = {r["id"] for r in saved(store) if "text" in r or "victims" in r["facts"]}, []
+    have, new = {r["id"] for r in saved(store) if "text" in r or r.get("read") == FACTS}, []
     try:
         for turn in range(1 if at["done"] else PAGES_PER_RUN):
             page = at["page"] if turn else 0        # always look at the newest first

@@ -193,6 +193,9 @@ New groups and new tools appear in the weekly brief under GIR-1.
 - **Evidence:** every line rests on a report. A vendor's report counts if it describes an attack on Ukraine in its title or opening, or at least three times. "Ukraine arrests...", "countries that support Ukraine" and groups that attack others don't count.
 - **Starting point:** `content/landscape.yaml` holds reports from November 2024 to October 2026. It was drafted with AI and nobody has reviewed it yet.
 - **Picks its victims, or attacks anyone:** this is a person's judgement, kept in the same file. A new group is listed as "Not judged yet", and the check list asks you to decide.
+- **Who is behind a group** is what a named source says, with a link. If companies disagree, both views stand there. We don't weigh them.
+- **Whom it goes after** is what reports say too. A field counts only if a report has a sentence that names it as a target; the sentence and the address stay with it. Sentences about masks ("posing as a ministry"), advice and other countries don't count. The `hits` in `landscape.yaml` are only a draft and aren't shown. Vendor reports of the starting list are opened once for this.
+  - To add a field, give the report in `my_landscape.yaml` a list: `hits: [health]`. To drop a wrong one, give the group `not_hits: [health]`.
 - **Status:** active means reported in the last 6 months, quiet up to 18 months, dormant after that. It shows who is written about, not who attacks most. CERT-UA's own ranking, marked ★, covers that, but it must be updated by hand twice a year; the page always shows its period.
 - **Not here yet:** `elsewhere` in the same file lists threats that no report in the list ties to Ukraine, but that could work here. A threat leaves it by itself once a report names it in Ukraine.
 
@@ -212,7 +215,7 @@ New groups and new tools appear in the weekly brief under GIR-1.
 Each group has one line in `content/landscape.yaml`:
 
 - `path` says how it gets in and what it does next.
-- `hits` lists the types of organisation its reports name, such as `finance` or `health`. `any` means everyone. The types are in the same file, under `sectors`, and you can add your own.
+- `hits` is a draft of the types of organisation, such as `finance` or `health`; the site shows only those that a report names. `any` means everyone. The types are in the same file, under `sectors`, and you can add your own.
 
 A filter for banks shows the groups with `finance` first, then those with `any`. The rest have no report that ties them to banks. That lowers the odds, but doesn't rule them out.
 
