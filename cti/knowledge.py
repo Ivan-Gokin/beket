@@ -67,12 +67,15 @@ def check(groups, folder=CONTENT):
             raise SystemExit(f"landscape.yaml: {g['name']} has ways that ways.yaml doesn't describe: {', '.join(sorted(unknown))}")
 
 
-def sector_words(folder=None):
-    words = WORDS.data.get("sectors") or {}
-    return {k: pattern("|".join(v), f"rules.yaml, sectors, {k}", re.I) for k, v in words.items()}
+def sector_words(short=False):
+    """{field: its words}. short: with the short forms that count only in a sentence about victims."""
+    words, more = WORDS.data.get("sectors") or {}, (WORDS.data.get("sectors_short") or {}) if short else {}
+    if unknown := set(more) - set(words):
+        raise SystemExit(f"rules.yaml: sectors_short names fields that sectors doesn't have: {', '.join(sorted(unknown))}")
+    return {k: pattern("|".join(v + more.get(k, [])), f"rules.yaml, sectors, {k}", re.I) for k, v in words.items()}
 
 
-SECTORS = sector_words()
+SECTORS, VICTIM_SECTORS = sector_words(), sector_words(True)
 
 
 def sectors_in(title, text, opening=1500):

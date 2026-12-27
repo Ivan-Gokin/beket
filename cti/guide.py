@@ -92,7 +92,7 @@ class Guide:
 <p class="s">{self.t("stays-here")}</p>{turn(1)}</section>
 <section id="s2" class="step"><h2>{self.t("step-2")}</h2><p class="text sum" id="sum2" data-named="{self.t("sum-named")}" data-none="{self.t("sum-none")}" data-any="{self.t("sum-any")}" data-silent="{self.t("sum-silent")}"></p>
 <table class="t"><thead><tr>{self.group_head()}</tr></thead><tbody data-rank="groups" data-most="6">
-{self.group_rows()}</tbody></table>{self.more()}{self.known()}{turn(2)}</section>
+{self.group_rows()}</tbody></table>{self.more()}{f'<p class="s">{self.starred()}</p>' if self.starred() else ""}{self.known()}{turn(2)}</section>
 <section id="s3" class="step"><h2>{self.t("step-3")}</h2>{self.plan() if self.page_ok("plan") else ""}{self._techniques_part()}{f'<details class="fold"{"" if self.heat or self.page_ok("plan") else " open"}><summary>{self.t("ways-plain")}</summary>{self._ways()}</details>' if self.page_ok("watch") else f'<p class="text">{self.t("watch-later")}</p>'}{self._tools_seen() if self.page_ok("tools") else ""}{self._flaws()}{turn(3)}</section>
 <section id="s4" class="step"><h2>{self.t("step-4")}</h2><p class="text">{self.t("reports-note")}</p>{self._reports()}
 <p class="text"><button type="button" class="link" id="copy" data-done="{self.t("copied")}" hidden>{self.t("copy-link")}</button></p>{turn(4)}</section>

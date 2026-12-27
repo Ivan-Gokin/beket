@@ -145,7 +145,7 @@ reports:
   - {date: 2025-08-04, source: CERT-UA, groups: [UAC-0099], tools: [MATCHBOIL, MATCHWOK, DRAGSTARE], url: "https://cert.gov.ua/article/6284949"}
   - {date: 2025-07-17, source: CERT-UA, groups: [UAC-0001], sure: medium, tools: [LAMEHUG], url: "https://cert.gov.ua/article/6284730"}
   - {date: 2025-06-21, source: CERT-UA, groups: [UAC-0001], tools: [BEARDSHELL, COVENANT, SLIMAGENT], url: "https://cert.gov.ua/article/6284080"}
-  - {date: 2025-05-27, source: "Microsoft on Void Blizzard", title: "Void Blizzard targets critical sectors for espionage", groups: [Void Blizzard], hits: [education], url: "https://www.microsoft.com/en-us/security/blog/2025/05/27/new-russia-affiliated-actor-void-blizzard-targets-critical-sectors-for-espionage/"}
+  - {date: 2025-05-27, source: "Microsoft on Void Blizzard", title: "Void Blizzard targets critical sectors for espionage", groups: [Void Blizzard], url: "https://www.microsoft.com/en-us/security/blog/2025/05/27/new-russia-affiliated-actor-void-blizzard-targets-critical-sectors-for-espionage/"}
   - {date: 2025-04-06, source: CERT-UA, groups: [UAC-0226], tools: [GIFTEDCROOK], url: "https://cert.gov.ua/article/6282946"}
   - {date: 2025-04-01, source: CERT-UA, groups: [UAC-0219], tools: [WRECKSTEEL], url: "https://cert.gov.ua/article/6282902"}
   - {date: 2025-03-18, source: CERT-UA, groups: [UAC-0200], tools: [DCRat], url: "https://cert.gov.ua/article/6282737"}

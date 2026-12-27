@@ -291,8 +291,7 @@ class Site(guide.Guide):
         title = self.t("chart-title", n=n, groups=self.counted(n, "groups"), m=reports, reports=self.counted(reports, "reports"))
         body = f'''<div class="w top"><h1>{self.t("home-title")}</h1><div><p>{self.t("home-intro")}</p><a class="go" href="{self.link("start")}">{self.t("home-go")}</a></div></div>
 <ol class="w path">{"".join(f"<li><b>{self.t(f'step-{k}')}</b></li>" for k in (1, 2, 3, 4))}</ol>''' if self.table else self.top(self.set["name"][self.lang], self.t("description") + (f". <b>{self.t('soon')}</b>" if self.empty() else ""))
-        star = next(iter(self.land.ranking[-1:]), None)
-        marked = f'<span style="display:block">★ {self.t('most-active')}, <a href="{_url(star["url"])}">{_(self.say(star["period"]))}, {_(self.by(star["source"]))}</a></span>' if star and any(g["most_active"] for g in self.table) else ""
+        marked = f'<span style="display:block">{self.starred()}</span>' if self.starred() else ""
         body += f'''<section class="w chart"><h2>{title}</h2><p class="text">{self.t('chart-intro')}</p><div class="legend">{legend}{marked}</div>
 {lanes}<div class="lane axis"><b></b><div>{axis}</div></div>
 <p class="text">{self.t('chart-gap')} <a href="{self.link('groups')}"><b>{self.t('chart-more')}</b></a></p></section></div>
@@ -307,6 +306,11 @@ class Site(guide.Guide):
 <p><b>{self.t('how-tracking-title')}</b> {self.t('how-tracking')}</p></div></section>
 '''
         return self.shell("index", self.set["name"][self.lang], body, hot=True)
+
+    def starred(self):
+        """What the star means, with its source."""
+        star = next(iter(self.land.ranking[-1:]), None)
+        return f'★ {self.t("most-active")}, <a href="{_url(star["url"])}">{_(self.say(star["period"]))}, {_(self.by(star["source"]))}</a>' if star and any(g["most_active"] for g in self.table) else ""
 
     def group_rows(self):
         """One table row a group, for the landscape and for the guide."""
@@ -353,7 +357,7 @@ class Site(guide.Guide):
 <span class="count" id="count" aria-live="polite" data-form="{self.t('n-of-all-groups')}"></span></div>
 <p class="text" id="typical" hidden>{self.t('typical-note')}</p>
 <p class="text" id="chosen" hidden>{self.t('chosen-note')}</p>
-<table class="t" id="list"><thead><tr>{self.group_head()}</tr></thead>
+{f'<p class="s">{self.starred()}</p>' if self.starred() else ""}<table class="t" id="list"><thead><tr>{self.group_head()}</tr></thead>
 <tbody>
 {rows}</tbody></table>
 <p class="text" id="quiet" hidden>{self.t('quiet-period')} {reset(self.t('show-all-groups'))}</p>

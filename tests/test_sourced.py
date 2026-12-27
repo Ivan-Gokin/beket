@@ -86,6 +86,10 @@ def test_victims_named_in_passing():
     assert said("Група атакує органи місцевого самоврядування та військові формування.") == {"local", "defence"}
     assert not said("Attackers sent Remote Utilities to victims in Ukraine.")
     assert not said("It targets healthcare sectors and hospitals, primarily in Europe and North America.")
+    assert said("The campaign targeted Ukrainian government administration and defense organizations.") == {"state", "defence", "arms"}      # the vendor doesn't say which
+    assert said("COBA targets Ukrainian defense and government organizations.") == {"state", "defence", "arms"}
+    assert said("It compromised organizations in Ukraine in multiple sectors, including education, transportation, and defense.") == {"education", "industry", "defence", "arms"}
+    assert not said("Attackers post on social media and use defense evasion against Ukraine.")
     assert not said("Кібератаки проводить угрупування так званих 'чорних нотаріусів'.")                 # the attackers, not the victims
     assert not said("На відміну від UAC-0002, що атакує критичну інфраструктуру, створено окремий ідентифікатор.")
 

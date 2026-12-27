@@ -243,6 +243,17 @@ sectors:
   civil: ['journalists?\b', 'media (?:outlet|organi[sz]ation|compan)\w*', '\bNGOs?\b', 'non-?profits?\b', 'think tanks?', 'activists?\b', 'human rights', 'журналіст\w*', 'громадськ\w+ організац\w*', 'засоб\w+ масової інформації', '\bЗМІ\b']
   industry: ['manufactur(?:er|ers|ing)\b', 'logistics', 'transport(?:ation)?\b', 'railway\w*', 'airlines?\b', 'airports?\b', 'shipping compan\w+', 'agricultur\w*', 'автомобільн\w+', 'логісти\w*', 'транспорт\w*', 'виробництв\w*', 'аграрн\w*', 'залізниц\w*']
 
+# Short forms that vendors use in lists of victims ("education, media and defense"). They count only inside a sentence about victims.
+# "Defense" alone can mean the forces or the industry, and vendors don't say which, so it counts for both
+sectors_short:
+  state: ['government(?:al)? administration', 'government(?=[,;]| and\b)']
+  defence: ['defen[cs]e(?=[,;.]|$| and government| organi[sz]ation| entit| bod(?:y|ies)\b| institution)', '\bmilitary (?:and|infrastructure)\b']
+  arms: ['defen[cs]e(?=[,;.]|$| and government| organi[sz]ation| entit| bod(?:y|ies)\b| institution)', 'design bureaus?', 'конструкторськ\w+ бюро']
+  education: ['\beducation(?=[,;.]|$| and\b)', 'academia']
+  civil: ['(?<!social )\bmedia(?=[,;]| and\b)']
+  telecom: ['telecommunications?']
+  health: ['healthcare']
+
 # Who the victims are. A field counts for a group only if a sentence of a report names it together with one of these words...
 victim: ['target\w*', 'attack(?:ed|ing)\b', 'attacks? (?:on|against)', '\bagainst\b', 'victims?\b', 'aimed at', 'compromis\w+', 'infect\w+', 'breach\w*', 'focus\w* on', 'spied on', 'hit(?:s|ting)?\b', 'struck', 'sent to', 'атак\w*', 'проти\b', 'у відношенні', 'стосовно', 'спрямован\w*', 'жертв\w*', 'уражен\w*', 'об.єкт\w* (?:атак|зацікавлен)\w*', 'надісла\w*', 'розсила\w*', 'адресован\w*']
 # ... and without one of these, because then the field may be a mask of the attacker and not the victim
