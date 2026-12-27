@@ -3,15 +3,19 @@ name: collect
 on:
   schedule:
     - cron: "17 5 * * *"    # twice a day, because busy feeds drop items within a day
-    - cron: "17 15 * * *"   # the first run after Monday begins also publishes the weekly brief
+    - cron: "17 15 * * *"
+    # Shortly before the weekly brief, see "brief" in my_settings.yaml. GitHub counts in UTC, so there is one line for summer time and one for winter time.
+    # The program knows which one is right; the other only collects. If both are missed, the next run writes the brief.
+    - cron: "41 10 * * 4"
+    - cron: "41 11 * * 4"
   workflow_dispatch:
     inputs:
       task:
         description: What to do
         type: choice
-        default: collect and publish a brief now
+        default: brief on the last 7 days
         options:
-          - collect and publish a brief now
+          - brief on the last 7 days
           - collect only
           - check feeds
           - remove stored texts
@@ -56,7 +60,7 @@ jobs:
         id: collect
         if: inputs.task != 'check feeds' && inputs.task != 'remove stored texts'
         env:
-          PUBLISH: ${{ inputs.task == 'collect and publish a brief now' && '--brief' || github.event_name == 'schedule' && '--weekly' || '' }}
+          PUBLISH: ${{ inputs.task == 'brief on the last 7 days' && '--brief' || github.event_name == 'schedule' && '--weekly' || '' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           HEARTBEAT_URL: ${{ secrets.HEARTBEAT_URL }}

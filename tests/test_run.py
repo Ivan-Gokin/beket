@@ -1,12 +1,13 @@
 import json
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import httpx
 import pytest
 
 from cti import __main__ as cli
-from cti import brief, girs, pipeline
+from cti import brief, cleanup, girs, pipeline
 from cti.fetch import FetchError, make_client
 from cti.store import LocalStore, open_store
 
@@ -132,8 +133,44 @@ def test_a_title_cannot_inject_a_link():
 def test_one_brief_a_week():
     at = lambda d, h=5: datetime(2026, 12, d, h, tzinfo=timezone.utc)
     sent = lambda d, h=5: {"last_brief": f"{at(d, h):%Y%m%dT%H%M%SZ}"}
-    assert brief.due({}, at(24)) and brief.due(sent(24), at(28)) and brief.due(sent(20), at(23))       # 28 and 21 December are Mondays
-    assert not brief.due(sent(24), at(27, 23)) and not brief.due(sent(28), at(28, 17)) and not brief.due(sent(28), at(31))
+    due = lambda last, now: brief.due(last, now, (0, time(6), timezone.utc))
+    assert due({}, at(24)) and due(sent(24), at(28, 6)) and due(sent(20), at(23))       # 28 and 21 December are Mondays
+    assert not due(sent(24), at(27, 23)) and not due(sent(24), at(28, 5)) and not due(sent(28, 6), at(28, 17)) and not due(sent(28, 6), at(31))
+
+
+def test_thursday_at_two_in_summer_and_in_winter():
+    """The schedule has a run for each. Only the right one may write the brief."""
+    cadence = (3, time(14), ZoneInfo("Europe/Paris"))
+    utc = lambda *a: datetime(*a, tzinfo=timezone.utc)
+    last = lambda d: {"last_brief": f"{d - timedelta(days=7):%Y%m%dT%H%M%SZ}"}
+    winter, summer = utc(2026, 12, 31, 12, 41), utc(2027, 7, 1, 11, 41)
+    assert brief.due(last(winter), winter, cadence) and not brief.due(last(winter), winter - timedelta(hours=1), cadence)
+    assert brief.due(last(summer), summer, cadence) and brief.due(last(summer), summer + timedelta(hours=4), cadence)          # late, but not lost
+    done = {"last_brief": f"{summer:%Y%m%dT%H%M%SZ}"}
+    assert not brief.due(done, summer + timedelta(hours=1), cadence) and not brief.due(done, summer + timedelta(days=6, hours=23), cadence)
+
+
+@pytest.mark.parametrize("text, want", [("", (0, time(6))), ('brief: {day: Thursday, time: "14:00"}', (3, time(14))), ("brief: {day: thursday, time: 14:00}", (3, time(14))),
+                                        ("brief: {day: thu}", None), ('brief: {time: "25:00"}', None), ("brief: thursday", None), ("brief: {hour: 4}", None)])
+def test_the_cadence_setting(tmp_path, text, want):
+    (tmp_path / "my_settings.yaml").write_text(text)
+    if want:
+        assert cleanup.load_cadence(tmp_path)[:2] == want
+    else:
+        with pytest.raises(SystemExit, match="brief takes a day"):
+            cleanup.load_cadence(tmp_path)
+
+
+def test_a_brief_on_demand_leaves_the_weekly_one_alone(store, web):
+    """It covers 7 days even if the last weekly one is older, and the next weekly one still starts where the last weekly one ended."""
+    weekly = "20261217T114100Z"
+    with make_client(httpx.MockTransport(web)) as client:
+        run_id, _ = pipeline.run(store, client, SOURCES, frozenset(), now=NOW + timedelta(days=5), sleep=lambda s: None)
+        pipeline.save_state(store, {**pipeline.load_state(store), "last_brief": weekly})
+        cli.publish_brief(store, client, SOURCES, run_id, True)
+        assert pipeline.load_state(store)["last_brief"] == weekly and store.get(f"brief/{run_id}.uk.md").decode().startswith("# Тижневий огляд, 22.12.2026 - 29.12.2026")
+        cli.publish_brief(store, client, SOURCES, run_id)
+        assert pipeline.load_state(store)["last_brief"] == run_id and store.get(f"brief/{run_id}.uk.md").decode().startswith("# Тижневий огляд, 17.12.2026 - 29.12.2026")
 
 
 def test_second_run_adds_only_new_items(store, web):
@@ -274,7 +311,7 @@ def test_real_config_is_complete():
             assert (s["section"] in brief.SECTIONS and s["article"] != "post") or (s["section"], s["article"]) == ("social", "post")
 
 
-@pytest.mark.parametrize("flags, last, published", [([], "", 0), (["--weekly"], "20261221T051700Z", 0), (["--weekly"], "20261220T051700Z", 1), (["--brief"], "20261221T051700Z", 1)])
+@pytest.mark.parametrize("flags, last, published", [([], "", 0), (["--weekly"], "20261221T051700Z", 0), (["--weekly"], "20261216T051700Z", 1), (["--brief"], "20261221T051700Z", 1)])
 def test_when_a_run_publishes(store, monkeypatch, flags, last, published):
     calls = []
     monkeypatch.setattr(cli, "open_store", lambda: store)
@@ -312,8 +349,18 @@ def test_links_outlive_the_brief(store, web, monkeypatch):
     assert "https://blog.test/party" not in {r["url"] for r in links()}         # collected, but no brief mentioned it
     before = links()
     publish(NOW + timedelta(days=500))
-    assert links()[:len(before)] == before and len({r["url"] for r in links()}) == len(links())
+    assert links()[:len(before)] == before and len({(r["brief"], r["url"]) for r in links()}) == len(links())
     assert len([k for k in store.list("brief/") if k.endswith(".uk.md")]) == 1 and store.list("items/year=2026") == []
+
+
+def test_a_weekly_brief_keeps_its_links_after_one_on_demand(store, web):
+    """The site shows a report only if an approved brief linked to it. A draft nobody approved must not claim it."""
+    with make_client(httpx.MockTransport(web)) as client:
+        for days, on_demand in ((0, True), (1, False)):
+            run_id, _ = pipeline.run(store, client, SOURCES, frozenset(), now=NOW + timedelta(days=days), sleep=lambda s: None)
+            cli.publish_brief(store, client, SOURCES, run_id, on_demand)
+    rows = [line for line in store.get(brief.LINKS).decode().splitlines() if "https://blog.test/new" in line]
+    assert [r[:10] for r in rows] == ["2026-12-24", "2026-12-25"]
 
 
 def test_the_brief_leads_to_the_fix(store, web, monkeypatch):

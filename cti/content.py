@@ -5,6 +5,7 @@ content/ next to the engine, or wherever CTI_CONTENT points. Everything collecte
 import os
 import re
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import yaml
 
@@ -43,6 +44,10 @@ class Place:
         self.code, self.country, self.adjective = country["code"], country["name"], country["adjective"]
         self.team, self.language, self.hosts, self.folder, self.about = team["name"], team["language"], team["hosts"], team["folder"], team["about"]
         self.list, self.article, self.page, self.report_name = team["list"], team["article"], team["page"], team["report_name"]
+        try:
+            self.zone = ZoneInfo(country.get("zone", "UTC"))
+        except (KeyError, ValueError, OSError, TypeError):
+            raise SystemExit("place.yaml: zone must be a time zone, such as Europe/Paris") from None
         self.old_columns = team.get("old_columns") or {}
         self.report = pattern(team["report"], "place.yaml, team: report")                      # its first group is the number
         self.number = pattern(rf"(?:{team['cluster']})\b", "place.yaml, team: cluster")         # a cluster's number, such as ABC-0001

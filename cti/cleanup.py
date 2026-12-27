@@ -1,17 +1,18 @@
 """Delete stored data once it is no longer needed. Runs by itself after each weekly brief."""
 import logging
 import re
-from datetime import timedelta
+from datetime import time, timedelta
 
 import yaml
 
 from .language import LANGUAGES
 from .pipeline import run_time
-from .content import CONTENT
+from .content import CONTENT, PLACE
 
 log = logging.getLogger("cti")
 KEEP = {"raw": 30, "added": 365, "tables": 400, "briefs": 400, "landscape": "forever"}        # days
 LEAST = 30
+DAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 MOST_AT_ONCE = 2000
 RUN = r"(?P<run>\d{8}T\d{6}Z)"
 # Only files with exactly these names are ever deleted. State, the inbox and anything unknown are not touched.
@@ -28,8 +29,8 @@ def load_settings(folder=CONTENT):
         settings = (yaml.safe_load(path.read_text("utf-8")) if path.is_file() else None) or {}
     except yaml.YAMLError as err:
         raise SystemExit(f"my_settings.yaml is not valid YAML: {err}") from None
-    if not isinstance(settings, dict) or set(settings) - {"keep_days", "language"} or not isinstance(settings.get("keep_days") or {}, dict):
-        raise SystemExit("my_settings.yaml takes two settings, keep_days and language")
+    if not isinstance(settings, dict) or set(settings) - {"keep_days", "language", "brief"} or not isinstance(settings.get("keep_days") or {}, dict):
+        raise SystemExit("my_settings.yaml takes keep_days, language and brief")
     if settings.get("language", "en") not in LANGUAGES:
         raise SystemExit(f"my_settings.yaml: language is one of {', '.join(LANGUAGES)}")
     mine = settings.get("keep_days") or {}
@@ -41,6 +42,22 @@ def load_settings(folder=CONTENT):
 
 def load_keep(folder=CONTENT):
     return load_settings(folder)[0]
+
+
+def load_cadence(folder=CONTENT):
+    """(weekday, time, time zone) of the weekly brief."""
+    load_settings(folder)
+    path = folder / "my_settings.yaml"
+    brief = ((yaml.safe_load(path.read_text("utf-8")) if path.is_file() else None) or {}).get("brief") or {}
+    wrong = SystemExit("my_settings.yaml: brief takes a day, such as thursday, and a time, such as \"14:00\"")
+    if not isinstance(brief, dict) or set(brief) - {"day", "time"}:
+        raise wrong
+    day, at = str(brief.get("day", DAYS[0])).lower(), brief.get("time", "06:00")
+    if type(at) is int:         # YAML reads 14:00 without quotes as 840
+        at = f"{at // 60:02d}:{at % 60:02d}"
+    if day not in DAYS or not re.fullmatch(r"([01]?\d|2[0-3]):[0-5]\d", str(at)):
+        raise wrong
+    return DAYS.index(day), time(*map(int, at.split(":"))), PLACE.zone
 
 
 def old_files(store, state, now, keep):

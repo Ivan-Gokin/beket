@@ -7,7 +7,7 @@ import csv
 import io
 import re
 from collections import Counter
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 import httpx
@@ -23,6 +23,7 @@ from .pipeline import RECENT, read_tables, run_time
 from .sources import TOPIC
 
 WEEK, SHORT_WEEK = timedelta(days=7), timedelta(days=5)
+LEAD = timedelta(minutes=30)       # a run this long before the time of the brief already writes it, because GitHub often starts late
 LINKS, COLUMNS = "brief/links.csv", ("brief", "requirement", "published", "source", "title", "url")
 KEV_LIMIT, ANSWER_LIMIT, REPORT_LIMIT = 25, 5, 15
 REVIEW_LIMIT = SOCIAL_LIMIT = 15
@@ -31,18 +32,29 @@ WITH_TITLES = ("kev", "epss", "people", "supply", "mass", "shared")       # thes
 SECTIONS = ("kev", "manual", "alerts", "research", "news")
 
 
-def due(state, now):
-    """One brief a week, from Monday 00:00 UTC. A run that failed or was skipped is made up for by the next one."""
-    monday = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
-    return state.get("last_brief", "") < f"{monday:%Y%m%dT%H%M%SZ}"
+def due(state, now, cadence):
+    """One brief a week, on the day and time in my_settings.yaml. A run that failed or was skipped is made up for by the next one."""
+    day, time, zone = cadence
+    here = (now + LEAD).astimezone(zone)
+    slot = datetime.combine(here.date() - timedelta(days=(here.weekday() - day) % 7), time, zone)
+    if slot > here:
+        slot = datetime.combine(slot.date() - WEEK, time, zone)
+    return state.get("last_brief", "") < f"{slot.astimezone(timezone.utc) - LEAD:%Y%m%dT%H%M%SZ}"
+
+
+def period(state, run_id, on_demand=False):
+    """The state as this brief should see it. The weekly one covers the time since the last weekly one. One on demand covers the last 7 days,
+    and so does a weekly one that would cover less than 5."""
+    now, last = run_time(run_id), state.get("last_brief", "")
+    if last and (on_demand or now - run_time(last) < SHORT_WEEK):
+        return {**state, "last_brief": f"{now - WEEK:%Y%m%dT%H%M%SZ}", "seven_days": True}
+    return state
 
 
 def week(store, state, run_id):
-    """Everything collected since the last brief, or in the last 7 days if that one is younger than 5."""
+    """Everything collected in the period."""
     now, last = run_time(run_id), state.get("last_brief", "")
-    if last and now - run_time(last) < SHORT_WEEK:        # an extra brief in between doesn't leave the weekly one half empty
-        last = f"{now - WEEK:%Y%m%dT%H%M%SZ}"
-    oldest = now - (RECENT if last else WEEK)
+    oldest = now - (RECENT if last and not state.get("seven_days") else WEEK)
     items = {i["item_id"]: i for i in read_tables(store, "items", last)
              if i["section"] == "manual" or i["published_at"] is None or i["published_at"] >= oldest}
     return now, last, items
@@ -156,11 +168,11 @@ def build(store, state, run_id, needs, lang="en", attackers=None, attacks=(), de
 
 
 def remember(store, state, run_id, content, attacks=()):
-    """Add each report the brief links to, once, to a list that is never deleted. It outlives the brief and the tables."""
+    """Add each report the brief links to, once a day, to a list that is never deleted. It outlives the brief and the tables. The day matters: the site shows only what an approved brief linked to."""
     _now, _last, items = week(store, state, run_id)
     shown = {url for _h, _i, parts in content["sections"] for _q, lines in parts for _t, url in lines if url}
     old = list(csv.DictReader(io.StringIO((store.get(LINKS) or b"").decode())))
-    known = {r["url"] for r in old}
+    known = {r["url"] for r in old if r["brief"] == f"{_now:%Y-%m-%d}"}
     new = {r["url"]: ("GIR-1", r["date"], r["source"], r["title"], r["url"]) for r in attacks}
     new.update({i["url"]: (i.get("gir") or "", f"{i['published_at']:%Y-%m-%d}" if i["published_at"] else "", i["source_id"], i["title"], i["url"]) for i in items.values()})
     out = io.StringIO()

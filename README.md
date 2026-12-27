@@ -68,7 +68,7 @@ The first run can take several minutes, because every recent article is new. `re
 ## Run it on a schedule
 
 1. **Copy:** make your copy as described above.
-2. **Test:** open Actions > collect > Run workflow and choose *check feeds*. Some sites block GitHub's servers, so remove or replace any feed that fails there. Then run *collect and publish a brief now*.
+2. **Test:** open Actions > collect > Run workflow and choose *check feeds*. Some sites block GitHub's servers, so remove or replace any feed that fails there. Then run *brief on the last 7 days*.
 3. **Switch on:** open Settings > Secrets and variables > Actions > Variables and add `COLLECT` with the value `on`.
 
 That is all it needs. Two extras are optional; their values go to Secrets on the same page:
@@ -78,7 +78,7 @@ That is all it needs. Two extras are optional; their values go to Secrets on the
 | The brief in Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Create a bot with @BotFather and send it a message. Open `https://api.telegram.org/bot<TOKEN>/getUpdates` to find your chat ID |
 | A warning if the schedule stops | `HEARTBEAT_URL` | Create a check at a service such as healthchecks.io that expects a ping every 12 hours, with 3 hours of grace. GitHub emails you when a run fails, but not when it never starts |
 
-The schedule is 05:17 and 15:17 UTC. GitHub can start scheduled runs late.
+The program collects at 05:17 and 15:17 UTC, and once more shortly before the weekly brief. GitHub can start scheduled runs late.
 
 ## Add a report you found
 
@@ -276,7 +276,10 @@ The mapping looks for words, so treat it as a draft: it can miss a technique des
 
 ## Read the brief
 
-There is one brief a week and nothing in between. The program still collects twice a day, because busy feeds drop items within a day. The first run after Monday begins (UTC) publishes the brief. If that run fails or GitHub skips it, the next one makes up for it. The very first run also publishes one.
+There is one brief a week, on **Thursday at about 14:00 Kyiv time**. The run starts at 13:41, because GitHub is often some minutes late. If it fails or GitHub skips it, the next run makes up for it. The very first run also writes a brief. The program still collects twice a day, because busy feeds drop items within a day.
+
+- **To change the day or time,** edit `brief` in `content/my_settings.yaml`, and the two Thursday lines in `.github/workflows/collect.yml`. The time zone is in `content/place.yaml`.
+- **To get a brief at any moment,** run Actions > collect > Run workflow > *brief on the last 7 days*. It collects first. It opens its own draft issue, and the weekly brief comes as usual and still covers its whole week. If you approve two briefs of the same day, the later one takes the place of the first.
 
 **Each new brief opens an issue** with the draft in your language, a link to the check list, and the other language. GitHub tells you by email or in its app, if you watch the repo. In a public copy anyone can read the issue, but it is locked for comments.
 
@@ -288,7 +291,7 @@ There is one brief a week and nothing in between. The program still collects twi
 
 The latest brief is also the front page of the `data` branch. With Telegram set up, the draft and the check list arrive there as well.
 
-A brief covers the time since the last one, or the last 7 days if the last one is younger than 5 days.
+A weekly brief covers the time since the last weekly one, or the last 7 days if that one is younger than 5 days.
 
 **Readers can subscribe without giving you their address:**
 

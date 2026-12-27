@@ -25,7 +25,7 @@ def cmd_run(args):
     girs.load()
     language.load("uk")
     topics.load_rules()         # a mistake in the settings should stop the run now, not halfway
-    cleanup.load_keep()
+    cleanup.load_cadence()
     site.settings()
     store = open_store()
     with make_client() as client:
@@ -33,17 +33,19 @@ def cmd_run(args):
         print(f"Run {run_id}: {len(failures)} of {len(sources)} sources failed")
         for sid, why in failures.items():
             print(f"  {sid}: {why}")
-        if args.brief or args.weekly and brief.due(pipeline.load_state(store), pipeline.run_time(run_id)):
-            publish_brief(store, client, sources, run_id)
+        weekly = args.weekly and brief.due(pipeline.load_state(store), pipeline.run_time(run_id), cleanup.load_cadence())
+        if args.brief or weekly:
+            publish_brief(store, client, sources, run_id, not weekly)
     if len(failures) > len(sources) / 2:
         raise SystemExit("More than half of the sources failed")
 
 
-def publish_brief(store, client, sources, run_id):
+def publish_brief(store, client, sources, run_id, on_demand=False):
     state, needs = pipeline.load_state(store), girs.Requirements()
+    seen = brief.period(state, run_id, on_demand)
     land, attacks, links, described = write_landscape(store, pipeline.run_time(run_id))
-    briefs = {lang: brief.build(store, state, run_id, needs, lang, land, attacks, described) for lang in language.LANGUAGES}
-    check = brief.to_check(store, state, sources, run_id, needs, land, attacks, links)
+    briefs = {lang: brief.build(store, seen, run_id, needs, lang, land, attacks, described) for lang in language.LANGUAGES}
+    check = brief.to_check(store, seen, sources, run_id, needs, land, attacks, links)
     for lang, content in briefs.items():
         store.put(f"brief/{run_id}.{lang}.md", brief.to_markdown(content).encode())
     store.put(f"brief/{run_id}.check.md", brief.to_markdown(check=check, title="For you to check").encode())
@@ -57,9 +59,10 @@ def publish_brief(store, client, sources, run_id):
         brief.send_telegram(client, token, chat, text)
     else:
         print(text)
-    brief.remember(store, state, run_id, briefs["en"], attacks)
+    brief.remember(store, seen, run_id, briefs["en"], attacks)
     # Only now: if sending failed, the next run tries again with the same items.
-    state["last_brief"] = run_id
+    if not (on_demand and state.get("last_brief")):        # one on demand never shortens or replaces the weekly one
+        state["last_brief"] = run_id
     pipeline.save_state(store, state)
     output("brief", run_id)
     try:
@@ -161,7 +164,7 @@ def verdict(thing, results, accept_warnings):
 
 def cmd_config(args):
     topics.load_rules()
-    cleanup.load_keep()
+    cleanup.load_cadence()
     landscape.load_config()
     relations.load()
     girs.load()
@@ -273,8 +276,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m cti")
     sub = ap.add_subparsers(required=True)
     p = sub.add_parser("run", help="collect once")
-    p.add_argument("--weekly", action="store_true", help="also publish the brief if this week's is still due")
-    p.add_argument("--brief", action="store_true", help="publish a brief now")
+    p.add_argument("--weekly", action="store_true", help="also write the weekly brief if its day and time have come")
+    p.add_argument("--brief", action="store_true", help="write a brief on the last 7 days now")
     p.set_defaults(func=cmd_run, beat=True)
     sub.add_parser("check-feeds", help="test every address without saving anything").set_defaults(func=cmd_check, beat=False)
     sub.add_parser("check-config", help="look for mistakes in the content folder, offline").set_defaults(func=cmd_config, beat=False)

@@ -143,10 +143,10 @@ def test_the_workflow_learns_which_brief(store, tmp_path, monkeypatch):
 
 
 def test_an_extra_brief_leaves_the_weekly_one_whole(tmp_path):
-    """A brief on Sunday must not turn Monday's into a one-day brief, and a normal week must not repeat the last one."""
+    """A change of the day must not leave a brief of a day or two, and a normal week must not repeat the last one."""
     stamp = lambda d: f"{d:%Y%m%dT%H%M%SZ}"
     monday, s = datetime(2026, 12, 28, 5, 17, tzinfo=timezone.utc), LocalStore(tmp_path)
-    since = lambda last: brief.week(s, {"last_brief": stamp(last) if last else ""}, stamp(monday))[1]
+    since = lambda last: brief.week(s, brief.period({"last_brief": stamp(last) if last else ""}, stamp(monday)), stamp(monday))[1]
     assert since(monday - timedelta(days=1)) == stamp(monday - timedelta(days=7))
     for ago in (timedelta(days=6, hours=14), timedelta(days=7) - timedelta(minutes=9), timedelta(days=7, minutes=9), timedelta(days=16)):
         assert since(monday - ago) == stamp(monday - ago)

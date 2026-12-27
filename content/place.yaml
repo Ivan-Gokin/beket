@@ -3,6 +3,7 @@ country:
   code: UA                  # groups based here are left out of the landscape
   name: Ukraine
   adjective: Ukrainian
+  zone: Europe/Kyiv         # the time of the weekly brief is given in this zone
 team:
   name: CERT-UA
   about: Articles are read through CERT-UA's API

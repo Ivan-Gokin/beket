@@ -10,3 +10,6 @@
 # Language of the brief you receive, en or uk. Both are always saved. The default is:
 # language: en
 language: uk
+# The day and time of the weekly brief, in the time zone from place.yaml. The default is monday, "06:00".
+# If you change it, move the two Thursday lines in .github/workflows/collect.yml too, or the brief comes with the next regular run.
+brief: {day: thursday, time: "14:00"}
