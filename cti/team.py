@@ -26,7 +26,7 @@ KEY, TABLE = f"{PLACE.folder}/reports.jsonl", f"{PLACE.folder}/reports.csv"
 BIGGEST = 60_000_000            # screenshots are embedded in the page
 PER_RUN, PAGES_PER_RUN, PAUSE = 15, 10, 2
 RECENT = timedelta(days=14)
-FACTS = 5                       # goes up when facts() stores something new
+FACTS = 6                       # goes up when facts() stores something new
 CELL = 32_000                   # a spreadsheet cell holds 32,767 characters
 
 STATED = re.compile(r"\bT1\d{3}(?:\.\d{3})?\b")

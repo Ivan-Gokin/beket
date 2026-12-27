@@ -76,3 +76,13 @@ def test_a_person_can_add_a_field_with_its_report(tmp_path):
     (tmp_path / "my_landscape.yaml").write_text("groups: [{name: X, not_hits: [health]}]")          # the rule was wrong, says a person
     assert landscape.Landscape(topics.Rules([], [], []), tmp_path).table(land.rows(LocalStore(tmp_path / "d")), NOW)[0]["hits"] == ["any"]
     assert g["victims"]["health"]["url"] == "https://v.example/1"
+
+
+def test_victims_named_in_passing():
+    from cti.sourced import victims_in
+    said = lambda s: set(victims_in("", s))
+    assert said("Gorbag focuses on Ukrainian targets: law enforcement and justice entities.") == {"justice"}
+    assert said("Листи розсилалися серед навчальних закладів та органів державної влади.") == {"education", "state"}
+    assert said("Група атакує органи місцевого самоврядування та військові формування.") == {"local", "defence"}
+    assert not said("Кібератаки проводить угрупування так званих 'чорних нотаріусів'.")                 # the attackers, not the victims
+    assert not said("На відміну від UAC-0002, що атакує критичну інфраструктуру, створено окремий ідентифікатор.")
