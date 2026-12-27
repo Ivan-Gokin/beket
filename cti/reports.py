@@ -24,20 +24,41 @@ POST = re.compile(r"/@[^/]+/(\d{6,})/?")
 LINKEDIN = ["linkedin.com", "lnkd.in"]
 
 
-def waiting(store):
+def waiting(store, client=None, sleep=None):
+    """{key: record}. In a public store a record has no text, so its page is read again."""
     out = {}
     for key in store.list(INBOX):
         try:
             record = json.loads(store.get(key))
+            if client and "body_gz_b64" not in record:
+                record["body_gz_b64"] = _pack(_read_again(client, record, {"sleep": sleep} if sleep else {}))
             text_of(record)
             out[key] = record
-        except (ValueError, KeyError, TypeError, OSError) as err:
+        except (FetchError, ValueError, KeyError, TypeError, OSError) as err:
             log.warning("%s can't be read and was left in place (%s)", key, type(err).__name__)
     return out
 
 
 def queue(store, record):
-    store.put(f"{INBOX}{record['item_id']}.json", json.dumps(record).encode())
+    kept = {k: v for k, v in record.items() if not store.public or k != "body_gz_b64"}
+    store.put(f"{INBOX}{record['item_id']}.json", json.dumps(kept).encode())
+
+
+def _pack(body):
+    return base64.b64encode(gzip.compress(body, mtime=0)).decode()
+
+
+def _read_again(client, record, opts):
+    if record["reader"] == "post":
+        return json.dumps(_mastodon(client, record["url"], opts)).encode()
+    if record["reader"] == "cert_ua":
+        return _cert_ua(client, record["url"], opts)
+    return fetch(client, record["url"], **opts).body
+
+
+def _cert_ua(client, url, opts):
+    number = re.search(r"/(\d+)/?$", urlsplit(url).path)[1]
+    return fetch(client, f"https://cert.gov.ua/api/articles/byId?id={number}&lang=uk", {"Accept": "application/json"}, **opts).body
 
 
 def text_of(record):
@@ -173,7 +194,7 @@ def inspect(client, url, sources, state, ignore=frozenset(), text="", found_at="
     return {"item_id": record_id, "url": url, "title": title[:300], "published_at": published.isoformat() if published else None,
             "source_id": src["id"] if src else host, "grade": grade, "hosts": [host], "via": [found_at] if found_at else [],
             "links": cited[:30], "reader": reader, "added_at": now.isoformat(),
-            "body_gz_b64": base64.b64encode(gzip.compress(body, mtime=0)).decode()}, out
+            "body_gz_b64": _pack(body)}, out
 
 
 def _tidy(url):

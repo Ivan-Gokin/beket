@@ -1,7 +1,7 @@
 name: add report
 
-# Tests one report and puts it with the data, where the next collection files it. Private repos only: the address and
-# any pasted text show up in this run's log, and a public repo's logs are public.
+# Tests one report and puts it with the data, where the next collection files it. In a public repo everybody can see the address
+# in this run's log, and a pasted text is refused.
 on:
   workflow_dispatch:
     inputs:

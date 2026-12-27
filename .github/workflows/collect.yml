@@ -14,6 +14,7 @@ on:
           - collect and publish a brief now
           - collect only
           - check feeds
+          - remove stored texts
 
 permissions:
   contents: write           # to save the data in this repo's "data" branch
@@ -51,7 +52,7 @@ jobs:
         run: bash .github/data.sh load
 
       - name: Collect
-        if: inputs.task != 'check feeds'
+        if: inputs.task != 'check feeds' && inputs.task != 'remove stored texts'
         env:
           PUBLISH: ${{ inputs.task == 'collect and publish a brief now' && '--brief' || github.event_name == 'schedule' && '--weekly' || '' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -59,9 +60,15 @@ jobs:
           HEARTBEAT_URL: ${{ secrets.HEARTBEAT_URL }}
         run: python -m cti run ${PUBLISH:+"$PUBLISH"}
 
+      - name: Remove stored texts
+        # Once, when a private copy with data has become public. The history of the data branch restarts too.
+        if: inputs.task == 'remove stored texts'
+        run: python -m cti clean --texts
+
       - name: Save the data
         # Also after a failed run: what was collected before the failure is kept.
         if: ${{ !cancelled() && steps.data.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          RESTART: ${{ inputs.task == 'remove stored texts' && '1' || '' }}
         run: bash .github/data.sh save

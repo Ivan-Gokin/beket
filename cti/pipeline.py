@@ -18,6 +18,7 @@ from .fetch import FetchError, Response, fetch, host_allowed
 log = logging.getLogger("cti")
 LISTS = ("rss", "page")               # kinds that list articles
 STATE_KEY = "state/state.json"
+TEASER = 300
 RECENT = timedelta(days=14)          # older items are listed in the table but not analysed
 FORGET = timedelta(days=200)         # drop items that left their feed this long ago
 RAW_MOST = 90_000_000
@@ -63,7 +64,9 @@ def _raw_key(source_id, run_id, kind):
 
 
 def _save_raw(store, source_id, run_id, kind, records):
-    """records: [(url, Response)]. Bodies are kept byte for byte, gzipped inside a JSON line."""
+    """records: [(url, Response)]. Bodies are kept byte for byte, gzipped inside a JSON line. Never in a public store: they are other people's texts."""
+    if store.public:
+        return
     lines = [json.dumps({"source": source_id, "run": run_id, "kind": kind, "url": url, "status": r.status,
                          "content_type": r.headers.get("content-type", ""),
                          "body_gz_b64": base64.b64encode(gzip.compress(r.body, mtime=0)).decode()})
@@ -110,6 +113,17 @@ def read_tables(store, name, after_run=""):
             if key.endswith(".parquet") and key.rsplit("/", 1)[1][:-8] > after_run:
                 rows += pq.read_table(io.BytesIO(store.get(key)), partitioning=None).to_pylist()
     return rows
+
+
+def shorten(store):
+    """Cut the teasers in stored tables to what a public store may keep."""
+    for key in store.list("items/"):
+        if key.endswith(".parquet"):
+            table = pq.read_table(io.BytesIO(store.get(key)), partitioning=None)
+            rows = [{**r, "summary": (r["summary"] or "")[:TEASER]} for r in table.to_pylist()]
+            buf = io.BytesIO()
+            pq.write_table(pa.Table.from_pylist(rows, table.schema), buf, compression="zstd")
+            store.put(key, buf.getvalue())
 
 
 # ---------- the run ----------
@@ -200,13 +214,15 @@ def run(store, client, sources, ignore, now=None, sleep=time.sleep):
             _save_raw(store, "epss", run_id, "feed", got)
         return got
 
-    waiting = reports.waiting(store)
+    waiting = reports.waiting(store, client, sleep)
     added = [r for r in waiting.values() if r["item_id"] not in state["seen"]]
-    if added:
+    if added and not store.public:
         store.put(_raw_key("manual", run_id, "reports"), "\n".join(json.dumps(r) for r in added).encode())
     _build(store, state, active, feeds, fresh, articles, get_epss if epss_src else lambda c: [], ignore, run_id, now, added)
     if any(s.get("article") == "cert_ua" for s in active):
-        certua.read_archive(store, state, client, sleep, run_id, now)
+        rules = topics.load(store)
+        land, techniques, links = landscape.Landscape(rules), certua.Techniques(), relations.Links(rules)
+        certua.read_archive(store, state, client, sleep, run_id, now, (lambda r: certua.digest(r, land, techniques, links)) if store.public else None)
     _health(state, active, feeds, failures, now)
     save_state(store, state)
     for key in waiting:         # only now, so a crash above loses nothing
@@ -373,6 +389,9 @@ def _build(store, state, active, feeds, fresh, articles, get_epss, ignore, run_i
             state["seen"][item["item_id"]] = {"run": run_id, "last": run_id}
 
     wanted = sorted({c for i in items for c in i["cves"] if (i["published_at"] or now) >= now - RECENT}, reverse=True)
+    if store.public:
+        for i in items:         # a teaser, not the article
+            i["summary"] = i["summary"][:TEASER]
     epss = {}
     for _, r in get_epss(wanted[:EPSS_MAX]):
         try:

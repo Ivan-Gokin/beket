@@ -1,7 +1,7 @@
 name: site
 
-# Builds the public site from what you have approved, and puts it into another, public repository.
-# It does nothing until the variable SITE_REPO and the secret SITE_KEY exist. See "Publish a site" in the README.
+# Builds the public site from what you have approved. A public repo shows it with its own GitHub Pages; a private one puts it into another,
+# public repository, and needs the variable SITE_REPO and the secret SITE_KEY for that. See "Publish a site" in the README.
 on:
   workflow_dispatch:
     inputs:
@@ -30,7 +30,10 @@ concurrency:
 
 jobs:
   site:
-    if: github.event_name == 'workflow_dispatch' || vars.SITE_REPO != '' && (github.event_name == 'push' || github.event.workflow_run.conclusion == 'success')
+    if: github.event_name == 'workflow_dispatch' || (vars.SITE_REPO != '' || !github.event.repository.private) && (github.event_name == 'push' || github.event.workflow_run.conclusion == 'success')
+    outputs:
+      pages: ${{ steps.build.outputs.pages }}
+      address: ${{ steps.build.outputs.address }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -59,7 +62,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash .github/data.sh save
       - name: Build a preview
-        # Only you can download it, from this run's page. It shows unapproved lines too.
+        # It shows unapproved lines too. In a public repo anyone with a GitHub account can download it from this run's page.
         if: inputs.task == 'build a preview of everything'
         run: python -m cti site preview --preview
       - name: Keep the preview for a week
@@ -69,11 +72,48 @@ jobs:
           name: preview
           path: preview
           retention-days: 7
-      - name: Update the public site
-        if: inputs.task != 'build a preview of everything'
+      - name: Build the site for this repo's Pages
+        id: build
+        if: inputs.task != 'build a preview of everything' && !github.event.repository.private && vars.SITE_REPO == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE_ADDRESS: ${{ vars.SITE_ADDRESS }}
+        run: |
+          owner=${GITHUB_REPOSITORY%%/*} name=${GITHUB_REPOSITORY#*/}
+          address=${SITE_ADDRESS:-https://${owner,,}.github.io/$name}
+          python -m cti site public --address "$address"
+          if [ ! -f public/index.html ]; then exit 0; fi
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages)" != true ]; then
+            echo "::notice::The site is ready, but Pages is off. Open Settings > Pages and choose GitHub Actions as the source."
+            exit 0
+          fi
+          echo "pages=yes" >> "$GITHUB_OUTPUT"
+          echo "address=$address" >> "$GITHUB_OUTPUT"
+      - name: Hand the site over
+        if: steps.build.outputs.pages == 'yes'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf  # v5.0.1
+        with:
+          path: public
+      - name: Update the site in the other repository
+        if: inputs.task != 'build a preview of everything' && (github.event.repository.private || vars.SITE_REPO != '')
         env:
           GH_TOKEN: ${{ github.token }}
           SITE_REPO: ${{ vars.SITE_REPO }}
           SITE_ADDRESS: ${{ vars.SITE_ADDRESS }}
           SITE_KEY: ${{ secrets.SITE_KEY }}
         run: bash .github/site.sh
+
+  deploy:
+    needs: site
+    if: needs.site.outputs.pages == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write       # Pages checks with it that the site comes from this workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346  # v5.0.1

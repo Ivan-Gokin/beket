@@ -95,7 +95,7 @@ class Site:
         self.set, self.words = settings(folder), language.load("uk", folder)
         self.land, links, techniques = landscape.Landscape(rules, folder), relations.Links(rules, folder), certua.Techniques()
         raw = certua.saved(store)
-        self.rows = self.land.rows(store, certua.for_landscape(raw, self.land, links))
+        self.rows = self.land.rows(store, certua.for_landscape(raw, self.land, links, techniques))
         ok = lambda x: preview or x.get("reviewed")
         self.table = [g for g in self.land.table(self.rows, now) if ok(g)]
         names = {g["group"] for g in self.table}

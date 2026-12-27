@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Keeps the collected data in this repo's "data" branch.  Usage: data.sh load | save
+# In a public repo it tells the program so, and the program then keeps facts and links but nobody else's texts.
 # The branch never touches the code. Its history restarts about once a week, so deleted files don't pile up in it.
 set -euo pipefail
 BRANCH=data
@@ -14,9 +15,9 @@ if [ -n "${GH_TOKEN:-}" ]; then
 fi
 
 load() {
-  if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" != true ]; then
-    echo "::error::This repo is not private. The data holds full report texts, so it is kept only in a private copy. See the README."
-    exit 1
+  if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private || true)" != true ]; then      # anything but a clear "true" counts as public
+    echo "This repo is public, so report texts are not kept"
+    echo "CTI_PUBLIC=1" >> "${GITHUB_ENV:-/dev/null}"
   fi
   # Exit code 2 means that the branch doesn't exist yet. Any other failure must stop the run, or it would start from nothing.
   code=0
@@ -56,7 +57,7 @@ save() {
       git commit --quiet --allow-empty --message "$message"
     fi
   done
-  if [ "$(git rev-list --count HEAD)" -ge "$KEEP_COMMITS" ]; then
+  if [ -n "${RESTART:-}" ] || [ "$(git rev-list --count HEAD)" -ge "$KEEP_COMMITS" ]; then
     old=$(git rev-parse HEAD)
     new=$(git commit-tree "HEAD^{tree}" -m "$message, history restarted")
     # If someone saved a moment ago, this is refused and the next run tries again.

@@ -15,7 +15,7 @@ import httpx
 from . import language
 from .extract import defang
 from .fetch import FetchError, host_allowed
-from .girs import CVE, ENTRY, EXPLOIT, MASS, PEOPLE, SUPPLY
+from .girs import ENTRY, EXPLOIT, MASS, PEOPLE, SUPPLY
 from .landscape import _cell
 from .parse import CHECK_FIRST, item_id
 from .pipeline import RECENT, read_tables, run_time
@@ -77,7 +77,7 @@ def build(store, state, run_id, needs, lang="en", attackers=None, attacks=(), de
         return []
 
     def people():
-        seen = {r["url"]: (f"{', '.join(r['groups']) or 'CERT-UA'}: {r['title']}", r["url"]) for r in cert_now if PEOPLE.search(r["text"])}
+        seen = {r["url"]: (f"{', '.join(r['groups']) or 'CERT-UA'}: {r['title']}", r["url"]) for r in cert_now if r["people"]}
         seen.update({i["url"]: line(i) for i in by_need.get("GIR-1", []) if PEOPLE.search(f"{i['title']} {i['summary']}")})
         return list(seen.values())
 
@@ -95,7 +95,7 @@ def build(store, state, run_id, needs, lang="en", attackers=None, attacks=(), de
             for c in i["cves"]:
                 found.setdefault(c, i["url"])
         for r in cert_now:
-            for c in CVE.findall(r["text"]):
+            for c in r["cves"]:
                 found.setdefault(c, r["url"])
         return sorted(found.items(), reverse=True)
 

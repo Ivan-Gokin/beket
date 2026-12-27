@@ -97,11 +97,20 @@ def test_two_jobs_saving_at_once_lose_nothing(remote, before):
     assert remote.git("show", "data:state/state.json") == ["new"]
 
 
-def test_a_public_repo_is_refused(remote):
-    for answer in ("false", "unknown", ""):
+def test_a_public_repo_is_announced_to_the_program(remote, monkeypatch):
+    for n, answer in enumerate(("true", "false", "unknown", "")):
+        monkeypatch.setenv("GITHUB_ENV", str(remote.root / f"env{n}"))
         remote.private(answer)
-        code, out = remote.do("public", "load")
-        assert code == 1 and "not private" in out and not (remote.root / "public/data").exists()
+        assert remote.do(f"job{n}", "load")[0] == 0
+        told = (remote.root / f"env{n}").read_text() if (remote.root / f"env{n}").exists() else ""
+        assert told == ("" if answer == "true" else "CTI_PUBLIC=1\n"), answer        # only a clear yes counts as private
+
+
+def test_history_can_restart_at_once(remote, monkeypatch):
+    remote.run("one", "raw/text.jsonl", "keep.json")
+    monkeypatch.setenv("RESTART", "1")
+    remote.run("two", drop=["raw/text.jsonl"])
+    assert len(remote.git("rev-list", "data")) == 1 and "raw/text.jsonl" not in " ".join(remote.git("rev-list", "--objects", "data")) and remote.files() == ["keep.json"]
 
 
 def test_an_unreachable_remote_is_not_a_first_run(remote):

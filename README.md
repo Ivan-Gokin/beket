@@ -4,13 +4,22 @@
 
 Collects 35 public feeds, 3 watched pages and 6 Mastodon accounts, plus CISA KEV and EPSS, twice a day, extracts CVEs, ATT&CK IDs and IOCs with fixed rules, and once a week sends you one brief in English or Ukrainian, built around your intelligence requirements. You can add single reports by hand and follow Mastodon accounts. It also keeps a list of who attacks Ukraine and with what, how those groups are linked, with a source and an Admiralty rating for each link, and a table of CERT-UA's reports. Data you no longer need is deleted by itself. No server, no database, no AI.
 
-Everything lives in one private GitHub repo: the code in `main`, the collected data in a branch called `data`. There is no other account to set up. Put nothing from an employer in it: no asset names, internal IOCs or TLP:AMBER material.
+Everything lives in one GitHub repo: the code in `main`, the collected data in a branch called `data`. There is no other account to set up. Put nothing from an employer in it: no asset names, internal IOCs or TLP:AMBER material.
 
 ## Get your own copy
 
-Import the repo's address at github.com/new/import and choose *Private*. The program refuses to collect in a public repo, because the data holds full report texts. For the same reason, don't make the repo public later: the `data` branch would become public with it.
+Your copy can be public or private. The program finds out by itself:
 
-A fork of a public repo is always public, so use one only to propose changes. To update your copy, run `git pull <original address> main`, then push.
+| | Public copy | Private copy |
+| --- | --- | --- |
+| How to get it | Fork this repo, then allow workflows on its Actions tab | Import the address at github.com/new/import and choose *Private* |
+| Who sees your briefs, check list, IOCs and run logs | Everybody | Only you |
+| Report texts | Never stored, because they belong to their authors: only facts, titles, short teasers and links | Stored; a past run can be rebuilt from them for 30 days |
+| The site | GitHub Pages of the same repo | Needs a second, public repo |
+
+The briefs and lists are the same in both. **Before you make a private copy public,** switch it, then run Actions > collect > *remove stored texts* at once. It deletes them from the data and its history.
+
+To update your copy, run `git pull <original address> main`, then push.
 
 A new copy collects nothing until you switch it on. Updates won't touch your own settings if you keep them in the files made for that. All of them can stay empty:
 
@@ -42,7 +51,7 @@ The first run can take several minutes, because every recent article is new. `re
 
 ## Run it on a schedule
 
-1. **Copy:** make your private copy as described above.
+1. **Copy:** make your copy as described above.
 2. **Test:** open Actions > collect > Run workflow and choose *check feeds*. Some sites block GitHub's servers, so remove or replace any feed that fails there. Then run *collect and publish a brief now*.
 3. **Switch on:** open Settings > Secrets and variables > Actions > Variables and add `COLLECT` with the value `on`.
 
@@ -202,7 +211,7 @@ A filter for banks shows the groups with `finance` first, then those with `any`.
 
 - **Sorts the groups by who is behind them:** the GRU, the FSB, crime and so on, with how sure the sources are. The older clusters that no report in the list covers appear there too.
 - **Teaches the pipeline the names of their tools,** so it finds them in vendor reports.
-- **Points at possible links.** If a report on one group, or on nobody in particular, names a tool known from a single other cluster, the pair goes on your private check list. Tools that anyone can get never count. A match is a hint, not proof, so nothing is linked until you add it to `config/my_relations.yaml`. To stop a pair from coming back, reject it there with `link: none`.
+- **Points at possible links.** If a report on one group, or on nobody in particular, names a tool known from a single other cluster, the pair goes on your check list. Tools that anyone can get never count. A match is a hint, not proof, so nothing is linked until you add it to `config/my_relations.yaml`. To stop a pair from coming back, reject it there with `link: none`.
 
 ### Approve before you release
 
@@ -231,7 +240,7 @@ The program never adds a link by itself. When a report names two groups in one s
 2. **GIR-2:** it is mainly about a vulnerability in a type of product we watch, see below.
 3. **GIR-3:** it is a threat seen elsewhere that could work here too.
 
-The weekly brief has one section per requirement. Each sub-question is answered by a fixed rule, and those no rule can answer are listed at the end. Under each requirement stands the decision it helps with. A public exploit counts only if a report mentions one, because no feed here tracks exploits. If three or more important reports in 30 days fit no requirement, your private list asks whether one is missing. It doesn't say what was seen in your own network: internal sightings must stay out of this pipeline. In a public repo, `my_girs.yaml` is public as well, so keep a product list only in a private copy.
+The weekly brief has one section per requirement. Each sub-question is answered by a fixed rule, and those no rule can answer are listed at the end. Under each requirement stands the decision it helps with. A public exploit counts only if a report mentions one, because no feed here tracks exploits. If three or more important reports in 30 days fit no requirement, your check list asks whether one is missing. It doesn't say what was seen in your own network: internal sightings must stay out of this pipeline. In a public repo, `my_girs.yaml` is public as well, so keep a product list only in a private copy.
 
 ### The CERT-UA table
 
@@ -280,14 +289,16 @@ Authors who don't defang their IOCs end up under `mention`. Check that table if 
 
 The program can write a public site in Ukrainian and English: who attacks Ukraine, how the groups are linked, CERT-UA's reports in one table, your weekly briefs and an archive. It's plain pages with no cookies, and nothing is loaded from other sites.
 
-**Only what you approved gets there.** Your check list, IOCs and report texts never do. To look at everything first, run Actions > site > *build a preview of everything* and download the preview from that run's page.
+**Only what you approved gets there.** The site never shows your check list, IOCs or report texts. To look at everything first, run Actions > site > *build a preview of everything* and download the preview from that run's page.
 
-The pages go into a second, public repository, because this one must stay private. Set it up once:
+**In a public copy,** open Settings > Pages and choose *GitHub Actions* as the source. Then run Actions > site > *update the site*.
+
+**In a private copy,** the pages go into a second, public repository. Set it up once:
 
 1. **Create the repository** at github.com/new: public and empty.
 2. **Make a key** that opens only that repository. On your computer, run `ssh-keygen -t ed25519 -N "" -C site -f site_key`. It writes two files.
 3. **Public half:** in the new repository, open Settings > Deploy keys > Add deploy key. Paste the content of `site_key.pub` and tick *Allow write access*.
-4. **Private half:** in this repository, open Settings > Secrets and variables > Actions. Add a secret `SITE_KEY` with the whole content of `site_key`. On the Variables tab, add `SITE_REPO` with the new repository's name, such as `me/my-site`. Then delete both files from your computer.
+4. **Private half:** in your copy, open Settings > Secrets and variables > Actions. Add a secret `SITE_KEY` with the whole content of `site_key`. On the Variables tab, add `SITE_REPO` with the new repository's name, such as `me/my-site`. Then delete both files from your computer.
 5. **Publish:** run Actions > site > *update the site*. Then, in the new repository, open Settings > Pages and choose *Deploy from a branch*, `main`, `/ (root)`.
 
 After that the site updates itself after each collection and each change of your settings.
@@ -299,7 +310,7 @@ After that the site updates itself after each collection and each change of your
 | CERT-UA's table, or all older clusters at once | A day in `config/my_site.yaml` |
 | A weekly brief | Actions > site > *approve the newest brief*. The same menu takes it down again |
 
-With your own domain, put a `CNAME` file into the site's repository, which is never deleted, and add the variable `SITE_ADDRESS`.
+With your own domain, enter it under Settings > Pages and add the variable `SITE_ADDRESS`.
 
 ## Change it
 
@@ -346,6 +357,6 @@ Change a number in `config/my_settings.yaml`, or write `forever`. The least is 3
 
 ## License
 
-MIT, see `LICENSE`. The feeds belong to their publishers and have their own terms. Report texts stay in your private repo; don't publish them.
+MIT, see `LICENSE`. The feeds belong to their publishers and have their own terms. A public copy doesn't store report texts; if you have a private one, don't publish them.
 
 © The MITRE Corporation. ATT&CK technique names and numbers are reproduced with the permission of The MITRE Corporation.

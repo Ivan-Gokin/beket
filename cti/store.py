@@ -4,8 +4,9 @@ from pathlib import Path
 
 
 class LocalStore:
-    def __init__(self, root):
+    def __init__(self, root, public=False):
         self.root = Path(root)
+        self.public = public        # anyone can read it, so nobody else's texts may be put into it
 
     def put(self, key, data: bytes):
         path = self.root / key
@@ -31,4 +32,4 @@ def open_store(env=os.environ):
     if env.get("GITHUB_ACTIONS") and not (root / ".git").exists():
         # A runner's disk disappears after the job, so never collect into a folder that won't be saved.
         raise SystemExit("The data branch is not loaded. Run .github/data.sh load first")
-    return LocalStore(root)
+    return LocalStore(root, env.get("CTI_PUBLIC") == "1")

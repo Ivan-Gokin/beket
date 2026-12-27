@@ -72,6 +72,16 @@ def publish_brief(store, client, sources, run_id):
 
 def cmd_clean(args):
     store = open_store()
+    if args.texts:
+        rules = topics.load(store)
+        n = certua.strip(store, landscape.Landscape(rules), certua.Techniques(), relations.Links(rules))
+        keys = [k for k in store.list("raw/")]
+        for key in keys:
+            store.delete(key)
+        pipeline.shorten(store)
+        write_landscape(store, datetime.now(timezone.utc))
+        print(f"Removed {len(keys)} files with downloaded pages and the texts of {n} CERT-UA reports. Their facts and links stay")
+        return
     state, now, keep = pipeline.load_state(store), datetime.now(timezone.utc), cleanup.load_keep()
     if args.delete:
         keys = cleanup.clean(store, state, now, keep)
@@ -89,13 +99,13 @@ def write_landscape(store, now):
     land, links = landscape.Landscape(rules), relations.Links(rules)
     if reports_:
         store.put(certua.TABLE, certua.sheet(reports_, land, techniques).encode())
-    attacks = land.rows(store, certua.for_landscape(reports_, land, links))
+    attacks = land.rows(store, certua.for_landscape(reports_, land, links, techniques))
     store.put(landscape.PAGE, (land.page(attacks, now, brief.escape, links.known) + links.page(attacks, brief.escape)).encode())
     store.put(landscape.TABLE, land.sheet(attacks, now).encode())
     store.put(landscape.LIST, land.compact(attacks, now).encode())
     store.put(relations.TABLE, links.sheet().encode())
-    described = [{**r, "techniques": {n: techniques.names[n] for n in techniques.mapped(f"{r['title']}\n{r['text']}")},
-                  "groups": (land.read(r["title"], r["text"], True) or ([],))[0]} for r in reports_]
+    described = [{**r, "techniques": f["techniques"], "groups": (f["read"] or ([],))[0], "people": f["people"], "cves": f["cves"]}
+                 for r in reports_ for f in [certua.facts(r, land, techniques, links)]]
     return land, attacks, links, described
 
 
@@ -177,6 +187,8 @@ def cmd_report(args):
     if args.dry_run:
         print("Would be added")
         return
+    if store.public and record["reader"] == "pasted":
+        raise SystemExit("This repo is public, so a pasted text can't be kept. Add the report by its address, or list it in config/my_landscape.yaml")
     reports.queue(store, record)
     print("Added. The next run files it, and it will be in the next list")
 
@@ -278,6 +290,7 @@ def main(argv=None):
     p.set_defaults(func=cmd_approve, beat=False)
     p = sub.add_parser("clean", help="show which stored files are past their time; --delete removes them")
     p.add_argument("--delete", action="store_true")
+    p.add_argument("--texts", action="store_true", help="remove every stored text of other people: needed before a private copy becomes public")
     p.set_defaults(func=cmd_clean, beat=False)
     p = sub.add_parser("replay", help="rebuild one run's tables from raw data")
     p.add_argument("run_id")

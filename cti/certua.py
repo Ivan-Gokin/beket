@@ -1,6 +1,7 @@
 """CERT-UA's reports in one table: number, attribution, tools, techniques and text. Fixed rules, no AI.
 
 Only the text is stored. Everything else is worked out again for each export, so a better rule improves old rows too.
+In a public repository it is the other way round: the facts are stored and the text is not.
 The archive is read bit by bit, a few reports per run, until it is complete.
 """
 import csv
@@ -14,6 +15,7 @@ from bs4 import BeautifulSoup
 
 from . import parse
 from .fetch import FetchError, fetch
+from .girs import CVE, PEOPLE
 from .landscape import INDICATORS, _cell
 from .sources import CONFIG
 
@@ -73,9 +75,12 @@ def saved(store):
     return [json.loads(line) for line in (store.get(KEY) or b"").decode().splitlines() if line]
 
 
-def add(store, new):
+def add(store, new, digest=None):
+    """digest turns a row into its facts; a public store never gets a row without it."""
     if new:
-        rows = {r["id"]: r for r in saved(store)}
+        if store.public and not digest:
+            raise ValueError("a public store takes no report texts")
+        new, rows = [digest(r) if digest else r for r in new], {r["id"]: r for r in saved(store)}
         for r in new:       # keep the run that first brought it, so a replay changes nothing
             rows[r["id"]] = {**r, "run": rows.get(r["id"], r)["run"]}
         ordered = sorted(rows.values(), key=lambda r: (r["date"], r["id"]))
@@ -85,6 +90,30 @@ def add(store, new):
 def row(number, title, text, when, run=""):
     return {"id": str(number), "date": when.date().isoformat() if when else "", "title": " ".join(title.split()),
             "url": f"https://cert.gov.ua/article/{number}", "text": text, "run": run}
+
+
+def facts(r, land, techniques, links):
+    """What the rest of the program needs to know about a report. From its text, or as it was stored."""
+    if "text" not in r:
+        return r["facts"]
+    whole = f"{r['title']}\n{r['text']}"
+    line, seen = describe(r, land, techniques), land.read(r["title"], r["text"], True)
+    return {"line": {k: v for k, v in line.items() if k != "report_text"}, "read": seen, "techniques": {n: techniques.names[n] for n in techniques.mapped(whole)},
+            "people": bool(PEOPLE.search(r["text"])), "cves": list(dict.fromkeys(CVE.findall(r["text"]))), "possible": links.possible(INDICATORS.split(r["text"])[0])}
+
+
+def digest(r, land, techniques, links):
+    """The row without its text."""
+    return {**{k: v for k, v in r.items() if k != "text"}, "facts": facts(r, land, techniques, links)}
+
+
+def strip(store, land, techniques, links):
+    """Replace every stored text with its facts. Returns how many there were."""
+    rows = saved(store)
+    full = [r for r in rows if "text" in r]
+    if full:
+        store.put(KEY, "\n".join(json.dumps(digest(r, land, techniques, links), ensure_ascii=False) for r in rows).encode())
+    return len(full)
 
 
 # ---------- the archive ----------
@@ -103,7 +132,7 @@ def _listed(body):
     return [(str(int(n)), t, datetime.strptime(d[:10], "%d.%m.%Y")) for n, t, d in rows], int(total)
 
 
-def read_archive(store, state, client, sleep, run_id, now):
+def read_archive(store, state, client, sleep, run_id, now, digest=None):
     """Fetch new reports and a few old ones. A problem only postpones the rest to the next run."""
     at = state.setdefault("cert_ua", {"page": 0, "done": False, "missed": []})
     have, new = {r["id"] for r in saved(store)}, []
@@ -140,7 +169,7 @@ def read_archive(store, state, client, sleep, run_id, now):
         at.pop("error", None)
     except FetchError as err:
         at["error"] = str(err)
-    add(store, new)
+    add(store, new, digest)
     at["have"] = len(have)
     return len(new)
 
@@ -149,6 +178,8 @@ def read_archive(store, state, client, sleep, run_id, now):
 
 def describe(r, land, techniques):
     """Everything the table says about one report."""
+    if "text" not in r:
+        return {**r["facts"]["line"], "report_text": ""}
     rules, prose = land.rules, INDICATORS.split(r["text"])[0]
     numbers = list(dict.fromkeys(UAC.findall(r["title"]))) or list(dict.fromkeys(UAC.findall(prose[:1500])))
     seen = land.read(r["title"], r["text"], True) or ([], [])
@@ -178,12 +209,13 @@ def sheet(rows, land, techniques):
     return "\ufeff" + buf.getvalue()
 
 
-def for_landscape(rows, land, links):
+def for_landscape(rows, land, links, techniques):
     """The same reports as entries of the landscape."""
     out = []
     for r in rows:
-        if seen := land.read(r["title"], r["text"], True):
+        known = facts(r, land, techniques, links)
+        if seen := known["read"]:
             out.append({"id": parse.item_id(r["url"]), "date": r["date"], "source": "CERT-UA", "url": r["url"], "title": r["title"],
                         "groups": seen[0], "tools": seen[1], "run": r["run"],
-                        "possible": links.possible(INDICATORS.split(r["text"])[0])})
+                        "possible": known["possible"]})
     return out
