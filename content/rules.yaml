@@ -247,10 +247,10 @@ sectors:
 # "Defense" alone can mean the forces or the industry, and vendors don't say which, so it counts for both
 sectors_short:
   state: ['government(?:al)? administration', 'government(?=[,;]| and\b)']
-  defence: ['defen[cs]e(?=[,;.]|$| and government| organi[sz]ation| entit| bod(?:y|ies)\b| institution)', '\bmilitary (?:and|infrastructure)\b']
+  defence: ['defen[cs]e(?=[,;.]|$| and government| organi[sz]ation| entit| bod(?:y|ies)\b| institution)', '\bmilitary (?:and government|infrastructure)\b', 'government(?:al)? and military\b']
   arms: ['defen[cs]e(?=[,;.]|$| and government| organi[sz]ation| entit| bod(?:y|ies)\b| institution)', 'design bureaus?', 'конструкторськ\w+ бюро']
   education: ['\beducation(?=[,;.]|$| and\b)', 'academia']
-  civil: ['(?<!social )\bmedia(?=[,;]| and\b)']
+  civil: ['(?<!social )(?<!removable )(?<!storage )\bmedia(?=[,;]| and\b)']
   telecom: ['telecommunications?']
   health: ['healthcare']
 
