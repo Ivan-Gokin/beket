@@ -14,15 +14,16 @@ from urllib.parse import urlsplit
 
 import yaml
 
-from . import landscape, language, relations, team
+from . import girs, guide, knowledge, landscape, language, relations, team
 from .content import CONTENT, ENGINE, PLACE, read
+from .guide import _, _cap, _host, _many, _url
 
 STATIC = ENGINE / "site"
 BRIEFS = "site/briefs.json"
 RUN = re.compile(r"brief/(\d{8}T\d{6}Z)\.en\.md")
 RUN_ID = re.compile(r"\d{8}T\d{6}Z")
 MOVED = {"uk": "", "en": "en/"}        # where each language lives on the site
-PAGES = ("reports", "older")
+PAGES = ("reports", "older", "names", "tools", "watch")
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 AIMS = ("targeted", "mass", "both")
 ICON = '''<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23ff4a1c' d='M0 0h8v8H0z'/%3E%3Cpath d='M3 1h2v6H3z'/%3E%3C/svg%3E">'''
@@ -105,11 +106,12 @@ def read_brief(text):
 
 # ---------- building ----------
 
-class Site:
+class Site(guide.Guide):
     def __init__(self, store, rules, now, preview=False, folder=CONTENT, address=""):
         self.store, self.now, self.preview, self.address = store, now, preview, address.rstrip("/")
         self.set, self.words, self.texts, self.look = settings(folder), language.load("uk", folder), load_texts(folder), folder / "look"
         self.land, links, techniques = landscape.Landscape(rules, folder), relations.Links(rules, folder), team.Techniques()
+        self.base, self.needs = knowledge.Base(store, techniques, folder), girs.Requirements(folder)
         raw = team.saved(store)
         self.rows = self.land.rows(store, team.for_landscape(raw, self.land, links, techniques))
         ok = lambda x: preview or x.get("reviewed")
@@ -128,22 +130,31 @@ class Site:
             pair = {lang: store.get(f"brief/{run}.{lang}.md") for lang in language.LANGUAGES}
             if all(pair.values()):
                 self.briefs[f"{run[:4]}-{run[4:6]}-{run[6:8]}"] = {lang: read_brief(body.decode()) for lang, body in pair.items()}
-        self.covered = self._covered({f"{r[:4]}-{r[4:6]}-{r[6:8]}" for r in runs})
+        self.covered = self._covered({f"{r[:4]}-{r[4:6]}-{r[6:8]}" for r in runs}, raw)
         self.tool_from = {(g, t): (r["date"], r["url"]) for r in self.rows for t in r["tools"] for g in r["groups"]}
         self.also = {}
         for key, groups in rules.names.items():
             for g in groups:
                 self.also.setdefault(g, set()).add(key)
+        self.prepare(rules, folder)
 
     def page_ok(self, name):
         return self.preview or name in self.set["pages"]
 
-    def _covered(self, days):
+    def _covered(self, days, raw):
         """Every report that an approved brief linked to or that stands behind an approved group, newest first. This list never shrinks by itself."""
-        out = {r["url"]: (r["date"], self.source(r), r["title"], r["url"], "GIR-1") for r in self.mine}
+        hits, titles = {g["group"]: g["hits"] for g in self.table}, {r["url"]: r["title"] for r in raw}
+        self.about = {}         # url: the groups of a report without a title
+        out, self.speaks = {r["url"]: (r["date"], self.source(r), r["title"] or titles.get(r["url"], ""), r["url"], "GIR-1") for r in self.mine}, {}
+        for r in self.mine:         # url: (types of organisation it speaks of, types its groups go after)
+            own, via = self.speaks.setdefault(r["url"], (set(), set()))
+            self.about[r["url"]] = sorted({*self.about.get(r["url"], ()), *(g for g in r["groups"] if g in hits)})
+            own.update(r.get("sectors") or knowledge.sectors_in(r["title"], ""))
+            via.update(h for g in r["groups"] for h in hits.get(g, ()))
         for r in csv.DictReader(io.StringIO((self.store.get("brief/links.csv") or b"").decode())):
             if r["brief"] in days:
                 out.setdefault(r["url"], (r["published"], _host(r["url"]), r["title"], r["url"], r["requirement"]))
+                self.speaks.setdefault(r["url"], (set(), set()))[0].update((r.get("sectors") or "").split() or knowledge.sectors_in(r["title"], ""))
         return sorted(out.values(), key=lambda r: (r[0], r[2]), reverse=True)
 
     @staticmethod
@@ -199,9 +210,12 @@ class Site:
         other = "uk" if self.lang == "en" else "en"
         up = "../" if self.lang == "en" else ""
         there = lambda lang: ("../" if self.lang == "en" else "en/") + self.link(page) if lang == other else self.link(page)
-        menu = [("groups", self.t('threat-landscape'), self.table), ("links", self.t('links'), self.links), ("reports", self.t('team-reports'), self.reports),
+        shelf = [(p, self.t("base-" + p)) for p in self.shelf()]
+        base = shelf[0][0] if shelf else ""
+        menu = [("start", self.t("menu-start"), self.table), ("groups", self.t('threat-landscape'), self.table), (base, self.t("menu-base"), shelf),
                 (self.newest(), self.t('weekly-brief'), self.briefs), ("archive", self.t('archive'), self.covered)]
-        on = lambda p: ' aria-current="page"' if p == page or p.startswith("brief-") and page.startswith("brief-") else ""
+        on = lambda p: ' aria-current="page"' if p == page or p.startswith("brief-") and page.startswith("brief-") or p == base and page in dict(shelf) else ""
+        tabs = "".join(f'<a href="{self.link(p)}"{" aria-current=page" if p == page else ""}>{t}</a>' for p, t in shelf) if page in dict(shelf) and len(shelf) > 1 else ""
         nav = "".join(f'<a href="{self.link(p)}"{on(p)}>{t}</a>\n' for p, t, there_is in menu if there_is)
         lang = "".join(f'<span lang="{k}" aria-current="true">{t}</span>' if k == self.lang else f'<a href="{there(k)}" lang="{k}" hreflang="{k}">{t}</a>' for k, t in reversed(self.texts["texts"]["language"].items()))
         alternate = "".join(f'<link rel="alternate" hreflang="{k}" href="{self.address}/{"en/" if k == "en" else ""}{self.link(page)}">\n' for k in language.LANGUAGES) if self.address else ""
@@ -229,10 +243,11 @@ class Site:
 <a class="skip" href="#main">{self.t('skip')}</a>
 {banner}{'<div class="hot">' + header if hot else header}
 <main id="main">
-{body}</main>
+{f'<nav class="tabs w" aria-label="{self.t("menu-base")}">{tabs}</nav>' if tabs else ""}{body}</main>
 <footer><div class="w"><span>{self.t('public-sources-only')} {self.t('newest-report')}: {self.day(newest)}</span>
 <a href="{self.link('index')}#how">{self.t('how-link')}</a>
 <a href="{up}data/groups.csv">{self.t('groups-csv')}</a><a href="{up}data/links.csv">{self.t('links-csv')}</a><a href="{up}data/landscape.json">JSON</a><a href="feed.xml">RSS</a></div></footer>
+<script src="{up}profile.js"></script>
 <script src="{up}app.js"></script>
 </body>
 </html>
@@ -272,10 +287,11 @@ class Site:
         legend = "".join(f'<span><i class="key {k}" aria-hidden="true"></i>{self.t("aim-" + k)}</span>' for k in AIMS)
         axis = "".join(f'<span style="left:{at(y, m):.1f}%">{y if m == 1 else self.t('july')}</span>' for y, m in ticks)
         title = self.t("chart-title", n=n, groups=self.counted(n, "groups"), m=reports, reports=self.counted(reports, "reports"))
-        body = self.top(title, self.t('chart-intro'))
+        body = f'''<div class="w top"><h1>{self.t("home-title")}</h1><div><p>{self.t("home-intro")}</p><a class="go" href="{self.link("start")}">{self.t("home-go")}</a></div></div>
+<ol class="w path">{"".join(f"<li><b>{self.t(f'step-{k}')}</b>{self.t(f'step-{k}-about')}</li>" for k in (1, 2, 3, 4))}</ol>''' if self.table else self.top(self.set["name"][self.lang], self.t("description"))
         star = next(iter(self.land.ranking[-1:]), None)
         marked = f'<span style="display:block">★ {self.t('most-active')}, <a href="{_url(star["url"])}">{_(self.say(star["period"]))}, {_(self.by(star["source"]))}</a></span>' if star and any(g["most_active"] for g in self.table) else ""
-        body += f'''<section class="w"><div class="legend">{legend}{marked}</div>
+        body += f'''<section class="w chart"><h2>{title}</h2><p class="text">{self.t('chart-intro')}</p><div class="legend">{legend}{marked}</div>
 {lanes}<div class="lane axis"><b></b><div>{axis}</div></div>
 <p class="text">{self.t('chart-gap')} <a href="{self.link('groups')}"><b>{self.t('chart-more')}</b></a></p></section></div>
 ''' if self.table else "</div>\n"
@@ -377,17 +393,17 @@ class Site:
 
     def brief_page(self, day):
         title, sections = self.briefs[day][self.lang]
-        body = self.top(self.t('weekly-brief'), _(title.partition(", ")[2] or title)) + '<div class="w b">'
+        body = self.top(self.t('weekly-brief'), _(title.partition(", ")[2] or title)) + '<div class="w b">' + self.for_you("for-you-brief")
         for k, (heading, intro, parts) in enumerate(sections):
             body += f'<section id="s{k}"><h2>{_(heading)}</h2>' + (f'<p class="text">{_(intro)}</p>' if intro else "")
             for question, lines in parts:
-                body += (f"<h3>{_(question)}</h3>" if question else "") + "<ul>" + "".join(f'<li><a href="{_url(u)}">{_(t)}</a></li>' if u else f"<li>{_(t)}</li>" for t, u in lines) + "</ul>"
+                body += (f"<h3>{_(question)}</h3>" if question else "") + "<ul data-rank>" + "".join(f'<li{self.tags(u, t)}><a href="{_url(u)}">{_(t)}</a></li>' if u else f"<li>{_(t)}</li>" for t, u in lines) + "</ul>"
             body += "</section>\n"
         others = "".join(f'<li><a href="{self.link("brief-" + d)}">{self.day(d)}</a></li>' for d in sorted(self.briefs, reverse=True) if d != day)
         return self.shell("brief-" + day, title, body + (f'<section><h2>{self.t('other-briefs')}</h2><ul>{others}</ul></section>' if others else "") + "</div>\n")
 
     def archive(self):
-        rows = "".join(f'<tr><td data-l="{self.t('published')}">{self.day(d)}</td><th scope="row"><a href="{_url(u)}">{_(t or _host(u))}</a></th><td data-l="{self.t('source')}">{_(self.by(s))}</td><td data-l="GIR">{_(g)}</td></tr>\n' for d, s, t, u, g in self.covered)
+        rows = "".join(f'<tr{self.tags(u)}><td data-l="{self.t('published')}">{self.day(d)}</td><th scope="row"><a href="{_url(u)}">{_(self.title(t, u))}</a></th><td data-l="{self.t('source')}">{_(self.by(s))}</td><td data-l="GIR">{_(g)}</td></tr>\n' for d, s, t, u, g in self.covered)
         body = self.top(self.t('archive-title'), self.t('archive-intro'))
         body += f'''<section class="w">{self._search(self.t('archive-find'), self.example("archive"), self.t('n-of-all'))}<table class="t" id="list"><thead><tr><th scope="col" style="width:12%">{self.t('published')}</th><th scope="col" style="width:55%">{self.t('report')}</th><th scope="col">{self.t('source')}</th><th scope="col" style="width:9%">GIR</th></tr></thead><tbody>
 {rows}</tbody></table><p id="none" hidden>{self.t('nothing-here-matches')}</p></section>
@@ -405,7 +421,7 @@ class Site:
         out = {}
         for self.lang in ("uk", "en"):
             here = "en/" if self.lang == "en" else ""
-            pages = {"index": self.index(), "groups": self.groups() if self.table else "", "links": self.link_page() if self.links else "", "reports": self.report_page() if self.reports else "",
+            pages = {"index": self.index(), "groups": self.groups() if self.table else "", "links": self.link_page() if self.links else "", **self.guide_pages(), "reports": self.report_page() if self.reports else "",
                      "archive": self.archive() if self.covered else "", **{f"brief-{d}": self.brief_page(d) for d in self.briefs}}
             out.update({f"{here}{name}.html": text for name, text in pages.items() if text})
             out[f"{here}feed.xml"] = self.feed()
@@ -440,22 +456,3 @@ class Site:
             (folder / path).write_text(text, "utf-8")
         return len(files)
 
-
-def _(text):
-    return html.escape(str(text), quote=True)
-
-
-def _url(address):
-    return _(address) if re.match(r"https?://", str(address)) else "#"
-
-
-def _host(address):
-    return (urlsplit(address).hostname or "").removeprefix("www.")
-
-
-def _cap(text):
-    return text[:1].upper() + text[1:]
-
-
-def _many(n, one, few, many):
-    return one if n % 10 == 1 and n % 100 != 11 else few if n % 10 in (2, 3, 4) and n % 100 // 10 != 1 else many

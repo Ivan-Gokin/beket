@@ -1,0 +1,252 @@
+# Tools that many groups use and anyone can get: attack frameworks, legitimate remote access, tunnels, malware for sale.
+# A group's own malware isn't here: it is in clusters.yaml and landscape.yaml. Which groups used a tool, and when, the program finds in the reports by itself.
+# Drafted with AI from the linked sources. Shown on the site only after you put a day for "tools" in my_site.yaml.
+#   kind   a key from kinds
+#   also   other names; a name written in two ways counts as one tool
+#   common true for a name that is an ordinary word: the program then never looks for it in a text
+#   hunts  public pages with ready detections or hunting queries, besides the Sigma rules that the program finds by the tool's name
+kinds:
+  framework: {en: Attack frameworks, uk: Платформи для атак}
+  remote: {en: Legitimate remote access, uk: Легальний віддалений доступ}
+  tunnel: {en: Tunnels, uk: Тунелі}
+  inside: {en: Inside a hacked network, uk: Усередині зламаної мережі}
+  sold: {en: Malware for sale or free, uk: Шкідливі програми на продаж або безплатні}
+tools:
+  - name: "Cobalt Strike"
+    kind: framework
+    also: ["CobaltStrike"]
+    what: {en: "A commercial tool for testing defences; attackers widely use its stolen copies.", uk: "Комерційний інструмент для перевірки захисту; зловмисники широко користуються його викраденими копіями."}
+    url: "https://attack.mitre.org/software/S0154"
+    by: "ATT&CK"
+  - name: "ARTEX"
+    kind: framework
+    also: ["ARTEX PRO"]
+    what: {en: "An open-source framework in which AI agents run an attack by themselves: find a way in, steal credentials, move on. Public since July 2026, abused since August.", uk: "Відкрита платформа, у якій ШІ-агенти самі ведуть атаку: шукають вхід, викрадають облікові дані, рухаються далі. Опублікована в липні 2026, у зловмисників із серпня."}
+    url: "https://attack.mitre.org/software/S9069"
+    by: "ATT&CK"
+    hunts:
+      - {by: "Microsoft", url: "https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/"}
+      - {by: "MalwareMustDie", note: {en: experimental, uk: експериментальні}, url: "https://blog.malwaremustdie.org/2026/11/mmd-072-2026-artex-detection-signature.html"}
+  - name: "Sliver"
+    kind: framework
+    what: {en: "An open-source replacement for Cobalt Strike.", uk: "Відкрита заміна Cobalt Strike."}
+    url: "https://attack.mitre.org/software/S0633"
+    by: "ATT&CK"
+  - name: "Havoc"
+    kind: framework
+    common: true
+    what: {en: "An open-source framework for controlling hacked computers.", uk: "Відкрита платформа для керування зламаними комп'ютерами."}
+    url: "https://attack.mitre.org/software/S1229"
+    by: "ATT&CK"
+  - name: "AdaptixC2"
+    kind: framework
+    also: ["Adaptix"]
+    what: {en: "An open-source framework for controlling hacked computers.", uk: "Відкрита платформа для керування зламаними комп'ютерами."}
+    url: "https://malpedia.caad.fkie.fraunhofer.de/details/win.adaptix_c2"
+    by: "Malpedia"
+  - name: "Mythic"
+    kind: framework
+    common: true
+    what: {en: "An open-source framework with many ready-made agents.", uk: "Відкрита платформа з багатьма готовими агентами."}
+    url: "https://attack.mitre.org/software/S0699"
+    by: "ATT&CK"
+  - name: "Brute Ratel C4"
+    kind: framework
+    also: ["BRc4", "Brute Ratel"]
+    what: {en: "A commercial framework built to stay unseen by protection on computers.", uk: "Комерційна платформа, створена, щоб її не помічав захист на комп'ютерах."}
+    url: "https://attack.mitre.org/software/S1063"
+    by: "ATT&CK"
+  - name: "COVENANT"
+    kind: framework
+    also: ["Covenant"]
+    what: {en: "An open-source framework written for .NET.", uk: "Відкрита платформа, написана для .NET."}
+    url: "https://attack.mitre.org/software/S1155"
+    by: "ATT&CK"
+  - name: "Metasploit"
+    kind: framework
+    also: ["Meterpreter"]
+    what: {en: "The best-known open-source set of exploits.", uk: "Найвідоміший відкритий набір експлойтів."}
+    url: "https://github.com/rapid7/metasploit-framework"
+    by: "the project"
+  - name: "SparkRAT"
+    kind: framework
+    what: {en: "An open-source program for remote control that runs on many systems.", uk: "Відкрита програма віддаленого керування для багатьох систем."}
+    url: "https://malpedia.caad.fkie.fraunhofer.de/details/win.spark_rat"
+    by: "Malpedia"
+  - name: "AnyDesk"
+    kind: remote
+    what: {en: "A legitimate remote-access program.", uk: "Легальна програма віддаленого доступу."}
+    url: "https://anydesk.com"
+    by: "the vendor"
+  - name: "ScreenConnect"
+    kind: remote
+    also: ["ConnectWise Control"]
+    what: {en: "A legitimate remote-support program.", uk: "Легальна програма віддаленої підтримки."}
+    url: "https://attack.mitre.org/software/S0591"
+    by: "ATT&CK"
+  - name: "NetSupport"
+    kind: remote
+    also: ["NetSupport Manager", "NetSupport RAT"]
+    what: {en: "A legitimate remote-control program that attackers install silently.", uk: "Легальна програма віддаленого керування, яку зловмисники встановлюють непомітно."}
+    url: "https://malpedia.caad.fkie.fraunhofer.de/details/win.netsupportmanager_rat"
+    by: "Malpedia"
+  - name: "RemoteUtilities"
+    kind: remote
+    also: ["Remote Utilities", "RMS"]
+    what: {en: "A legitimate remote-access program, also spread as RMS.", uk: "Легальна програма віддаленого доступу, відома також як RMS."}
+    url: "https://attack.mitre.org/software/S0592"
+    by: "ATT&CK"
+  - name: "LiteManager"
+    kind: remote
+    what: {en: "A legitimate remote-access program.", uk: "Легальна програма віддаленого доступу."}
+    url: "https://www.litemanager.com"
+    by: "the vendor"
+  - name: "MeshAgent"
+    kind: remote
+    also: ["MeshCentral"]
+    what: {en: "The agent of the open-source MeshCentral, a legitimate tool for managing computers.", uk: "Агент відкритої системи MeshCentral, легального засобу керування комп'ютерами."}
+    url: "https://github.com/Ylianst/MeshAgent"
+    by: "the project"
+  - name: "UltraVNC"
+    kind: remote
+    what: {en: "An open-source program that shows and controls another screen.", uk: "Відкрита програма, що показує чужий екран і керує ним."}
+    url: "https://uvnc.com"
+    by: "the project"
+  - name: "Atera"
+    kind: remote
+    what: {en: "A legitimate service for managing computers from afar.", uk: "Легальний сервіс віддаленого керування комп'ютерами."}
+    url: "https://www.atera.com"
+    by: "the vendor"
+  - name: "CHISEL"
+    kind: tunnel
+    also: ["Chisel"]
+    what: {en: "An open-source program that hides connections inside web traffic.", uk: "Відкрита програма, що ховає з'єднання у вебтрафіку."}
+    url: "https://github.com/jpillora/chisel"
+    by: "the project"
+  - name: "Ligolo-ng"
+    kind: tunnel
+    also: ["Ligolo"]
+    what: {en: "An open-source tunnel into a hacked network.", uk: "Відкритий тунель у зламану мережу."}
+    url: "https://github.com/nicocha30/ligolo-ng"
+    by: "the project"
+  - name: "ngrok"
+    kind: tunnel
+    what: {en: "A legitimate service that opens an inner computer to the internet.", uk: "Легальний сервіс, що відкриває внутрішній комп'ютер в інтернет."}
+    url: "https://attack.mitre.org/software/S0508"
+    by: "ATT&CK"
+  - name: "Impacket"
+    kind: inside
+    what: {en: "Open-source scripts for Windows networks, used to run commands on other computers.", uk: "Відкриті скрипти для мереж Windows, якими виконують команди на інших комп'ютерах."}
+    url: "https://attack.mitre.org/software/S0357"
+    by: "ATT&CK"
+  - name: "PsExec"
+    kind: inside
+    what: {en: "A genuine Microsoft tool that runs programs on other computers.", uk: "Справжній інструмент Microsoft, що запускає програми на інших комп'ютерах."}
+    url: "https://attack.mitre.org/software/S0029"
+    by: "ATT&CK"
+  - name: "BloodHound"
+    kind: inside
+    also: ["SharpHound"]
+    what: {en: "An open-source tool that maps the shortest way to domain administrator.", uk: "Відкритий інструмент, що будує найкоротший шлях до прав адміністратора домену."}
+    url: "https://attack.mitre.org/software/S0521"
+    by: "ATT&CK"
+  - name: "Mimikatz"
+    kind: inside
+    what: {en: "The best-known program for taking Windows passwords from memory.", uk: "Найвідоміша програма для викрадення паролів Windows з пам'яті."}
+    url: "https://attack.mitre.org/software/S0002"
+    by: "ATT&CK"
+  - name: "LaZagne"
+    kind: inside
+    what: {en: "An open-source program that collects saved passwords.", uk: "Відкрита програма, що збирає збережені паролі."}
+    url: "https://attack.mitre.org/software/S0349"
+    by: "ATT&CK"
+  - name: "Rclone"
+    kind: inside
+    also: ["rclone"]
+    what: {en: "A legitimate program for copying files to cloud storage; used to carry data out.", uk: "Легальна програма копіювання файлів у хмару; нею виносять дані."}
+    url: "https://attack.mitre.org/software/S1040"
+    by: "ATT&CK"
+  - name: "SDelete"
+    kind: inside
+    what: {en: "A genuine Microsoft tool that deletes files beyond recovery.", uk: "Справжній інструмент Microsoft, що видаляє файли без можливості відновлення."}
+    url: "https://attack.mitre.org/software/S0195"
+    by: "ATT&CK"
+  - name: "Remcos"
+    kind: sold
+    also: ["Remcos RAT", "RemcosRAT"]
+    what: {en: "A remote-control program sold openly and used in mass emails.", uk: "Програма віддаленого керування, яку продають відкрито й поширюють масовими листами."}
+    url: "https://attack.mitre.org/software/S0332"
+    by: "ATT&CK"
+  - name: "DCRat"
+    kind: sold
+    also: ["DarkCrystal RAT", "DarkCrystalRAT"]
+    what: {en: "Cheap malware for controlling a computer, sold on forums.", uk: "Дешева шкідлива програма для керування комп'ютером, яку продають на форумах."}
+    url: "https://attack.mitre.org/software/S9017"
+    by: "ATT&CK"
+  - name: "XWorm"
+    kind: sold
+    what: {en: "Malware for controlling a computer, sold to anyone.", uk: "Шкідлива програма для керування комп'ютером, яку продають будь-кому."}
+    url: "https://malpedia.caad.fkie.fraunhofer.de/details/win.xworm"
+    by: "Malpedia"
+  - name: "AsyncRAT"
+    kind: sold
+    what: {en: "Open-source malware for controlling a computer.", uk: "Відкрита шкідлива програма для керування комп'ютером."}
+    url: "https://attack.mitre.org/software/S1087"
+    by: "ATT&CK"
+  - name: "njRAT"
+    kind: sold
+    what: {en: "Old and widespread malware for controlling a computer.", uk: "Стара й поширена шкідлива програма для керування комп'ютером."}
+    url: "https://attack.mitre.org/software/S0385"
+    by: "ATT&CK"
+  - name: "XenoRAT"
+    kind: sold
+    also: ["Xeno RAT"]
+    what: {en: "Open-source malware for controlling a computer.", uk: "Відкрита шкідлива програма для керування комп'ютером."}
+    url: "https://malpedia.caad.fkie.fraunhofer.de/details/win.xenorat"
+    by: "Malpedia"
+  - name: "Quasar RAT"
+    kind: sold
+    also: ["QuasarRAT"]
+    what: {en: "An open-source remote-control program that many groups reuse.", uk: "Відкрита програма віддаленого керування, якою користуються багато груп."}
+    url: "https://attack.mitre.org/software/S0262"
+    by: "ATT&CK"
+  - name: "Agent Tesla"
+    kind: sold
+    also: ["AgentTesla"]
+    what: {en: "Malware that steals passwords and records keystrokes.", uk: "Шкідлива програма, що викрадає паролі й записує натискання клавіш."}
+    url: "https://attack.mitre.org/software/S0331"
+    by: "ATT&CK"
+  - name: "SmokeLoader"
+    kind: sold
+    also: ["Smoke Loader"]
+    what: {en: "Malware that lets other malware in.", uk: "Шкідлива програма, що завантажує інші."}
+    url: "https://attack.mitre.org/software/S0226"
+    by: "ATT&CK"
+  - name: "Lumma Stealer"
+    kind: sold
+    also: ["LummaStealer", "LummaC2"]
+    what: {en: "A password stealer rented by subscription.", uk: "Викрадач паролів, який здають в оренду за передплатою."}
+    url: "https://attack.mitre.org/software/S1213"
+    by: "ATT&CK"
+  - name: "Meduza Stealer"
+    kind: sold
+    what: {en: "A password stealer sold on forums.", uk: "Викрадач паролів, який продають на форумах."}
+    url: "https://malpedia.caad.fkie.fraunhofer.de/details/win.meduza"
+    by: "Malpedia"
+  - name: "SALATSTEALER"
+    kind: sold
+    also: ["Salat Stealer"]
+    what: {en: "A password stealer that also gives control of the computer.", uk: "Викрадач паролів, що дає ще й керування комп'ютером."}
+    url: "https://malpedia.caad.fkie.fraunhofer.de/details/win.salatstealer"
+    by: "Malpedia"
+  - name: "XMRig"
+    kind: sold
+    what: {en: "An open-source miner; on a work computer it means that someone got in.", uk: "Відкритий майнер; на робочому комп'ютері він означає, що хтось уже проник."}
+    url: "https://malpedia.caad.fkie.fraunhofer.de/details/win.xmrig"
+    by: "Malpedia"
+  - name: "evilginx2"
+    kind: framework
+    also: ["Evilginx"]
+    what: {en: "An open-source proxy for phishing that steals the session and so gets past codes from an app or SMS.", uk: "Відкритий проксі для фішингу, що викрадає сеанс і так обходить коди із застосунку чи SMS."}
+    url: "https://attack.mitre.org/software/S9003"
+    by: "ATT&CK"

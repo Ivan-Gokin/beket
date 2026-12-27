@@ -16,6 +16,9 @@
   const org = $('org'), by = $('by'), when = [...document.querySelectorAll('.when button')], count = $('count');
   const texts = new Map(rows.map((r) => [r, (r.textContent + ' ' + (r.dataset.also || '')).toLowerCase()])), order = [...rows];
   let days = 99999;
+  const asked = new URLSearchParams(location.search), way = asked.get('way'), wanted = asked.get('find');
+  if (by && way && [...by.options].some((o) => o.value === way)) by.value = way;
+  if (wanted) box.value = wanted;
   // The page may be older than today, so what counts as this week is worked out here.
   const age = (d) => d ? Math.floor((Date.now() - Date.parse(d)) / 864e5) : 99999;
   rows.forEach((r) => { r.dataset.age = age(r.dataset.seen); r.querySelectorAll('.tag').forEach((t) => { t.hidden = age(t.dataset.day) > 7; }); });
@@ -23,7 +26,7 @@
   const apply = () => {
     const q = box.value.trim().toLowerCase(), o = org ? org.value : 'all', b = by ? by.value : 'all';
     const hits = (r) => (r.dataset.hits || '').split(' '), found = rows.filter((r) => !q || matches(texts.get(r), q));
-    const mine = found.filter((r) => b === 'all' || r.dataset.family === b), fits = (r) => o === 'all' || hits(r).includes(o) || hits(r).includes('any');
+    const mine = found.filter((r) => b === 'all' || (r.dataset.family || '').split(' ').includes(b)), fits = (r) => o === 'all' || hits(r).includes(o) || hits(r).includes('any');
     const own = (r) => o !== 'all' && o !== 'any' && hits(r).includes(o), inTime = mine.filter((r) => +(r.dataset.age || 0) <= days), kept = inTime.filter(fits);
     rows.forEach((r) => { r.hidden = !kept.includes(r); const n = r.querySelector('.own'); if (n) n.hidden = !own(r); });
     const body = rows[0].parentNode;
@@ -40,6 +43,16 @@
   box.addEventListener('input', apply);
   [org, by].forEach((s) => s && s.addEventListener('change', apply));
   when.forEach((w) => w.addEventListener('click', () => { days = +w.dataset.days; when.forEach((x) => x.setAttribute('aria-pressed', x === w)); apply(); }));
+  const grab = $('grab');       // the rows on screen as a table; it is made here, in the browser
+  if (grab) grab.addEventListener('click', () => {
+    const cell = (x) => `"${String(x || '').replace(/^([=+@-])/, "'$1").replace(/"/g, '""')}"`;
+    const lines = [['title', 'level', 'author', 'license', 'url'], ...rows.filter((r) => !r.hidden).map((r) => [r.dataset.title, r.dataset.level, r.dataset.author, 'DRL-1.1', r.dataset.url])];
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.map((l) => l.map(cell).join(',')).join('\n')], { type: 'text/csv' }));
+    a.download = 'sigma-rules.csv';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
   document.querySelectorAll('.reset').forEach((r) => r.addEventListener('click', () => { if (org) org.value = 'all'; if (by) by.value = 'all'; if (when[0]) when[0].click(); else apply(); }));
   apply();
 })();

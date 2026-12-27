@@ -1,0 +1,129 @@
+# How attackers get in, and what to watch for. The site's guide builds "what to watch out for" from this file and from "ways" of each group in landscape.yaml.
+# Drafted with AI from the reports behind the groups and from MITRE ATT&CK. Shown on the site only after you put a day for "watch" in my_site.yaml.
+#   key    used in landscape.yaml
+#   stage  in: how they get in, after: what they do next
+#   signs  what people or logs would notice; check: what to look for or switch on
+#   ttps   ATT&CK techniques; the detection rules and the hunting page of each come from there
+#   use    a category from products.yaml: the way matters more if the organisation runs such products
+- key: mail_file
+  stage: in
+  name: {en: Email with a file, uk: Лист із файлом}
+  signs: {en: "An archive, a virtual disk or a script in an email, often with a password in the text. The file name copies an order, a summons or an invoice.", uk: "Архів, віртуальний диск або скрипт у листі, часто з паролем у тексті. Назва файлу схожа на наказ, повістку чи рахунок."}
+  check: {en: "Which archives with .lnk, .js, .vbs, .hta or .iso inside came by email, and whether anyone opened them. Hold password-protected archives for a check.", uk: "Чи приходили поштою архіви з .lnk, .js, .vbs, .hta або .iso всередині і чи хтось їх відкрив. Архіви з паролем затримуйте для перевірки."}
+  ttps: [T1566.001, T1204.002, T1036.007]
+- key: mail_link
+  stage: in
+  name: {en: Email with a link, uk: Лист із посиланням}
+  signs: {en: "A link to a file-sharing site, a short link or a page that asks for the mail password. The sender can be a real, hacked account.", uk: "Посилання на файлообмінник, коротке посилання або сторінка, що просить пароль від пошти. Відправником може бути справжня, але зламана скринька."}
+  check: {en: "Who opened links to file-sharing sites from outside mail, and which archives were downloaded right after. Protect mail with a second factor.", uk: "Хто відкривав посилання на файлообмінники із зовнішніх листів і які архіви завантажено одразу після цього. Захистіть пошту другим чинником."}
+  ttps: [T1566.002, T1204.001, T1598.003]
+- key: messenger
+  stage: in
+  name: {en: File in Signal or WhatsApp, uk: Файл у Signal або WhatsApp}
+  signs: {en: "An archive from someone you know or from a new contact who first chats for a while. Mail filters never see it.", uk: "Архів від знайомого або від нового співрозмовника, який спершу довго листується. Поштові фільтри його не бачать."}
+  check: {en: "Which programs and scripts started from the folders of desktop messengers. Agree on a second channel to confirm files.", uk: "Які програми й скрипти запускалися з папок настільних месенджерів. Домовтеся про другий канал, щоб підтверджувати файли."}
+  ttps: [T1566.003, T1204.002]
+- key: webmail
+  stage: in
+  name: {en: Flaw in a mail server, uk: Вразливість поштового сервера}
+  signs: {en: "Nothing for the user to notice: it is enough to open the letter in webmail. Then mail is forwarded or read from elsewhere.", uk: "Користувач нічого не помітить: досить відкрити лист у вебпошті. Далі листи пересилаються або їх читають з іншого місця."}
+  check: {en: "The version of the mail server, new forwarding rules, and logins to mail from unusual addresses.", uk: "Версію поштового сервера, нові правила пересилання і входи до пошти з незвичних адрес."}
+  ttps: [T1190, T1114, T1539]
+  use: mail
+- key: edge
+  stage: in
+  name: {en: "Hacked firewall, VPN or router", uk: "Зламаний міжмережевий екран, VPN чи роутер"}
+  signs: {en: "New administrators, changed settings or odd logins on the device itself. Computers show nothing at first.", uk: "Нові адміністратори, змінені налаштування або дивні входи на самому пристрої. На комп'ютерах спершу нічого не видно."}
+  check: {en: "Versions of all devices that face the internet, their administrators, and whether their logs are kept somewhere else.", uk: "Версії всіх пристроїв, видимих з інтернету, їхніх адміністраторів і чи зберігаються їхні журнали окремо."}
+  ttps: [T1190, T1133]
+  use: edge
+- key: old_app
+  stage: in
+  name: {en: Outdated WinRAR or Office, uk: Застарілі WinRAR або Office}
+  signs: {en: "Opening an ordinary archive or document is enough. A new file appears in the startup folder.", uk: "Досить відкрити звичайний архів чи документ. У папці автозавантаження з'являється новий файл."}
+  check: {en: "Versions of WinRAR and Office on every computer, and new files in startup folders.", uk: "Версії WinRAR і Office на кожному комп'ютері та нові файли в папках автозавантаження."}
+  ttps: [T1203, T1547.001]
+  use: apps
+- key: macro
+  stage: in
+  name: {en: Office file with a macro, uk: Файл Office з макросом}
+  signs: {en: "A document that asks to enable content, or an Excel add-in instead of a table.", uk: "Документ просить увімкнути вміст, або замість таблиці приходить надбудова Excel."}
+  check: {en: "Whether macros in files from the internet are blocked, and whether Office starts scripts or command lines.", uk: "Чи заблоковано макроси у файлах з інтернету і чи запускає Office скрипти або командний рядок."}
+  ttps: [T1204.002, T1059.005, T1137.006]
+  use: apps
+- key: fake_check
+  stage: in
+  name: {en: Fake “I am not a robot” check, uk: Фальшива перевірка «Я не робот»}
+  signs: {en: "A web page asks to press Win+R and paste something. The site can be genuine but hacked.", uk: "Сторінка просить натиснути Win+R і щось вставити. Сайт може бути справжнім, але зламаним."}
+  check: {en: "Commands started from the Run window, above all with PowerShell or mshta. Block that window where nobody needs it.", uk: "Команди, запущені з вікна «Виконати», насамперед із PowerShell або mshta. Вимкніть це вікно там, де воно не потрібне."}
+  ttps: [T1204.004, T1189, T1218.005, T1059.001]
+- key: fake_app
+  stage: in
+  name: {en: Fake or pirated program, uk: Фальшива або піратська програма}
+  signs: {en: "A program, an “update” or an activator from a link, a torrent or a copy of a well-known site.", uk: "Програма, «оновлення» або активатор за посиланням, з торента чи з копії відомого сайту."}
+  check: {en: "Programs installed outside your usual way, and unsigned installers in download folders.", uk: "Програми, встановлені не у звичний для вас спосіб, і непідписані інсталятори в папках завантажень."}
+  ttps: [T1204.002, T1189]
+- key: phone
+  stage: in
+  name: {en: Fake app for Android, uk: Фальшивий застосунок для Android}
+  signs: {en: "An app from a link instead of the store that asks for accessibility rights. It then controls the phone.", uk: "Застосунок за посиланням, а не з магазину, що просить доступ до спеціальних можливостей. Далі він керує телефоном."}
+  check: {en: "Phones that allow apps from unknown sources, if they open work mail or chats.", uk: "Телефони, де дозволено застосунки з невідомих джерел, якщо на них відкривають робочу пошту чи чати."}
+  ttps: []
+  use: os
+- key: supplier
+  stage: in
+  name: {en: Hacked supplier, uk: Зламаний постачальник}
+  signs: {en: "The intruder comes through the account or the channel of a company that serves you.", uk: "Зловмисник заходить через обліковий запис або канал компанії, яка вас обслуговує."}
+  check: {en: "Which suppliers can log in, when they last did, and whether their access is limited in time.", uk: "Які постачальники мають доступ, коли заходили востаннє і чи обмежено цей доступ у часі."}
+  ttps: [T1195, T1199]
+- key: talk
+  stage: in
+  name: {en: Conversation before the attack, uk: Розмова перед атакою}
+  signs: {en: "A job interview, a charity, a date or an interview request. The file or the link comes only after you answer.", uk: "Співбесіда, благодійність, знайомство або прохання про інтерв'ю. Файл чи посилання надходять лише після вашої відповіді."}
+  check: {en: "Tell staff about this scheme and give them someone to ask. Technical traces appear only with the file.", uk: "Розкажіть працівникам про цю схему і про те, кого запитати. Технічні сліди з'являються лише разом із файлом."}
+  ttps: [T1566.003, T1684.001]
+- key: other_group
+  stage: in
+  name: {en: Access from another group, uk: Доступ від іншої групи}
+  signs: {en: "A computer already has “minor” malware. Weeks later someone more dangerous uses it.", uk: "На комп'ютері вже є «дрібний» шкідник. За кілька тижнів ним користується хтось небезпечніший."}
+  check: {en: "Treat each cleaned computer as a way in: what was taken, which accounts were used there, what else was installed.", uk: "Кожен вилікуваний комп'ютер розглядайте як шлях проникнення: що викрадено, які облікові записи там використовували, що ще встановлено."}
+  ttps: [T1199, T1105]
+- key: flood
+  stage: in
+  name: {en: Flood of traffic, uk: Потік трафіку}
+  signs: {en: "The website or a service stops answering, often right after a public event.", uk: "Сайт або сервіс перестає відповідати, часто одразу після публічної події."}
+  check: {en: "What your provider can filter and how fast, and whom to call at night.", uk: "Що й наскільки швидко може відфільтрувати ваш провайдер і кому дзвонити вночі."}
+  ttps: [T1498]
+  use: web
+- key: remote_tool
+  stage: after
+  name: {en: Installs a legitimate remote-access program, uk: Встановлює легальну програму віддаленого доступу}
+  signs: {en: "A remote-access program that nobody in the organisation asked for. Antivirus usually keeps silent.", uk: "Програма віддаленого доступу, якої ніхто в організації не просив. Антивірус зазвичай мовчить."}
+  check: {en: "A list of allowed remote-access programs, and any other one found on computers or in traffic.", uk: "Перелік дозволених програм віддаленого доступу і будь-які інші на комп'ютерах чи в трафіку."}
+  ttps: [T1219]
+  use: remote
+- key: passwords
+  stage: after
+  name: {en: Steals passwords and sessions, uk: Викрадає паролі й сеанси}
+  signs: {en: "Logins to mail or cloud services from new places a day or two after an infection.", uk: "Входи до пошти чи хмарних сервісів з нових місць за день-два після зараження."}
+  check: {en: "Programs that read browser password stores. After an infection, end all sessions and change passwords, not only clean the computer.", uk: "Програми, що читають сховища паролів браузерів. Після зараження завершіть усі сеанси і змініть паролі, а не лише вилікуйте комп'ютер."}
+  ttps: [T1555.003, T1539, T1003.001, T1056.001]
+- key: files
+  stage: after
+  name: {en: Steals documents, uk: Викрадає документи}
+  signs: {en: "Mass reading of office files, new archives in temporary folders, uploads to file-sharing sites or Telegram.", uk: "Масове читання офісних файлів, нові архіви в тимчасових папках, вивантаження на файлообмінники чи в Telegram."}
+  check: {en: "Computers that send much more than they receive, and uploads by scripts and unknown programs.", uk: "Комп'ютери, що надсилають значно більше, ніж отримують, і вивантаження зі скриптів та невідомих програм."}
+  ttps: [T1005, T1567, T1113]
+- key: money
+  stage: after
+  name: {en: Sends payments or changes registers, uk: Надсилає платежі або змінює реєстри}
+  signs: {en: "Payments or register entries from the right computer and the right key, but at a wrong time.", uk: "Платежі чи записи в реєстрі з правильного комп'ютера і з правильним ключем, але в невластивий час."}
+  check: {en: "Remove signature keys when they aren't used. Ask the bank for limits and a second approval.", uk: "Виймайте ключі електронного підпису, коли ними не користуються. Попросіть банк про ліміти й друге підтвердження."}
+  ttps: [T1565.001, T1219]
+- key: wipe
+  stage: after
+  name: {en: Wipes data, uk: Знищує дані}
+  signs: {en: "Scheduled tasks or domain policies that start one file on many computers at once.", uk: "Заплановані завдання чи доменні політики, що запускають один файл одразу на багатьох комп'ютерах."}
+  check: {en: "New domain policies and tasks, and whether a backup exists that a domain administrator can't delete.", uk: "Нові доменні політики й завдання та чи є резервна копія, яку не може видалити адміністратор домену."}
+  ttps: [T1485, T1484.001, T1053.005]
+  use: servers

@@ -13,7 +13,7 @@ ENGINE = Path(__file__).resolve().parent.parent
 CONTENT = Path(os.environ.get("CTI_CONTENT") or ENGINE / "content").resolve()
 
 
-def read(name, folder=CONTENT):
+def read(name, folder=CONTENT, kind=dict):
     path = folder / name
     try:
         data = yaml.safe_load(path.read_text("utf-8"))
@@ -21,7 +21,7 @@ def read(name, folder=CONTENT):
         raise SystemExit(f"{path} is missing") from None
     except yaml.YAMLError as err:
         raise SystemExit(f"{name} is not valid YAML: {err}") from None
-    if not isinstance(data, dict):
+    if not isinstance(data, kind):
         raise SystemExit(f"{name} is empty or has the wrong form")
     return data
 

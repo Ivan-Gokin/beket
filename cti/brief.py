@@ -24,7 +24,7 @@ from .sources import TOPIC
 
 WEEK, SHORT_WEEK = timedelta(days=7), timedelta(days=5)
 LEAD = timedelta(minutes=30)       # a run this long before the time of the brief already writes it, because GitHub often starts late
-LINKS, COLUMNS = "brief/links.csv", ("brief", "requirement", "published", "source", "title", "url")
+LINKS, COLUMNS = "brief/links.csv", ("brief", "requirement", "published", "source", "title", "url", "sectors")
 KEV_LIMIT, ANSWER_LIMIT, REPORT_LIMIT = 25, 5, 15
 REVIEW_LIMIT = SOCIAL_LIMIT = 15
 OUTSIDE_LIMIT = 3
@@ -51,19 +51,22 @@ def period(state, run_id, on_demand=False):
     return state
 
 
-def week(store, state, run_id):
+def week(store, state, run_id, needs=None):
     """Everything collected in the period."""
     now, last = run_time(run_id), state.get("last_brief", "")
     oldest = now - (RECENT if last and not state.get("seven_days") else WEEK)
     items = {i["item_id"]: i for i in read_tables(store, "items", last)
              if i["section"] == "manual" or i["published_at"] is None or i["published_at"] >= oldest}
+    for i in items.values() if needs else ():
+        if i["section"] == "kev":       # which products count is a setting, and it may have changed since
+            i["gir"] = needs.assign(i["title"], "", "kev", False)
     return now, last, items
 
 
 def build(store, state, run_id, needs, lang="en", attackers=None, attacks=(), described=()):
     """Return {"title", "sections": [(heading, intro, [(question, [(text, url or None)])])]}."""
     _ = language.load(lang, needs.folder)
-    now, last, items = week(store, state, run_id)
+    now, last, items = week(store, state, run_id, needs)
     since = run_time(last) if last else now - WEEK
     rows = [i for i in items.values() if i["section"] in SECTIONS]
     rows.sort(key=lambda i: (bool(i.get("topics")), bool(i["kev_cves"]), i["ioc_count"], i["published_at"] or now), reverse=True)
@@ -173,12 +176,12 @@ def remember(store, state, run_id, content, attacks=()):
     shown = {url for _h, _i, parts in content["sections"] for _q, lines in parts for _t, url in lines if url}
     old = list(csv.DictReader(io.StringIO((store.get(LINKS) or b"").decode())))
     known = {r["url"] for r in old if r["brief"] == f"{_now:%Y-%m-%d}"}
-    new = {r["url"]: ("GIR-1", r["date"], r["source"], r["title"], r["url"]) for r in attacks}
-    new.update({i["url"]: (i.get("gir") or "", f"{i['published_at']:%Y-%m-%d}" if i["published_at"] else "", i["source_id"], i["title"], i["url"]) for i in items.values()})
+    new = {r["url"]: ("GIR-1", r["date"], r["source"], r["title"], r["url"], " ".join(r.get("sectors") or [])) for r in attacks}
+    new.update({i["url"]: (i.get("gir") or "", f"{i['published_at']:%Y-%m-%d}" if i["published_at"] else "", i["source_id"], i["title"], i["url"], " ".join(i.get("sectors") or [])) for i in items.values()})
     out = io.StringIO()
     write = csv.writer(out, lineterminator="\n")
     write.writerow(COLUMNS)
-    write.writerows([r[c] for c in COLUMNS] for r in old)
+    write.writerows([r.get(c) or "" for c in COLUMNS] for r in old)
     write.writerows([f"{_now:%Y-%m-%d}", *map(_cell, new[url])] for url in sorted(shown & set(new) - known, key=lambda u: new[u]))
     store.put(LINKS, out.getvalue().encode())
 
@@ -189,7 +192,7 @@ def _cut(lines, limit, _):
 
 def to_check(store, state, sources, run_id, needs, attackers=None, attacks=(), links=None):
     """[(heading, [(text, url or None)])]: decisions and trouble, for you alone."""
-    now, last, items = week(store, state, run_id)
+    now, last, items = week(store, state, run_id, needs)
     sharers, pointed = _shared(items, state)
     out = []
     same = lambda phrase: phrase

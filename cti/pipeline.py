@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from . import girs, landscape, parse, relations, reports, team, topics
+from . import girs, knowledge, landscape, parse, relations, reports, team, topics
 from .content import PLACE
 from .extract import extract
 from .fetch import FetchError, Response, fetch, host_allowed
@@ -28,6 +28,8 @@ PAGE_PAUSE = 10                      # seconds between requests to a watched sit
 EPSS_BATCH, EPSS_MAX = 80, 800
 VALID_DAYS = {"ipv4": 30, "ipv6": 30, "url": 30, "domain": 60}   # hashes: 180
 
+REFERENCE = {"groups": topics.KEY, "rules": knowledge.KEY}       # public lists kept as one file each, not collected bit by bit
+
 TS, STRS = pa.timestamp("s", tz="UTC"), pa.list_(pa.string())
 ITEMS = pa.schema([
     ("item_id", pa.string()), ("run_id", pa.string()), ("source_id", pa.string()),
@@ -35,7 +37,8 @@ ITEMS = pa.schema([
     ("title", pa.string()), ("url", pa.string()), ("summary", pa.string()),
     ("text_from", pa.string()), ("cves", STRS), ("kev_cves", STRS), ("ttps", STRS), ("uacs", STRS),
     ("epss_max", pa.float64()), ("kev_due", pa.string()), ("ioc_count", pa.int64()),
-    ("groups", STRS), ("topics", STRS), ("gir", pa.string()), ("links", STRS), ("via", STRS)])      # reports it points to; where a person found it
+    ("groups", STRS), ("topics", STRS), ("gir", pa.string()), ("links", STRS), ("via", STRS),      # reports it points to; where a person found it
+    ("sectors", STRS)])         # types of organisation it speaks of
 IOCS = pa.schema([
     ("type", pa.string()), ("value", pa.string()), ("status", pa.string()), ("flags", STRS),
     ("item_id", pa.string()), ("source_id", pa.string()), ("grade", pa.string()), ("url", pa.string()),
@@ -136,10 +139,10 @@ def run(store, client, sources, ignore, now=None, sleep=time.sleep):
     state = load_state(store)
     active = [s for s in sources if s["kind"] != "epss"]
 
-    have_groups = topics.saved_groups(store) is not None        # otherwise ask for the whole list again
+    here = {kind for kind, key in REFERENCE.items() if _intact(store.get(key))}        # otherwise ask for the whole list again
 
     def get(src):
-        headers = dict(state["http"].get(src["id"], {})) if src["kind"] in LISTS or have_groups and src["kind"] == "groups" else {}
+        headers = dict(state["http"].get(src["id"], {})) if src["kind"] in LISTS or src["kind"] in here else {}
         try:
             return fetch(client, src["url"], headers, sleep=sleep)
         except FetchError as err:
@@ -157,7 +160,7 @@ def run(store, client, sources, ignore, now=None, sleep=time.sleep):
         if r.status == 304:
             feeds[sid] = None
             continue
-        if src["kind"] != "groups":
+        if src["kind"] not in REFERENCE:
             _save_raw(store, sid, run_id, "feed", [(src["url"], r)])     # first, before any parsing
         try:
             feeds[sid] = _parse(src, r.body)
@@ -168,8 +171,8 @@ def run(store, client, sources, ignore, now=None, sleep=time.sleep):
                               (("If-None-Match", "etag"), ("If-Modified-Since", "last-modified")) if k in r.headers}
 
     for src in active:
-        if src["kind"] == "groups" and feeds.get(src["id"]):
-            store.put(topics.KEY, json.dumps(feeds[src["id"]]).encode())
+        if src["kind"] in REFERENCE and feeds.get(src["id"]):
+            store.put(REFERENCE[src["kind"]], json.dumps(feeds[src["id"]], ensure_ascii=False).encode())
     fresh = {s["id"]: _new_items(state, s, feeds[s["id"]], run_id, now)
              for s in active if s["kind"] in LISTS and feeds.get(s["id"])}
 
@@ -256,9 +259,18 @@ def replay(store, sources, ignore, run_id):
     return counts
 
 
+def _intact(raw):
+    try:
+        return bool(json.loads(raw or b""))
+    except ValueError:
+        return False
+
+
 def _parse(src, body):
     if src["kind"] == "groups":
         return topics.parse_misp(body)
+    if src["kind"] == "rules":
+        return knowledge.parse_rules(body)
     if src["kind"] == "kev":
         return parse.parse_kev(body)
     return parse.items_of(src, body)
@@ -324,7 +336,7 @@ def _build(store, state, active, feeds, fresh, articles, get_epss, ignore, run_i
     def attack(url, title, text, when, source_id):
         if not host_allowed(url, PLACE.hosts) and (seen := land.read(title, text, False)):        # the national team has its own table
             attacks.append({"id": parse.item_id(url), "date": (when or now).date().isoformat(), "source": source_id, "url": url, "title": title,
-                            "groups": seen[0], "tools": seen[1], "run": run_id, "possible": linked.possible(text)})
+                            "groups": seen[0], "tools": seen[1], "run": run_id, "possible": linked.possible(text), "sectors": knowledge.sectors_in(title, text)})
 
     for r in added:
         text = reports.text_of(r)
@@ -334,7 +346,7 @@ def _build(store, state, active, feeds, fresh, articles, get_epss, ignore, run_i
         suggest(text, r["url"])
         attack(r["url"], r["title"], text, datetime.fromisoformat(r["published_at"]) if r["published_at"] else None, r["source_id"])
         items.append({**{k: r[k] for k in ("item_id", "source_id", "grade", "title", "url", "links", "via")},
-                      **{k: found[k] for k in ("cves", "ttps", "uacs")}, "groups": about[0], "topics": about[1],
+                      **{k: found[k] for k in ("cves", "ttps", "uacs")}, "groups": about[0], "topics": about[1], "sectors": knowledge.sectors_in(r["title"], text),
                       "gir": requirement(r["url"], r["title"], text, "manual", found), "run_id": run_id, "collected_at": now, "section": "manual", "summary": text[:600], "text_from": r["reader"],
                       "published_at": datetime.fromisoformat(r["published_at"]) if r["published_at"] else None,
                       "ioc_count": sum(i["status"] != "mention" for i in found["iocs"])})
@@ -352,7 +364,7 @@ def _build(store, state, active, feeds, fresh, articles, get_epss, ignore, run_i
                     items.append({**base, "item_id": f"kev:{cve}", "section": "kev", "title": v["title"],
                                   "published_at": datetime.fromisoformat(v["added"]).replace(tzinfo=timezone.utc),
                                   "url": v["notice"] or f"https://www.cve.org/CVERecord?id={cve}", "summary": parse.CHECK_FIRST if v["check"] else "", "text_from": "feed",
-                                  "cves": [cve], "ttps": [], "uacs": [], "groups": [], "topics": [],
+                                  "cves": [cve], "ttps": [], "uacs": [], "groups": [], "topics": [], "sectors": [],
                                   "gir": needs.assign(f"{cve} {v['title']}", "", "kev", False), "kev_due": v["due"], "ioc_count": 0})
             continue
         pages = dict(articles.get(sid) or [])
@@ -385,7 +397,7 @@ def _build(store, state, active, feeds, fresh, articles, get_epss, ignore, run_i
             if src["section"] != "social":      # an article links to many things; keep only known publishers of reports
                 links = [u for u in links if host_allowed(u, report_hosts)]
             items.append({**base, **{k: item[k] for k in ("item_id", "published_at", "title", "url", "summary")},
-                          **{k: found[k] for k in ("cves", "ttps", "uacs")}, "section": src["section"], "groups": about[0], "topics": about[1], "gir": gir,
+                          **{k: found[k] for k in ("cves", "ttps", "uacs")}, "section": src["section"], "groups": about[0], "topics": about[1], "sectors": knowledge.sectors_in(item["title"], text) if item["recent"] else [], "gir": gir,
                           "text_from": text_from, "links": links[:30], "via": [], "ioc_count": sum(i["status"] != "mention" for i in found["iocs"])})
             state["seen"][item["item_id"]] = {"run": run_id, "last": run_id}
 

@@ -3,7 +3,7 @@ import re
 
 import yaml
 
-from .content import CONTENT, WORDS
+from .content import CONTENT, WORDS, read
 from .topics import OPENING
 
 FLAW, SUPPLY, MASS, THREAT, PEOPLE, EXPLOIT, ABUSE = (WORDS(name) for name in ("flaw", "supply", "mass", "threat", "people", "exploit", "abuse"))
@@ -56,6 +56,7 @@ class Requirements:
     def __init__(self, folder=CONTENT):
         self.folder = folder
         self.girs, self.watched, self.shared = load(folder)
+        self.keys = {c["key"]: c["name"] for c in read("products.yaml", folder, list) if any(c["name"] == name for name, _ in self.watched)} if (folder / "products.yaml").is_file() else {}
 
     def product(self, title):
         """The category of the product that a title names, or an empty string."""

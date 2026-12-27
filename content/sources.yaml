@@ -23,6 +23,8 @@
 - {id: epss, kind: epss, grade: A, checked: 2026-12-24, url: "https://api.first.org/data/v1/epss"}
 - {id: groups, kind: groups, grade: C, checked: 2026-12-26,
    url: "https://raw.githubusercontent.com/MISP/misp-galaxy/main/clusters/threat-actor.json"}
+- {id: rules, kind: rules, grade: B, checked: 2026-12-27,
+   url: "https://raw.githubusercontent.com/MISP/misp-galaxy/main/clusters/sigma-rules.json"}     # the Sigma detection rules: titles, authors and links, copied by MISP
 
 # National CERTs
 - {id: cert_ua, kind: rss, section: alerts, article: team, hosts: [cert.gov.ua], grade: A, max_quiet: 90, checked: 2026-12-24,

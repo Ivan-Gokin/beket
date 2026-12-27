@@ -20,6 +20,7 @@ Three files describe the place and the words:
 
 - `content/place.yaml`: the country, and the national team whose reports get their own table
 - `content/rules.yaml`: the words the program looks for in reports
+- `content/ways.yaml`: how attackers get in and what to watch for; `content/tools.yaml`: tools that many groups share
 - `content/site.yaml`: every text of the site, in both languages. If one is missing, the site isn't built
 
 ## Get your own copy
@@ -323,6 +324,24 @@ Authors who don't defang their IOCs end up under `mention`. Check that table if 
 
 The program can write a public site in Ukrainian and English: who attacks Ukraine, how the groups are linked, CERT-UA's reports in one table, your weekly briefs and an archive. It's plain pages with no cookies, and nothing is loaded from other sites.
 
+It starts from the reader, in four steps:
+
+1. **Who you are:** the field, and what the organisation runs.
+2. **Who attacks you:** groups that reports tie to that field, then those that attack anyone.
+3. **What to watch for:** the ways in of those groups, their common tools, how to find both, and exploited flaws in what the reader runs.
+4. **Reports for you:** reports of the last 12 months, sorted. First come those that name the field, then those on groups that go after it. The weekly brief is sorted the same way.
+
+The answers stay in the reader's browser. "Copy a link with my choice" puts them into the address, so a colleague can open the same view.
+
+**The knowledge base** has five parts: names of all groups, common tools, detection rules, links between groups, and CERT-UA's reports.
+
+| Part | Where it comes from |
+| --- | --- |
+| Names | MISP's public list, about 1,100 groups, refreshed by the collection. `content/groups.yaml` and `content/my_groups.yaml` correct it |
+| Tools | `content/tools.yaml`. Who used a tool, and in which report, the program finds by itself |
+| Detection | Links to public Sigma rules (through MISP's copy of the list) that name one of our tools, or cover a technique from `ways.yaml` at a high or critical level. The rules stay with their authors, under the Detection Rule License 1.1. Hunting advice links to ATT&CK's detection strategies |
+| A report's field | The words under `sectors` in `content/rules.yaml`, looked for in the title and opening |
+
 **Only what you approved gets there.** The site never shows your check list, IOCs or report texts. To look at everything first, run Actions > site > *build a preview of everything* and download the preview from that run's page.
 
 **In a public copy,** open Settings > Pages and choose *GitHub Actions* as the source. Then run Actions > site > *update the site*.
@@ -341,7 +360,7 @@ After that the site updates itself after each collection and each change of your
 | --- | --- |
 | Groups and threats from elsewhere | A `reviewed` date in `content/my_landscape.yaml` |
 | Links | A `reviewed` date in `content/my_relations.yaml` |
-| CERT-UA's table, or all older clusters at once | A day in `content/my_site.yaml` |
+| CERT-UA's table, all older clusters, names, tools, or what to watch for | A day in `content/my_site.yaml`: `reports`, `older`, `names`, `tools`, `watch` |
 | A weekly brief | The label `approved` on its issue, or Actions > site > *approve the newest brief* |
 
 **The two languages** hold the same pages: Ukrainian at the main address, English under `/en/`, with a switch at the top of each page. Titles of reports stay in their own language.
@@ -372,7 +391,7 @@ Each run loads the `data` branch and saves it at the end. If you add a report wh
 | `brief/links.csv` | Every report a brief ever linked to: date, requirement, source, title and address |
 | `brief/<run>.*.md` | Every brief in both languages, and its check list |
 | `landscape/`, `cert_ua/` | Who attacks Ukraine, and CERT-UA's reports, see above |
-| `reference/groups.json` | The last good copy of the group names |
+| `reference/groups.json`, `reference/rules.json` | The last good copies of the group names, and of the links to detection rules |
 | `state/state.json` | What has been seen, and feed health |
 
 ### What is deleted, and when

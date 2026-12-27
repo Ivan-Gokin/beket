@@ -7,9 +7,6 @@ texts:
   threat-landscape:
     en: "Threat landscape"
     uk: "Ландшафт загроз"
-  links:
-    en: "Links"
-    uk: "Зв'язки"
   team-reports:
     en: "CERT-UA reports"
     uk: "Звіти CERT-UA"
@@ -364,6 +361,270 @@ texts:
   site-readme:
     en: "The pages of the site, written by a program. Changes made here are overwritten."
     uk: "Сторінки сайту, які пише програма. Зміни, внесені тут, буде перезаписано."
+  home-title:
+    en: "Who attacks you, and what to watch for"
+    uk: "Хто атакує вас і на що зважати"
+  home-intro:
+    en: "Say what your organisation does. The site puts first the groups, ways in and reports that concern you."
+    uk: "Скажіть, чим займається ваша організація. Сайт поставить на перше місце групи, шляхи проникнення і звіти, що стосуються саме вас."
+  home-go:
+    en: "Start"
+    uk: "Почати"
+  menu-start:
+    en: "For you"
+    uk: "Для вас"
+  menu-base:
+    en: "Knowledge base"
+    uk: "База знань"
+  step-1:
+    en: "Who you are"
+    uk: "Хто ви"
+  step-2:
+    en: "Who attacks you"
+    uk: "Хто вас атакує"
+  step-3:
+    en: "What to watch for"
+    uk: "На що зважати"
+  step-4:
+    en: "Reports for you"
+    uk: "Звіти для вас"
+  step-1-about:
+    en: "Your field and what you run. The answers stay in your browser."
+    uk: "Ваша галузь і чим ви користуєтеся. Відповіді лишаються у вашому браузері."
+  step-2-about:
+    en: "Groups that go after organisations like yours, and those that attack anyone."
+    uk: "Групи, що полюють на такі організації, як ваша, і ті, що атакують усіх."
+  step-3-about:
+    en: "Their ways in, their tools, how to find them, and flaws in what you run."
+    uk: "Їхні шляхи проникнення, інструменти, як їх виявити, і вразливості в тому, чим ви користуєтеся."
+  step-4-about:
+    en: "Public reports, with those about your field first."
+    uk: "Відкриті звіти; спершу ті, що про вашу галузь."
+  start-title:
+    en: "What concerns you"
+    uk: "Що стосується вас"
+  start-intro:
+    en: "Four short steps, from who you are to what to read. You can stop at any of them."
+    uk: "Чотири короткі кроки: від того, хто ви, до того, що читати. Зупинитися можна на будь-якому."
+  ask-org:
+    en: "What does your organisation do?"
+    uk: "Чим займається ваша організація?"
+  ask-org-note:
+    en: "Tick everything that fits. If nothing does, go on: you will see the groups that attack anyone."
+    uk: "Позначте все, що підходить. Якщо не підходить нічого, просто йдіть далі: побачите групи, що атакують усіх."
+  ask-use:
+    en: "What do you run?"
+    uk: "Чим ви користуєтеся?"
+  ask-use-note:
+    en: "This puts flaws in such products first. You can skip it."
+    uk: "Тоді вразливості в таких продуктах стоятимуть першими. Це можна пропустити."
+  stays-here:
+    en: "Your answers stay in this browser. The site doesn’t collect or send them."
+    uk: "Ваші відповіді лишаються в цьому браузері. Сайт їх не збирає й нікуди не надсилає."
+  back:
+    en: "Back"
+    uk: "Назад"
+  next:
+    en: "Next"
+    uk: "Далі"
+  change:
+    en: "Change"
+    uk: "Змінити"
+  why-own:
+    en: "Names your field"
+    uk: "Названо вашу галузь"
+  why-via:
+    en: "Goes after your field"
+    uk: "Полює на вашу галузь"
+  why-use:
+    en: "You run this"
+    uk: "Ви цим користуєтеся"
+  nobody-chosen:
+    en: "Attacks anyone"
+    uk: "Атакує всіх підряд"
+  sum-named:
+    en: "Reports tie {named} groups to your field. {any} more attack anyone."
+    uk: "Звіти пов'язують із вашою галуззю груп: {named}. Ще {any} атакують усіх."
+  sum-none:
+    en: "No report in our list ties a group to your field. {any} attack anyone, you included."
+    uk: "Жоден звіт у нашому списку не пов'язує групу з вашою галуззю. Груп, що атакують усіх, зокрема й вас: {any}."
+  sum-any:
+    en: "You chose no field, so here are all the groups."
+    uk: "Ви не обрали галузі, тож тут усі групи."
+  groups-more:
+    en: "Who is behind them, their tools and dates:"
+    uk: "Хто за ними стоїть, їхні інструменти й дати:"
+  watch-later:
+    en: "How to notice and find these attacks will appear here once a person has checked it."
+    uk: "Як помітити й виявити ці атаки, з'явиться тут, щойно це перевірить людина."
+  ways-note:
+    en: "How your attackers get in and what they do next. First come the ways that most of them use, and flaws in what you run."
+    uk: "Як проникають ваші нападники і що роблять далі. Спершу йдуть способи, якими користується більшість із них, і вразливості в тому, чим ви користуєтеся."
+  stage-in:
+    en: "How they get in"
+    uk: "Як вони проникають"
+  stage-after:
+    en: "What they do next"
+    uk: "Що роблять далі"
+  done-by:
+    en: "Used by: {names}"
+    uk: "Так діють: {names}"
+  done-by-nobody:
+    en: "No group in our list"
+    uk: "У нашому списку таких груп немає"
+  signs:
+    en: "What it looks like."
+    uk: "Як це виглядає."
+  check:
+    en: "What to check."
+    uk: "Що перевірити."
+  hunt:
+    en: "How to hunt for it, at ATT&amp;CK:"
+    uk: "Як це шукати, на сайті ATT&amp;CK:"
+  rules-for-way:
+    en: "Detection rules"
+    uk: "Правила виявлення"
+  report-on:
+    en: "Report on {names}"
+    uk: "Звіт про {names}"
+  tools-seen:
+    en: "Common tools they use"
+    uk: "Поширені інструменти, якими вони користуються"
+  tools-seen-note:
+    en: "Anyone can get these, so finding one tells you that someone is inside, not who."
+    uk: "Їх може дістати будь-хто, тож знахідка говорить, що у вас хтось є, але не хто саме."
+  flaws:
+    en: "Exploited flaws to fix first"
+    uk: "Вразливості, які експлуатують: що закрити першим"
+  flaws-note:
+    en: "From the newest brief:"
+    uk: "З найновішого огляду:"
+  reports-note:
+    en: "First come reports that name your field, then reports on groups that go after it."
+    uk: "Спершу звіти, де названо вашу галузь, далі звіти про групи, що на неї полюють."
+  copy-link:
+    en: "Copy a link with my choice"
+    uk: "Скопіювати посилання з моїм вибором"
+  copied:
+    en: "Copied"
+    uk: "Скопійовано"
+  for-you-brief:
+    en: "What concerns you comes first in each part."
+    uk: "У кожній частині спершу йде те, що стосується вас."
+  base-names:
+    en: "Names"
+    uk: "Назви"
+  base-tools:
+    en: "Tools"
+    uk: "Інструменти"
+  base-watch:
+    en: "Detection"
+    uk: "Виявлення"
+  base-links:
+    en: "Links"
+    uk: "Зв'язки"
+  base-reports:
+    en: "CERT-UA"
+    uk: "CERT-UA"
+  names-title:
+    en: "Who is who"
+    uk: "Хто є хто"
+  names-intro:
+    en: "Every company names groups in its own way. Find any name and see the others."
+    uk: "Кожна компанія називає групи по-своєму. Знайдіть будь-яку назву й побачите решту."
+  names-note:
+    en: "The list comes from the open MISP project and changes with it. Groups that attack Ukraine come first, with corrections and CERT-UA’s numbers added here. The country is where MISP or we place the group, not a proven fact."
+    uk: "Список походить із відкритого проєкту MISP і змінюється разом із ним. Спершу йдуть групи, що атакують Україну: до них тут додано виправлення й номери CERT-UA. Країна - це припущення MISP або наше, а не доведений факт."
+  names-also:
+    en: "Also known as"
+    uk: "Інші назви"
+  names-country:
+    en: "Country"
+    uk: "Країна"
+  names-here:
+    en: "What we know"
+    uk: "Що про неї відомо"
+  names-find:
+    en: "Find any name"
+    uk: "Знайти будь-яку назву"
+  tools-title:
+    en: "Common tools"
+    uk: "Поширені інструменти"
+  tools-intro:
+    en: "Tools that many groups share: attack frameworks, legitimate remote access, malware for sale."
+    uk: "Інструменти, якими користуються багато груп: платформи для атак, легальний віддалений доступ, шкідливі програми на продаж."
+  tool:
+    en: "Tool"
+    uk: "Інструмент"
+  tool-what:
+    en: "What it is"
+    uk: "Що це"
+  tool-who:
+    en: "Who used it in our list"
+    uk: "Хто користувався, за нашим списком"
+  tool-find:
+    en: "How to find it"
+    uk: "Як виявити"
+  tool-kind:
+    en: "Kind"
+    uk: "Вид"
+  all-kinds:
+    en: "All"
+    uk: "Усі"
+  tool-find-one:
+    en: "Find a tool"
+    uk: "Знайти інструмент"
+  not-seen-here:
+    en: "Not reported in Ukraine yet"
+    uk: "В Україні ще не описано"
+  no-rules:
+    en: "No ready rules known"
+    uk: "Готових правил не знаємо"
+  the-source:
+    en: "source"
+    uk: "джерело"
+  watch-title:
+    en: "Detection rules"
+    uk: "Правила виявлення"
+  watch-intro:
+    en: "Open Sigma rules for the tools and ways in from this site. They convert to most monitoring systems."
+    uk: "Відкриті правила Sigma для інструментів і способів проникнення з цього сайту. Їх можна перетворити для більшості систем моніторингу."
+  watch-note:
+    en: "The rules belong to their authors and are under the Detection Rule License 1.1: keep the author’s name when you use one. Nobody here has tested them, so try each on your own logs first."
+    uk: "Правила належать їхнім авторам і поширюються за ліцензією Detection Rule License 1.1: зберігайте ім'я автора. Тут їх ніхто не випробовував, тож спершу перевірте кожне на своїх журналах."
+  rule:
+    en: "Rule and author"
+    uk: "Правило й автор"
+  rule-finds:
+    en: "What it finds"
+    uk: "Що знаходить"
+  rule-log:
+    en: "Where it looks"
+    uk: "Де шукає"
+  rule-level:
+    en: "Level"
+    uk: "Рівень"
+  rule-way:
+    en: "Way in or next step"
+    uk: "Спосіб або наступний крок"
+  all-ways:
+    en: "All"
+    uk: "Усі"
+  rule-find:
+    en: "Find a tool or technique"
+    uk: "Знайти інструмент чи техніку"
+  rule-grab:
+    en: "Download this list"
+    uk: "Завантажити цей список"
+  level-critical:
+    en: "critical"
+    uk: "критичний"
+  level-high:
+    en: "high"
+    uk: "високий"
+  level-medium:
+    en: "medium"
+    uk: "середній"
 
 # The forms of a counted word: for English one and many, for Ukrainian one, a few and many
 counted:
@@ -381,4 +642,4 @@ source_names:
   - [" and ", " і "]
 
 # Examples shown in the search boxes
-examples: {groups: Remcos, team-reports: UAC-0099, archive: FortiMail}
+examples: {names: Shuckworm, watch: PsExec, groups: Remcos, team-reports: UAC-0099, archive: FortiMail}

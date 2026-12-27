@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from cti import clusters, content, language, landscape, relations, site
+from cti import clusters, content, knowledge, language, landscape, relations, site
 
 ENGINE = [p for p in [*(content.ENGINE / "cti").glob("*.py"), *(content.ENGINE / "site").glob("*.*"), *(content.ENGINE / ".github").rglob("*.*")] if p.is_file()]
 LEFT = re.compile(r"ukrain|россі|russia|cert-ua|cert_ua\.|cert\.gov|uac-|\buac\b|freedonia", re.I)
@@ -27,11 +27,12 @@ def test_the_engine_holds_no_facts():
 
 def test_every_text_is_there_in_both_languages_and_used():
     texts = site.load_texts()["texts"]
-    source = (content.ENGINE / "cti" / "site.py").read_text("utf-8")
+    source = "".join((content.ENGINE / "cti" / f"{n}.py").read_text("utf-8") for n in ("site", "guide"))
     used = set(re.findall(r"self\.t\([\"']([\w-]+)[\"'][,)]", source)) | {"aim-" + a for a in site.AIMS} | {"sure-" + s for s in ("high", "medium", "low")} \
-        | {"link " + k for k in relations.KINDS if k != "none"} | {"name", "language", "site-readme"}
+        | {"link " + k for k in relations.KINDS if k != "none"} | {"name", "language", "site-readme", "for-you-brief", "stage-in", "stage-after"} \
+        | {f"step-{k}{end}" for k in (1, 2, 3, 4) for end in ("", "-about")} | {"base-" + p for p in ("names", "tools", "watch", "links", "reports")} | {"level-" + x for x in knowledge.LEVELS}
     assert used == set(texts)
-    same = {"new-ttp"} & set(texts)
+    same = {"new-ttp", "base-reports"} & set(texts)
     for key, text in texts.items():
         assert not re.search(r"[\u0400-\u04ff]", text["en"]), key
         assert key in same or re.search(r"[\u0400-\u04ff]", text["uk"]), key
@@ -78,9 +79,12 @@ team: {name: CERT-FD, about: Its own API, language: en, hosts: [cert.fd.example]
     put("topics.yaml", "- {topic: Freedonia, words: [Freedoni]}")
     put("clusters.yaml", "families: {none: Nobody named}\nclusters: [{numbers: [FDC-001], name: Red Duck, family: none, seen: '2026-11', url: 'https://cert.fd.example/p/1'}]")
     put("landscape.yaml", """sectors: {any: Anyone}
-groups: [{name: FDC-002, aim: mass, path: Letters by duck, hits: [any]}]
+groups: [{name: FDC-002, aim: mass, path: Letters by duck, hits: [any], ways: [duck]}]
 reports: [{date: 2026-12-20, source: Duck Post, url: "https://duck.example/1", title: FDC-002 again, groups: [FDC-002], tools: [HONKER]}]
 """)
+    put("ways.yaml", """- {key: duck, stage: in, name: {en: By duck, uk: By duck UK}, signs: {en: Feathers, uk: Feathers UK}, check: {en: Count ducks, uk: Count ducks UK}, ttps: [T1566.001]}""")
+    put("tools.yaml", """kinds: {birds: {en: Birds, uk: Birds UK}}
+tools: [{name: HONKER, kind: birds, what: {en: A goose, uk: A goose UK}, url: "https://duck.example/honker", by: Duck Post}]""")
     texts = site.load_texts()
     put("site.yaml", yaml.safe_dump({"texts": {k: {lang: f"[{lang}] {k} " + " ".join(site.MARKS.findall(t[lang])) for lang in t} for k, t in texts["texts"].items()},
                                      "counted": {k: {"en": ["one", "many"], "uk": ["1", "2", "5"]} for k in texts["counted"]}}))
@@ -107,6 +111,7 @@ print(site.Site(store, topics.load(store), now, True).write(Path(sys.argv[1]) / 
     whole = {p.relative_to(tmp_path).as_posix(): p.read_text("utf-8") for p in files}
     left = {k: m[0] for k, t in whole.items() if (m := re.search(r"ukrain|cert-ua|uac|russia|[\u0400-\u04ff]", t.replace("УКР", ""), re.I))}
     assert len(whole) > 15 and not left
+    assert "Feathers UK" in whole["public/start.html"] and "HONKER" in whole["public/en/tools.html"] and "FDC-001" in whole["public/names.html"]
     assert "Letters by duck" in whole["public/groups.html"] and "FDC-001" in whole["public/en/groups.html"] and "Freedonia" in whole["data/landscape/landscape.md"]
 
 

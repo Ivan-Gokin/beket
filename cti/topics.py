@@ -152,6 +152,35 @@ def _key(name):
     return " ".join(name.split()).casefold()
 
 
+def directory(store, folder=CONTENT, more=()):
+    """[{name, also, country, own}]: every known group with all its names. Our corrections win, and "own" marks the groups they concern.
+    more: [(name, [other names])] from the landscape and the clusters, added unless a correction has them already."""
+    extra, _ = load_rules(folder)
+    taken = {_key(n) for g in extra for n in (g["name"], *g.get("also", []))}
+    extra = extra + [{"name": name, "also": list(also)} for name, also in dict(more).items() if not taken & {_key(n) for n in (name, *also)}]
+    fixed, out = {}, {}
+    for g in extra:
+        for name in (g["name"], *g.get("also", [])):
+            fixed.setdefault(_key(name), g["name"])
+        entry = out.setdefault(_key(g["name"]), {"name": g["name"], "also": {}, "country": "", "own": True})
+        if g.get("country", "none") != "none":
+            entry["country"] = g["country"]
+        entry["also"].update({_key(n): n for n in g.get("also", [])})
+    closed = {_key(g["name"]) for g in extra if g.get("country") == "none"}
+    for g in saved_groups(store) or []:
+        main = fixed.get(_key(g["name"]), g["name"])
+        entry = out.setdefault(_key(main), {"name": main, "also": {}, "country": "", "own": False})
+        if _key(main) not in closed:
+            entry["country"] = entry["country"] or g["country"] or ""
+        for n in (g["name"], *g["also"]):
+            if fixed.get(_key(n), main) == main:        # a name that we give to another group moves there
+                entry["also"].setdefault(_key(n), n)
+    for key, entry in out.items():
+        entry["also"].pop(key, None)
+        entry["also"] = sorted(entry["also"].values(), key=str.casefold)
+    return sorted(out.values(), key=lambda e: e["name"].casefold())
+
+
 def saved_groups(store):
     """The last good copy, or None if there is none that can be read."""
     try:

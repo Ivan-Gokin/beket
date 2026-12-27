@@ -14,6 +14,7 @@ import yaml
 
 from . import clusters, language
 from .content import CONTENT, PLACE, WORDS
+from .knowledge import load_tools
 from .parse import item_id
 from .topics import OPENING, REPEATED
 
@@ -89,9 +90,15 @@ class Landscape:
         self.start, self.judged, self.tools, self.hide, self.ranking, self.elsewhere, self.sectors = load_config(folder)
         self.uk = language.load("uk", folder)
         self.clusters = clusters.Clusters(rules, folder)
+        self.common = set()         # names that are ordinary words, so they are never looked for in a text
+        for t in load_tools(folder)[1]:
+            for n in (t["name"], *t["also"]):
+                self.tools.setdefault(_fold(n), t["name"])
+            if t.get("common"):
+                self.common |= {t["name"], *t["also"]}
         for tool in self.clusters.names:
             self.tools.setdefault(_fold(tool), tool)
-        names = sorted({n for n in self.tools.values()} | {t for r in self.start for t in r["tools"]}, key=len, reverse=True)
+        names = sorted(({n for n in self.tools.values()} | {t for r in self.start for t in r["tools"]}) - self.common, key=len, reverse=True)
         self.known = re.compile(r"(?<![\w.])(?:" + "|".join(f"{re.escape(n)}|{re.escape(n.upper())}" for n in names) + r")(?!\w)") if names else None
 
     # ---------- reading a report ----------
@@ -183,7 +190,7 @@ class Landscape:
                         "service": cited.get("service", ""), "sure": cited.get("sure", ""), "words": cited.get("words", ""), "by": cited.get("by", ""), "url": cited.get("url", ""),
                         "aim": judged.get("aim", "unclear"), "probably": bool(judged.get("probably")), "goal": judged.get("goal", ""), "note": judged.get("note", ""), "warn": judged.get("warn", ""), "reviewed": str(judged.get("reviewed", "")),
                         "status": "active" if age <= ACTIVE else "quiet" if age <= QUIET else "dormant", "most_active": group in ranked,
-                        "path": judged.get("path", ""), "hits": judged.get("hits") or [], "seen": seen, "fresh": fresh[::-1],
+                        "path": judged.get("path", ""), "ways": judged.get("ways") or [], "hits": judged.get("hits") or [], "seen": seen, "fresh": fresh[::-1],
                         "week": age <= WEEK, "new_ttp": any(now.date() - date.fromisoformat(f["date"]) <= WEEK for f in fresh),
                         "first": mine[0]["date"], "last": mine[-1]["date"], "last_url": mine[-1]["url"],
                         "year": sum(now.date() - date.fromisoformat(r["date"]) <= timedelta(days=365) for r in mine),

@@ -305,7 +305,7 @@ def test_real_config_is_complete():
     sources, ignore = cli.load_config()
     assert "github.com" in ignore
     for s in sources:
-        assert s["url"].startswith("https://") and s["grade"] in "ABCDEF" and s["kind"] in ("rss", "page", "kev", "epss", "groups")
+        assert s["url"].startswith("https://") and s["grade"] in "ABCDEF" and s["kind"] in ("rss", "page", "kev", "epss", "groups", "rules")
         if s["kind"] in ("rss", "page"):
             assert s["hosts"] and s["max_quiet"]
             assert (s["section"] in brief.SECTIONS and s["article"] != "post") or (s["section"], s["article"]) == ("social", "post")
@@ -345,7 +345,7 @@ def test_links_outlive_the_brief(store, web, monkeypatch):
             cli.publish_brief(store, client, SOURCES, run_id)
     publish(NOW)
     worm = [r for r in links() if r["url"] == "https://blog.test/npm"]
-    assert worm == [{"brief": f"{NOW:%Y-%m-%d}", "requirement": "GIR-3", "published": worm[0]["published"], "source": "blog", "title": "'=Worm, in \"npm\" packages", "url": "https://blog.test/npm"}]
+    assert worm == [{"brief": f"{NOW:%Y-%m-%d}", "requirement": "GIR-3", "published": worm[0]["published"], "source": "blog", "title": "'=Worm, in \"npm\" packages", "url": "https://blog.test/npm", "sectors": ""}]
     assert "https://blog.test/party" not in {r["url"] for r in links()}         # collected, but no brief mentioned it
     before = links()
     publish(NOW + timedelta(days=500))

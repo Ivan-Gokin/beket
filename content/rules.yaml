@@ -226,3 +226,19 @@ months:
 
 # Sites that posts link to, but that never are the report itself
 not_reports: [youtube.com, youtu.be, twitter.com, x.com, linkedin.com, facebook.com, instagram.com, reddit.com, t.me, bsky.app, threads.net, whatsapp.com, wikipedia.org, attack.mitre.org, cve.org, nvd.nist.gov]
+
+# Which type of organisation a report speaks of. The keys are the sectors from landscape.yaml. The site puts such reports first for a reader who chose that type
+sectors:
+  state: ['government (?:agenc|bod|institution|organi[sz]ation|entit|network|employee|official)\w*', 'ministr(?:y|ies)\b', 'state (?:bodies|agencies|institutions)', 'public (?:sector|administration)', 'державн\w+ (?:орган|установ|сектор)\w*', 'міністерств\w*', 'органи? (?:державної )?влади']
+  local: ['municipal\w*', 'city council', 'local (?:government|authorit)\w*', 'county government', 'місцев\w+ (?:самоврядуванн|влад|орган)\w*', 'міськ\w+ рад\w*', 'громад(?:а|и|ам|ах)\b']
+  defence: ['military personnel', 'armed forces', 'servicemen', 'defen[cs]e forces', 'сил\w* оборони', 'військовослужбовц\w*', 'збройн\w+ сил\w*']
+  arms: ['defen[cs]e (?:contractor|industr|industrial|sector|compan)\w*', 'drone (?:maker|manufacturer)s?', 'aerospace', 'оборонно-промислов\w*', 'оборонн\w+ (?:підприємств|промислов)\w*']
+  justice: ['law enforcement agenc\w+', 'police (?:department|force)s?', '\bcourts?\b', 'notar(?:y|ies)\b', 'law firms?', 'прокуратур\w*', 'нотаріус\w*', 'судов\w+ (?:орган|систем|установ)\w*', 'правоохоронн\w+ орган\w*']
+  health: ['health ?care', 'hospitals?\b', 'medical (?:cent|provider|device|organi[sz]ation)\w*', 'clinics?\b', 'pharmaceutical', 'лікарн\w*', 'медичн\w+ (?:заклад|установ|організац)\w*', 'охорон\w+ здоров']
+  education: ['universit(?:y|ies)\b', 'schools?\b', 'education(?:al)? (?:sector|institution)\w*', 'research (?:institut|cent)\w+', 'університет\w*', 'закла\w+ освіти', 'наукові?\w* (?:установ|інститут)\w*']
+  critical: ['critical infrastructure', 'energy (?:sector|compan|provider|facilit)\w*', 'power (?:grid|plant|utilit)\w*', 'water (?:utilit|treatment|sector|supply)\w*', '\butilities\b', 'oil and gas', '\bSCADA\b', 'industrial control', 'operational technology', 'критичн\w+ інфраструктур\w*', 'енергетик\w*', 'енергетичн\w+', 'водопостачан\w*', 'тепл(?:опостачан|оенерг)\w*']
+  telecom: ['telecom\w*', 'internet service provider\w*', 'mobile operators?', 'телеком\w*', 'оператор\w* (?:зв.язку|мобільн)\w*', 'інтернет-провайдер\w*']
+  finance: ['\bbanks?\b', 'banking', 'financial (?:sector|institution|services|organi[sz]ation|compan)\w*', 'fintech', 'insur(?:ance|ers?)\b', 'accountants?\b', 'cryptocurrency exchange\w*', '\bбанк(?:и|у|ів|ам|ах|івськ\w+)?\b', 'фінансов\w+ (?:установ|сектор|компан)\w*', 'бухгалтер\w*']
+  it: ['software (?:developer|compan|vendor|supply)\w*', 'developers\b', 'managed service provider\w*', '\bMSPs?\b', 'IT (?:compan|provider|service)\w*', 'open[- ]source maintainer\w*', 'розробник\w*', 'ІТ-(?:компан|послуг)\w*']
+  civil: ['journalists?\b', 'media (?:outlet|organi[sz]ation|compan)\w*', '\bNGOs?\b', 'non-?profits?\b', 'think tanks?', 'activists?\b', 'human rights', 'журналіст\w*', 'громадськ\w+ організац\w*', 'засоб\w+ масової інформації', '\bЗМІ\b']
+  industry: ['manufactur(?:er|ers|ing)\b', 'logistics', 'transport(?:ation)?\b', 'railway\w*', 'airlines?\b', 'airports?\b', 'shipping compan\w+', 'agricultur\w*', 'автомобільн\w+', 'логісти\w*', 'транспорт\w*', 'виробництв\w*', 'аграрн\w*', 'залізниц\w*']

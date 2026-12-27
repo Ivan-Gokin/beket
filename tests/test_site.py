@@ -100,7 +100,7 @@ def test_a_preview_says_so_on_every_page(full, folder, tmp_path):
     site_ = build(full, folder, preview=True)
     site_.write(tmp_path / "p")
     pages = [p for p in (tmp_path / "p").rglob("*.html")]
-    assert len(pages) == 12 and all("class=\"preview\"" in p.read_text("utf-8") for p in pages) and "Disallow: /" in (tmp_path / "p" / "robots.txt").read_text()
+    assert len(pages) == 18 and all("class=\"preview\"" in p.read_text("utf-8") for p in pages) and "Disallow: /" in (tmp_path / "p" / "robots.txt").read_text()
     assert "Private words" not in "".join(p.read_text("utf-8") for p in pages) and (tmp_path / "p" / "fonts" / "LICENSE").exists()
 
 
@@ -111,7 +111,7 @@ def test_every_link_leads_somewhere(full, folder, tmp_path):
         assert text.count("<h1>") == 1 and "None" not in re.sub(r"<[^>]+>", " ", text)
         for href in re.findall(r'(?:href|src)="([^"]+)"', text):
             if not href.startswith(("http", "#", "data:")):
-                assert (page.parent / href.split("#")[0]).exists(), (page.name, href)
+                assert (page.parent / re.split("[#?]", href)[0]).exists(), (page.name, href)
         assert not re.search(r'<(?:script|link|img)[^>]+(?:src|href)="https?://', text.replace('rel="alternate"', ""))       # nothing is loaded from other sites
 
 

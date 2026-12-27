@@ -9,7 +9,7 @@ from pathlib import Path
 
 import httpx
 
-from . import brief, cleanup, deliver, girs, landscape, language, parse, pipeline, relations, reports, site, sources as catalog, team, topics
+from . import brief, cleanup, deliver, girs, knowledge, landscape, language, parse, pipeline, relations, reports, site, sources as catalog, team, topics
 from .content import PLACE
 from .fetch import FetchError, fetch, make_client
 from .sources import load_config
@@ -20,7 +20,7 @@ log = logging.getLogger("cti")
 
 def cmd_run(args):
     sources, ignore = load_config()
-    landscape.load_config()
+    knowledge.check(landscape.load_config()[1].values())
     relations.load()
     girs.load()
     language.load("uk")
@@ -165,7 +165,7 @@ def verdict(thing, results, accept_warnings):
 def cmd_config(args):
     topics.load_rules()
     cleanup.load_cadence()
-    landscape.load_config()
+    knowledge.check(landscape.load_config()[1].values())
     relations.load()
     girs.load()
     language.load("uk")

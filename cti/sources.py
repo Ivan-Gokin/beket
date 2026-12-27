@@ -106,14 +106,14 @@ def _check_change(s):
 
 def _check_entry(s):
     kind = s.get("kind")
-    needed = {"id", "kind", "url", "grade"} | ({"max_quiet"} if kind not in ("epss", "groups") else set()) \
+    needed = {"id", "kind", "url", "grade"} | ({"max_quiet"} if kind not in ("epss", "groups", "rules") else set()) \
         | ({"section", "article", "hosts"} if kind in ("rss", "page") else set()) | ({"only"} if kind == "page" else set())
     if missing := needed - set(s):
         yield f"missing {', '.join(sorted(missing))}"
     if extra := set(s) - FIELDS:
         yield f"unknown field {', '.join(sorted(map(str, extra)))}"
-    if kind not in ("rss", "page", "kev", "epss", "groups"):
-        yield "kind must be rss, page, kev, epss or groups"
+    if kind not in ("rss", "page", "kev", "epss", "groups", "rules"):
+        yield "kind must be rss, page, kev, epss, groups or rules"
     if "url" in s and (bad := address_problem(str(s["url"]))):
         yield bad
     hosts = s.get("hosts", [])
