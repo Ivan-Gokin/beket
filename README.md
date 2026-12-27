@@ -17,7 +17,7 @@ Your copy can be public or private. The program finds out by itself:
 | Report texts | Never stored, because they belong to their authors: only facts, titles, short teasers and links | Stored; a past run can be rebuilt from them for 30 days |
 | The site | GitHub Pages of the same repo | Needs a second, public repo |
 
-The briefs and lists are the same in both. **Before you make a private copy public,** switch it, then run Actions > collect > *remove stored texts* at once. It deletes them from the data and its history.
+The briefs and lists are the same in both. **Before you make a private copy public,** run Actions > collect > *remove stored texts*, which deletes them from the data and its history, and switch right after that.
 
 To update your copy, run `git pull <original address> main`, then push.
 
@@ -267,7 +267,7 @@ The latest brief is always the front page of the `data` branch: open the repo on
 | File | For | Contents |
 | --- | --- | --- |
 | `brief/<run>.en.md`, `brief/<run>.uk.md` | Readers | The answers to each requirement, with a link to every report. Public reporting only |
-| `brief/<run>.check.md` | You alone | What needs your decision: IOCs on a warning list, new group names, possible links, groups to judge, requirements with no reports for 30 days, feeds in trouble. Also where you came across a report |
+| `brief/<run>.check.md` | You | What needs your decision: IOCs on a warning list, new group names, possible links, groups to judge, requirements with no reports for 30 days, feeds in trouble. Also where you came across a report |
 
 You receive the brief in the language set in `config/my_settings.yaml`, followed by the check list.
 
@@ -316,7 +316,7 @@ With your own domain, enter it under Settings > Pages and add the variable `SITE
 
 - **Your own settings:** the `my_` files above.
 - **The shared list:** `config/sources.yaml` and `config/ignore_hosts.txt`. Change these only to improve them for everyone.
-- **After fixing a parser:** `python -m cti replay 20261224T051702Z` rebuilds that run from its raw data without fetching anything, as long as the raw data is kept. Get the data first with `git clone --depth 1 --branch data <your repo> data`, and push that folder when you are done.
+- **After fixing a parser:** `python -m cti replay 20261224T051702Z` rebuilds that run from its raw data without fetching anything, in a private copy and as long as the raw data is kept. Get the data first with `git clone --depth 1 --branch data <your repo> data`, and push that folder when you are done.
 
 ## Where the data is
 
@@ -324,9 +324,9 @@ Each run loads the `data` branch and saves it at the end. If you add a report wh
 
 | Path in the `data` branch | Contents |
 | --- | --- |
-| `raw/YYYY/MM/DD/<run>/<source>.feed.jsonl` | Each response, byte for byte |
-| `raw/YYYY/MM/DD/<run>/<source>.articles.jsonl` | Pages opened for new items |
-| `raw/YYYY/MM/DD/<run>/manual.reports.jsonl` | Reports you added, as they were read |
+| `raw/YYYY/MM/DD/<run>/<source>.feed.jsonl` | Each response, byte for byte. Private copies only |
+| `raw/YYYY/MM/DD/<run>/<source>.articles.jsonl` | Pages opened for new items. Private copies only |
+| `raw/YYYY/MM/DD/<run>/manual.reports.jsonl` | Reports you added, as they were read. Private copies only |
 | `inbox/<id>.json` | Reports waiting for the next run |
 | `items/year=Y/month=M/<run>.parquet` | One row per item, with the reports it links to and where you found it |
 | `iocs/year=Y/month=M/<run>.parquet` | One row per IOC and item, with status, flags and expiry |
@@ -343,7 +343,7 @@ After each weekly brief, files past their time are deleted. The branch's history
 
 | Data | Kept for | Name in `my_settings.yaml` |
 | --- | --- | --- |
-| Pages and feeds as downloaded | 30 days | `raw` |
+| Pages and feeds as downloaded, in a private copy | 30 days | `raw` |
 | Reports you added, as they were read | 365 days | `added` |
 | Items and IOCs tables | 400 days | `tables` |
 | Weekly briefs | 400 days | `briefs` |
