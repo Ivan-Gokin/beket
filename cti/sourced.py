@@ -9,7 +9,7 @@ from . import knowledge, parse
 from .content import WORDS
 from .fetch import FetchError, fetch, host_allowed
 
-KEY, VERSION = "reference/read.json", 4        # VERSION goes up when the rules should read everything again
+KEY, VERSION = "reference/read.json", 5        # VERSION goes up when the rules should read everything again
 PER_RUN, PAUSE, TRIES, BIGGEST = 12, 2, 3, 40_000_000
 VICTIM, DISGUISE, NO_VICTIM, HOME, ABROAD = (WORDS(name) for name in ("victim", "disguise", "not_victims", "home", "abroad"))
 SHOWN = 170         # characters of the sentence
