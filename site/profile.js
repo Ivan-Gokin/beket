@@ -82,6 +82,7 @@
       p.textContent = p.dataset.form.replace('{names}', few(who));
       badge(e, meets(words(e, 'use'), chosen.use) ? guide.dataset.useWords : '');
     });
+    plan(mine);
     guide.querySelectorAll('#toolset > li').forEach((e) => {
       const who = e.dataset.groups.split('|').filter((n) => mine.some((g) => g.dataset.name === n)), p = e.querySelector('.who');
       e.hidden = !who.length;
@@ -94,6 +95,40 @@
     document.dispatchEvent(new CustomEvent('groups', { detail: mine.map((e) => e.dataset.name) }));
   };
   boxes.forEach((b) => b.addEventListener('change', () => { chosen[b.name] = boxes.filter((x) => x.name === b.name && x.checked).map((x) => x.value); keep(); show(); }));
+  // The plan: each time the step that touches most of what is still untouched, so that five steps don't repeat each other.
+  const plan = (mine) => {
+    const box = document.getElementById('plan'); if (!box) return;
+    const steps = [...box.children], left = new Set(), all = [];
+    if (!first.has(box)) first.set(box, steps);
+    mine.forEach((g) => words(g, 'ways').forEach((w) => { left.add(`${g.dataset.name}|${w}`); all.push([g.dataset.name, w]); }));
+    const total = left.size, rest = first.get(box).filter((e) => e.dataset.counts === 'yes'), others = first.get(box).filter((e) => e.dataset.counts !== 'yes'), order = [], touches = (e) => [...left].filter((x) => words(e, 'ways').includes(x.split('|')[1]));
+    const who = (e) => [...new Set(all.filter((x) => words(e, 'ways').includes(x[1])).map((x) => x[0]))];
+    while (rest.length) {
+      const score = (e) => touches(e).length + (e.dataset.cost === 'time' ? 0.5 : 0);
+      rest.sort((a, b) => score(b) - score(a) || who(b).length - who(a).length);
+      const best = rest.shift();
+      touches(best).forEach((x) => left.delete(x));
+      order.push([best, total - left.size]);
+    }
+    // Training and clean-up matter, but they touch nothing by themselves. One of them always closes the first five.
+    const always = others.filter((e) => 'always' in e.dataset && who(e).length), four = order.filter(([e]) => who(e).length).slice(0, 5 - always.length);
+    const reached = four.length ? four[four.length - 1][1] : 0, tail = order.filter((x) => !four.includes(x));
+    order.length = 0;
+    order.push(...four, ...always.map((e) => [e, reached]), ...tail, ...others.filter((e) => !always.includes(e)).map((e) => [e, reached]));
+    const useful = order.filter(([e]) => who(e).length), five = useful.slice(0, 5), open = box.dataset.open === 'yes';
+    box.append(...order.map(([e]) => e));
+    order.forEach(([e]) => { const n = five.findIndex(([x]) => x === e), t = e.querySelector('.touch'); e.hidden = !who(e).length || n < 0 && !open; t.textContent = t.dataset.form.replace('{n}', who(e).length).replace('{all}', mine.length); });
+    const sum = document.getElementById('plan-sum'), more = document.getElementById('plan-more'), copy = document.getElementById('plan-copy');
+    sum.hidden = !five.length;
+    sum.textContent = five.length ? sum.dataset.form.replace('{steps}', four.length).replace('{n}', reached).replace('{all}', total) : '';
+    more.hidden = open || useful.length <= 5; more.textContent = more.dataset.form.replace('{n}', useful.length - 5);
+    more.onclick = () => { box.dataset.open = 'yes'; plan(mine); };
+    copy.hidden = !five.length;
+    copy.onclick = async () => {
+      const text = [document.querySelector('#s3 .part').textContent, ...five.map(([e], n) => [`${n + 1}. ${e.querySelector('h3').textContent}`, e.querySelector('.how-to').textContent, e.querySelector('.see').textContent, ...[...e.querySelectorAll('a')].map((a) => a.href)].join('\n')), location.href.split('#')[0]].join('\n\n');
+      try { await navigator.clipboard.writeText(text); copy.textContent = copy.dataset.done; } catch { prompt('', text); }
+    };
+  };
   const go = (move) => {
     const n = +(/^#s([1-4])$/.exec(location.hash) || [0, asked.has('org') || asked.has('use') ? 2 : 1])[1];
     guide.querySelectorAll('.step').forEach((s) => { s.hidden = s.id !== `s${n}`; });

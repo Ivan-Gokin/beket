@@ -171,3 +171,28 @@ def test_a_way_nobody_described_stops_the_check():
     knowledge.check([{"name": "X", "ways": ["mail_file"]}, {"name": "Y"}])
     with pytest.raises(SystemExit, match="X has ways .* teleport"):
         knowledge.check([{"name": "X", "ways": ["teleport"]}])
+
+
+def test_the_plan_is_sourced_and_leaves_no_way_out():
+    steps, ways = knowledge.load_measures(), {w["key"] for w in knowledge.load_ways()}
+    assert {w for m in steps for w in m["ways"]} == ways and len({m["key"] for m in steps}) == len(steps)
+    assert sum(bool(m["attack"]) for m in steps) >= len(steps) - 2 and sum(m["cost"] == "time" for m in steps) > len(steps) * 2 / 3
+    assert [m["key"] for m in steps if m.get("always")] == ["people"] and not any(m.get("counts", True) for m in steps if m["key"] in ("people", "after"))       # training is no coverage
+
+
+def test_the_plan_waits_for_its_own_approval(full):
+    store, folder = full
+    (folder / "my_landscape.yaml").write_text("groups:\n  - {name: UAC-0050, reviewed: 2026-12-27}\n", "utf-8")
+    (folder / "my_site.yaml").write_text("pages: {watch: 2026-12-27}", "utf-8")
+    assert 'id="plan"' not in build(store, folder)["start.html"]
+    (folder / "my_site.yaml").write_text("pages: {watch: 2026-12-27, plan: 2026-12-27}", "utf-8")
+    page = build(store, folder)["start.html"]
+    assert page.count('id="plan"') == 1 and "attack.mitre.org/mitigations/M1032/" in page and "не з того, що ви можете втратити" in page
+
+
+@pytest.mark.parametrize("change, why", [({"cost": "much"}, "a step needs"), ({"ways": ["teleport"]}, "teleport"), ({"attack": ["T1566"]}, "a step needs"), ({"name": {"en": "X"}}, "a step needs")])
+def test_mistakes_in_a_step_are_explained(tmp_path, change, why):
+    shutil.copy(content.CONTENT / "ways.yaml", tmp_path)
+    (tmp_path / "measures.yaml").write_text(yaml.safe_dump([{**knowledge.load_measures()[1], **change}], allow_unicode=True), "utf-8")
+    with pytest.raises(SystemExit, match=why):
+        knowledge.load_measures(tmp_path)

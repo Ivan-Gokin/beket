@@ -93,12 +93,33 @@ class Guide:
 <section id="s2" class="step"><h2>{self.t("step-2")}</h2><p class="text sum" id="sum2" data-named="{self.t("sum-named")}" data-none="{self.t("sum-none")}" data-any="{self.t("sum-any")}"></p>
 <table class="t"><thead><tr>{self.group_head()}</tr></thead><tbody data-rank="groups" data-most="6">
 {self.group_rows()}</tbody></table>{self.more()}{self.known()}{turn(2)}</section>
-<section id="s3" class="step"><h2>{self.t("step-3")}</h2>{self.heatmap() + self.known() if self.heat else ""}{f'<details class="fold"{"" if self.heat else " open"}><summary>{self.t("ways-plain")}</summary>{self._ways()}</details>' if self.page_ok("watch") else f'<p class="text">{self.t("watch-later")}</p>'}{self._tools_seen() if self.page_ok("tools") else ""}{self._flaws()}{turn(3)}</section>
+<section id="s3" class="step"><h2>{self.t("step-3")}</h2>{self.plan() if self.page_ok("plan") else ""}{self._techniques_part()}{f'<details class="fold"{"" if self.heat or self.page_ok("plan") else " open"}><summary>{self.t("ways-plain")}</summary>{self._ways()}</details>' if self.page_ok("watch") else f'<p class="text">{self.t("watch-later")}</p>'}{self._tools_seen() if self.page_ok("tools") else ""}{self._flaws()}{turn(3)}</section>
 <section id="s4" class="step"><h2>{self.t("step-4")}</h2><p class="text">{self.t("reports-note")}</p>{self._reports()}
 <p class="text"><button type="button" class="link" id="copy" data-done="{self.t("copied")}" hidden>{self.t("copy-link")}</button></p>{turn(4)}</section>
 </div>
 '''
         return self.shell("start", self.t("start-title"), body)
+
+    def plan(self):
+        """The first steps, as cards. profile.js keeps the five that touch most of the reader's attackers."""
+        cards = ""
+        for m in self.base.measures:
+            basis = [f'<a href="https://attack.mitre.org/mitigations/{a}/">ATT&amp;CK {a}</a>' for a in m["attack"]] + [f'<a href="{_url(x["url"])}">{_(x["by"])}</a>' for x in m.get("more") or []]
+            cards += f'''<li class="card" data-ways="{" ".join(m["ways"])}" data-cost="{m["cost"]}" data-counts="{"yes" if m.get("counts", True) else "no"}"{" data-always" if m.get("always") else ""}><h3>{_(m["name"][self.lang])}</h3><p class="s"><span class="tag">{self.t("cost-" + m["cost"])}</span> <span class="touch" data-form="{self.t("plan-touches")}"></span></p>
+<p class="how-to">{_(m["how"][self.lang])}</p><p class="see"><b>{self.t("plan-check")}</b> {_(m["check"][self.lang])}</p>{f'<p class="s">{self.t("plan-basis")}: {", ".join(basis)}</p>' if basis else ""}</li>
+'''
+        return f'''<h3 class="part">{self.t("plan-title")}</h3><p class="text">{self.t("plan-intro")}</p><p class="s" id="plan-sum" data-form="{self.t("plan-sum")}" hidden></p>
+<ol class="cards plan" id="plan" data-rest="{self.t("plan-rest")}">
+{cards}</ol><p><button type="button" class="link" id="plan-more" data-form="{self.t("plan-rest")}" hidden></button> <button type="button" class="link" id="plan-copy" data-done="{self.t("copied")}" hidden>{self.t("plan-copy")}</button></p>
+<p class="note">{self.t("plan-limits")}</p>
+'''
+
+    def _techniques_part(self):
+        if not self.heat:
+            return ""
+        if not self.page_ok("plan"):
+            return self.heatmap() + self.known()
+        return f'<details class="fold"><summary>{self.t("heat-fold")}</summary>{self.heatmap()}</details>{self.known()}'
 
     def _techniques(self, numbers):
         """Links to ATT&CK's pages on how to find each technique."""

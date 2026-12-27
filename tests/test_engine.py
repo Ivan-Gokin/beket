@@ -30,7 +30,7 @@ def test_every_text_is_there_in_both_languages_and_used():
     source = "".join((content.ENGINE / "cti" / f"{n}.py").read_text("utf-8") for n in ("site", "guide"))
     used = set(re.findall(r"self\.t\([\"']([\w-]+)[\"'][,)]", source)) | {"aim-" + a for a in site.AIMS} | {"sure-" + s for s in ("high", "medium", "low")} \
         | {"link " + k for k in relations.KINDS if k != "none"} | {"name", "language", "site-readme", "for-you-brief", "for-you-campaigns", "stage-in", "stage-after"} \
-        | {f"step-{k}" for k in (1, 2, 3, 4)} | {"base-" + p for p in ("names", "tools", "watch", "links", "reports", "techniques")} | {"known-gaps", "known-others", "known-nobody", "known-use"} | {"level-" + x for x in knowledge.LEVELS}
+        | {f"step-{k}" for k in (1, 2, 3, 4)} | {"base-" + p for p in ("names", "tools", "watch", "links", "reports", "techniques")} | {"known-gaps", "known-others", "known-nobody", "known-use"} | {"level-" + x for x in knowledge.LEVELS} | {"cost-" + x for x in knowledge.COSTS}
     assert used == set(texts)
     same = {"new-ttp", "base-reports"} & set(texts)
     for key, text in texts.items():
@@ -84,6 +84,7 @@ groups: [{name: FDC-002, aim: mass, path: Letters by duck, hits: [any], ways: [d
 reports: [{date: 2026-12-20, source: Duck Post, url: "https://duck.example/1", title: FDC-002 again, groups: [FDC-002], tools: [HONKER]}]
 """)
     put("ways.yaml", """- {key: duck, stage: in, name: {en: By duck, uk: By duck UK}, signs: {en: Feathers, uk: Feathers UK}, check: {en: Count ducks, uk: Count ducks UK}, ttps: [T1566.001]}""")
+    put("measures.yaml", "- {key: net, name: {en: A net, uk: A net UK}, how: {en: Hang it, uk: Hang it UK}, check: {en: Pull it, uk: Pull it UK}, ways: [duck], cost: time, attack: [M1017]}")
     put("tools.yaml", """kinds: {birds: {en: Birds, uk: Birds UK}}
 tools: [{name: HONKER, kind: birds, what: {en: A goose, uk: A goose UK}, url: "https://duck.example/honker", by: Duck Post}]""")
     texts = site.load_texts()

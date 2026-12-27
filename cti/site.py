@@ -23,7 +23,7 @@ BRIEFS = "site/briefs.json"
 RUN = re.compile(r"brief/(\d{8}T\d{6}Z)\.en\.md")
 RUN_ID = re.compile(r"\d{8}T\d{6}Z")
 MOVED = {"uk": "", "en": "en/"}        # where each language lives on the site
-PAGES = ("reports", "older", "names", "tools", "watch")
+PAGES = ("reports", "older", "names", "tools", "watch", "plan")
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 AIMS = ("targeted", "mass", "both")
 ICON = '''<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23ff4a1c' d='M0 0h8v8H0z'/%3E%3Cpath d='M3 1h2v6H3z'/%3E%3C/svg%3E">'''

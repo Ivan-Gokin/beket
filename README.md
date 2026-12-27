@@ -20,7 +20,7 @@ Three files describe the place and the words:
 
 - `content/place.yaml`: the country, and the national team whose reports get their own table
 - `content/rules.yaml`: the words the program looks for in reports
-- `content/ways.yaml`: how attackers get in and what to watch for; `content/tools.yaml`: tools that many groups share
+- `content/ways.yaml`: how attackers get in and what to watch for; `content/measures.yaml`: the first steps against them, shown five at a time; `content/tools.yaml`: tools that many groups share
 - `content/site.yaml`: every text of the site, in both languages. If one is missing, the site isn't built
 
 ## Get your own copy

@@ -12,6 +12,7 @@ KEY = "reference/rules.json"
 LEVELS = ("critical", "high", "medium")
 MIN_RULES = 500         # the real list has over three thousand
 STAGES = ("in", "after")
+COSTS = ("time", "money")
 
 
 def _both(value):
@@ -28,6 +29,18 @@ def load_ways(folder=CONTENT):
     if len({w["key"] for w in ways}) < len(ways):
         raise SystemExit("ways.yaml: a key stands twice")
     return ways
+
+
+def load_measures(folder=CONTENT):
+    """[step], what a small organisation can do first."""
+    steps, known = read("measures.yaml", folder, list), {w["key"] for w in load_ways(folder)}
+    for m in steps:
+        if not isinstance(m, dict) or not {"key", "name", "how", "check", "ways", "cost", "attack"} <= set(m) or set(m) - {"key", "name", "how", "check", "ways", "cost", "attack", "more", "counts", "always"} or m["cost"] not in COSTS \
+                or not all(_both(m[k]) for k in ("name", "how", "check")) or not m["ways"] or not all(re.fullmatch(r"M\d{4}", a) for a in m["attack"]) or not all(str(x.get("url", "")).startswith("https://") and x.get("by") for x in m.get("more") or []):
+            raise SystemExit(f"measures.yaml: a step needs key, name, how and check in both languages, ways, cost (time or money) and attack, a list of ATT&CK mitigations: {m}")
+        if unknown := set(m["ways"]) - known:
+            raise SystemExit(f"measures.yaml: {m['key']} names ways that ways.yaml doesn't describe: {', '.join(sorted(unknown))}")
+    return steps
 
 
 def load_tools(folder=CONTENT):
@@ -48,6 +61,7 @@ def check(groups, folder=CONTENT):
     """Stop on a mistake in the base, or on a way that nobody described."""
     known = {w["key"] for w in load_ways(folder)}
     load_tools(folder)
+    load_measures(folder)
     for g in groups:
         if unknown := set(g.get("ways") or []) - known:
             raise SystemExit(f"landscape.yaml: {g['name']} has ways that ways.yaml doesn't describe: {', '.join(sorted(unknown))}")
@@ -95,6 +109,7 @@ def _loose(name):
 class Base:
     def __init__(self, store, techniques, folder=CONTENT):
         self.ways, (self.kinds, self.tools), self.techniques = load_ways(folder), load_tools(folder), techniques
+        self.measures = load_measures(folder)
         if unknown := {t for w in self.ways for t in w["ttps"]} - set(techniques.names):
             raise SystemExit(f"ways.yaml: {', '.join(sorted(unknown))} is not in ttps.yaml")
         try:

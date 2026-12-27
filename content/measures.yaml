@@ -1,0 +1,117 @@
+# First steps for a small organisation. The guide picks the five that touch most of the ways of the reader's own attackers.
+# It is a starting point, not a list of controls and not a risk assessment. Drafted with AI; each step names the ATT&CK mitigation it rests on.
+# Shown on the site only after you put a day for "plan" in my_site.yaml.
+#   ways     keys from ways.yaml that the step makes harder. It never means that the way is closed
+#   cost     time: settings and habits, no purchase needed; money: usually needs a purchase or a paid service
+#   check    how to see, without a monitoring system, whether it works or whether someone is already in
+#   attack   ATT&CK mitigations
+#   counts   false for a step that depends on people or comes after the damage. It never counts as touching a way. "always: true" keeps it in the first five
+- key: people
+  name: {en: "A second channel and someone to ask", uk: "Другий канал і людина, яку можна запитати"}
+  how: {en: "Tell staff three rules: confirm an unexpected file by phone, never paste commands from a web page, report without fear of blame. Name the person to report to.", uk: "Скажіть працівникам три правила: неочікуваний файл підтвердити телефоном, ніколи не вставляти команди з вебсторінки, повідомляти без страху покарання. Назвіть, кому саме повідомляти."}
+  check: {en: "Ask three colleagues whom they would call about a strange letter.", uk: "Запитайте трьох колег, кому вони зателефонують через дивний лист."}
+  ways: [mail_file, mail_link, messenger, talk, fake_check, fake_app, phone]
+  cost: time
+  counts: false
+  always: true
+  attack: [M1017]
+- key: mfa
+  name: {en: "A second factor for mail, cloud and VPN", uk: "Другий чинник для пошти, хмари й VPN"}
+  how: {en: "Turn it on for everyone, administrators first. An app is better than SMS, a security key is better than an app, because it also stops fake sign-in pages.", uk: "Увімкніть для всіх, починаючи з адміністраторів. Застосунок кращий за SMS, а ключ безпеки кращий за застосунок, бо захищає і від фальшивих сторінок входу."}
+  check: {en: "List the accounts without it. Look through the sign-ins of the last 30 days for countries and hours that aren't yours.", uk: "Складіть перелік облікових записів без нього. Перегляньте входи за останні 30 днів: чи немає чужих країн і нетипових годин."}
+  ways: [mail_link, webmail, supplier, passwords, edge]
+  cost: time
+  attack: [M1032]
+- key: windows
+  name: {en: "Blocks that Windows already has", uk: "Блокування, які вже є у Windows"}
+  how: {en: "Attack surface reduction rules stop Office from starting programs, and scripts from starting what they downloaded. They need Windows Pro and Microsoft Defender as the main antivirus. Begin in audit mode for two weeks.", uk: "Правила зменшення зони атаки не дають Office запускати програми, а скриптам - завантажене ними. Потрібні Windows Pro і Microsoft Defender як основний антивірус. Два тижні тримайте їх у режимі аудиту."}
+  check: {en: "In the Windows Defender log, event 1122 shows what would have been blocked, and 1121 what was. Each one on an ordinary computer deserves a look.", uk: "У журналі Windows Defender подія 1122 показує, що було б заблоковано, а 1121 - що заблоковано. Кожну таку подію на звичайному комп'ютері варто переглянути."}
+  ways: [mail_file, macro, messenger, old_app, fake_app]
+  cost: time
+  attack: [M1040]
+  more: [{by: Microsoft, url: "https://learn.microsoft.com/en-us/defender-endpoint/enable-attack-surface-reduction"}]
+- key: mail_filter
+  name: {en: "Hold dangerous attachments", uk: "Затримувати небезпечні вкладення"}
+  how: {en: "Let the mail service hold archives with a password, and .lnk, .js, .vbs, .hta, .iso and .img files, also inside archives.", uk: "Нехай поштовий сервіс затримує архіви з паролем і файли .lnk, .js, .vbs, .hta, .iso та .img, зокрема всередині архівів."}
+  check: {en: "Send yourself such an archive from outside. Then search the last 30 days for the ones that got through.", uk: "Надішліть собі такий архів іззовні. Потім пошукайте за останні 30 днів ті, що пройшли."}
+  ways: [mail_file, macro]
+  cost: time
+  attack: [M1021]
+- key: updates
+  name: {en: "Updates, with archivers and Office first", uk: "Оновлення, насамперед архіватори й Office"}
+  how: {en: "Turn on automatic updates for Windows, Office and browsers. Check WinRAR and 7-Zip by hand. For what faces the internet, install fixes within days, not months.", uk: "Увімкніть автоматичні оновлення Windows, Office і браузерів. WinRAR і 7-Zip перевірте вручну. На те, що видно з інтернету, ставте виправлення за дні, а не місяці."}
+  check: {en: "Write down the WinRAR and Office versions on five computers. Compare your devices with the exploited flaws below.", uk: "Випишіть версії WinRAR і Office на п'яти комп'ютерах. Порівняйте свої пристрої з переліком вразливостей нижче."}
+  ways: [old_app, webmail, edge]
+  cost: time
+  attack: [M1051]
+- key: run_window
+  name: {en: "Close the Run window and PowerShell for those who don't need them", uk: "Закрити вікно «Виконати» і PowerShell тим, кому вони не потрібні"}
+  how: {en: "Fake checks rely on Win+R. A group policy removes the Run command; keep PowerShell for administrators.", uk: "Фальшиві перевірки тримаються на Win+R. Команду «Виконати» прибирає групова політика; PowerShell лишіть адміністраторам."}
+  check: {en: "What was typed into Run stays in the registry, in Explorer\\RunMRU of each user. A long command with powershell or mshta there means an infection.", uk: "Введене у «Виконати» лишається в реєстрі, у розділі Explorer\\RunMRU кожного користувача. Довга команда з powershell або mshta там означає зараження."}
+  ways: [fake_check]
+  cost: time
+  attack: [M1038]
+- key: remote
+  name: {en: "One allowed remote-access program", uk: "Одна дозволена програма віддаленого доступу"}
+  how: {en: "Choose one, write it down, remove the rest. Your support should know it too.", uk: "Оберіть одну, запишіть, решту видаліть. Про це має знати і ваша технічна підтримка."}
+  check: {en: "Look at the installed programs for AnyDesk, LiteManager, Remote Utilities, NetSupport, UltraVNC. Nobody can explain one? Treat the computer as hacked.", uk: "Пошукайте серед встановлених програм AnyDesk, LiteManager, Remote Utilities, NetSupport, UltraVNC. Якщо її ніхто не може пояснити, вважайте комп'ютер зламаним."}
+  ways: [remote_tool, money]
+  cost: time
+  attack: [M1038, M1042]
+- key: admins
+  name: {en: "No administrator rights for everyday work", uk: "Щоденна робота без прав адміністратора"}
+  how: {en: "Separate accounts for administration, used only for that. Remove local administrator rights from ordinary users.", uk: "Окремі облікові записи для адміністрування, і лише для нього. У звичайних користувачів заберіть права локального адміністратора."}
+  check: {en: "Print the list of domain and mail administrators. Can you say who each of them is?", uk: "Роздрукуйте перелік адміністраторів домену й пошти. Чи можете сказати, хто кожен із них?"}
+  ways: [wipe, passwords, other_group, fake_app]
+  cost: time
+  attack: [M1026, M1018]
+- key: backup
+  name: {en: "A backup that an attacker can't delete", uk: "Резервна копія, яку зловмисник не може видалити"}
+  how: {en: "One copy off the network, or in a cloud that keeps old versions and has its own password.", uk: "Одна копія поза мережею або в хмарі, що зберігає старі версії й має окремий пароль."}
+  check: {en: "Restore one folder this week and write down how long it took.", uk: "Відновіть цього тижня одну папку і запишіть, скільки часу це забрало."}
+  ways: [wipe]
+  cost: money
+  attack: [M1053]
+- key: edge
+  name: {en: "No administration from the internet", uk: "Без адміністрування з інтернету"}
+  how: {en: "The settings pages of the firewall, router and mail server open only from inside. Send their logs to another place.", uk: "Сторінки налаштувань міжмережевого екрана, роутера й поштового сервера відкриваються лише зсередини. Їхні журнали надсилайте в інше місце."}
+  check: {en: "From a phone without Wi-Fi, try to open the settings page of your router. Compare its list of administrators with yours.", uk: "З телефона без Wi-Fi спробуйте відкрити сторінку налаштувань роутера. Порівняйте його перелік адміністраторів зі своїм."}
+  ways: [edge, webmail]
+  cost: time
+  attack: [M1035]
+- key: suppliers
+  name: {en: "Suppliers come in by appointment", uk: "Постачальники заходять за домовленістю"}
+  how: {en: "Their access is on only for the time of the work, under a name of their own and with a second factor.", uk: "Їхній доступ увімкнено лише на час робіт, під власним іменем і з другим чинником."}
+  check: {en: "List the outside accounts and the last sign-in of each. Switch off those that nobody used for 90 days.", uk: "Складіть перелік зовнішніх облікових записів і дату останнього входу кожного. Вимкніть ті, якими не користувалися 90 днів."}
+  ways: [supplier, other_group]
+  cost: time
+  attack: [M1018, M1032]
+- key: phones
+  name: {en: "Phones with work mail take apps only from the store", uk: "Телефони з робочою поштою беруть застосунки лише з магазину"}
+  how: {en: "Forbid apps from unknown sources, and don't open work mail on phones where you can't.", uk: "Забороніть застосунки з невідомих джерел, а там, де не можете, не відкривайте робочу пошту."}
+  check: {en: "On a few phones, look which apps may use accessibility features. A “discount” or “alert” app there is a bad sign.", uk: "На кількох телефонах подивіться, які застосунки мають доступ до спеціальних можливостей. Застосунок «знижок» чи «тривог» там - поганий знак."}
+  ways: [phone, messenger]
+  cost: time
+  attack: []
+- key: payments
+  name: {en: "Two people for every payment", uk: "Двоє людей на кожен платіж"}
+  how: {en: "Ask the bank for a second approval and a daily limit. Take the signature key out when it isn't used.", uk: "Попросіть банк про друге підтвердження й денний ліміт. Виймайте ключ електронного підпису, коли ним не користуються."}
+  check: {en: "Compare last month's new payees with the contracts.", uk: "Звірте нових отримувачів платежів за минулий місяць із договорами."}
+  ways: [money]
+  cost: time
+  attack: []
+- key: flood
+  name: {en: "Protection from floods of traffic", uk: "Захист від потоку трафіку"}
+  how: {en: "Put the website behind a service that filters traffic, or agree on it with the provider beforehand.", uk: "Поставте сайт за сервіс, що фільтрує трафік, або заздалегідь домовтеся про це з провайдером."}
+  check: {en: "Do you know whom to call at night, and does the number work?", uk: "Чи знаєте ви, кому дзвонити вночі, і чи працює цей номер?"}
+  ways: [flood]
+  cost: money
+  attack: [M1037]
+- key: after
+  name: {en: "A rule for every infected computer", uk: "Правило для кожного зараженого комп'ютера"}
+  how: {en: "Not only clean it: end all sessions, change the passwords used on it, and look what else was installed. A small infection can be sold on.", uk: "Не лише вилікувати: завершити всі сеанси, змінити паролі, якими на ньому користувалися, і подивитися, що ще встановлено. Дрібне зараження можуть перепродати."}
+  check: {en: "Take the last infection and see whether this was done.", uk: "Візьміть останнє зараження й перевірте, чи це було зроблено."}
+  ways: [passwords, other_group, files]
+  cost: time
+  counts: false
+  attack: [M1027]

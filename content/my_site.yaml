@@ -4,5 +4,6 @@
 #   reports: 2026-12-27     # the table of CERT-UA's reports: titles, clusters, tools and techniques found by rules
 #   older: 2026-12-27       # the list of older clusters, from clusters.yaml
 #   watch: 2026-12-27       # what to watch for in the guide, from ways.yaml, and the detection rules
+#   plan: 2026-12-27        # the first five steps in the guide, from measures.yaml
 #   tools: 2026-12-27       # the common tools, from tools.yaml
 #   names: 2026-12-27       # the names of all groups
