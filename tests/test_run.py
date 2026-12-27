@@ -239,7 +239,7 @@ def test_failed_telegram_repeats_items_next_time(store, web, monkeypatch, capsys
         up[0] = True
         b, _ = pipeline.run(store, client, SOURCES, frozenset(), now=NOW + timedelta(days=1), sleep=lambda s: None)
         cli.publish_brief(store, client, SOURCES, b)
-        c, _ = pipeline.run(store, client, SOURCES, frozenset(), now=NOW + timedelta(days=2), sleep=lambda s: None)
+        c, _ = pipeline.run(store, client, SOURCES, frozenset(), now=NOW + timedelta(days=8), sleep=lambda s: None)
         cli.publish_brief(store, client, SOURCES, c)
     assert "New attack" in sent[0] and "New attack" not in sent[1]
 

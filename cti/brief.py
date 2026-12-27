@@ -22,7 +22,7 @@ from .parse import CHECK_FIRST, item_id
 from .pipeline import RECENT, read_tables, run_time
 from .sources import TOPIC
 
-WEEK = timedelta(days=7)
+WEEK, SHORT_WEEK = timedelta(days=7), timedelta(days=5)
 LINKS, COLUMNS = "brief/links.csv", ("brief", "requirement", "published", "source", "title", "url")
 KEV_LIMIT, ANSWER_LIMIT, REPORT_LIMIT = 25, 5, 15
 REVIEW_LIMIT = SOCIAL_LIMIT = 15
@@ -38,8 +38,10 @@ def due(state, now):
 
 
 def week(store, state, run_id):
-    """Everything collected since the last brief."""
+    """Everything collected since the last brief, or in the last 7 days if that one is younger than 5."""
     now, last = run_time(run_id), state.get("last_brief", "")
+    if last and now - run_time(last) < SHORT_WEEK:        # an extra brief in between doesn't leave the weekly one half empty
+        last = f"{now - WEEK:%Y%m%dT%H%M%SZ}"
     oldest = now - (RECENT if last else WEEK)
     items = {i["item_id"]: i for i in read_tables(store, "items", last)
              if i["section"] == "manual" or i["published_at"] is None or i["published_at"] >= oldest}

@@ -19,6 +19,19 @@
 "{names}. From {n} new {team} reports": "{names}. Нових звітів {team}: {n}"
 "No new {team} report names a way in. Over 12 months: {names}, of {n} reports": "Нові звіти {team} не називають шляху проникнення. За 12 місяців: {names}, усього звітів: {n}"
 
+# The draft issue and the release
+"Draft: {title}": "Чернетка: {title}"
+"**To publish it, add the label `approved`.** The brief then goes to the site and into a release that readers get by email. To leave it out, close this issue.": "**Щоб опублікувати огляд, додайте мітку `approved`.** Тоді він потрапить на сайт і в реліз, який читачі отримають поштою. Якщо він не потрібен, закрийте цей запис кнопкою Close issue."
+"Editing this text changes nothing on the site.": "Правки в цьому тексті на сайт не потрапляють."
+"Check list, for you": "Перелік для перевірки, для вас"
+"In the other language": "Англійською"
+"The rest is here": "Решта тут"
+"Collected from public reports by fixed rules, read and approved by a person.": "Зібрано з відкритих звітів за сталими правилами, прочитано й затверджено людиною."
+"Read it on the site": "Читати на сайті"
+"Approved and published.": "Затверджено й опубліковано."
+"release": "реліз"
+"site": "сайт"
+
 # Requirements (girs.yaml)
 "Attacks on Ukraine": "Атаки на Україну"
 "Which groups and campaigns attack Ukraine, how do they do it, and how is that changing?": "Які групи й кампанії атакують Україну, як саме і що змінюється?"

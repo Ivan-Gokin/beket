@@ -20,6 +20,8 @@ from .content import CONTENT, ENGINE, PLACE, read
 STATIC = ENGINE / "site"
 BRIEFS = "site/briefs.json"
 RUN = re.compile(r"brief/(\d{8}T\d{6}Z)\.en\.md")
+RUN_ID = re.compile(r"\d{8}T\d{6}Z")
+MOVED = {"uk": "", "en": "en/"}        # where each language lives on the site
 PAGES = ("reports", "older")
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 AIMS = ("targeted", "mass", "both")

@@ -1,5 +1,6 @@
 """Commands: run, check-feeds, check-config, add-source, add-report, replay. See the README."""
 import argparse
+import json
 import logging
 import os
 import sys
@@ -8,7 +9,7 @@ from pathlib import Path
 
 import httpx
 
-from . import brief, cleanup, girs, landscape, language, parse, pipeline, relations, reports, site, sources as catalog, team, topics
+from . import brief, cleanup, deliver, girs, landscape, language, parse, pipeline, relations, reports, site, sources as catalog, team, topics
 from .content import PLACE
 from .fetch import FetchError, fetch, make_client
 from .sources import load_config
@@ -60,6 +61,7 @@ def publish_brief(store, client, sources, run_id):
     # Only now: if sending failed, the next run tries again with the same items.
     state["last_brief"] = run_id
     pipeline.save_state(store, state)
+    output("brief", run_id)
     try:
         keep = cleanup.load_keep()
         landscape.drop_old(store, pipeline.run_time(run_id), keep["landscape"])
@@ -136,6 +138,13 @@ def summary(markdown):
     if path := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(path, "a", encoding="utf-8") as f:
             f.write(markdown)
+
+
+def output(name, value):
+    """Tell the next steps of the workflow."""
+    if path := os.environ.get("GITHUB_OUTPUT"):
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(f"{name}={value}\n")
 
 
 def verdict(thing, results, accept_warnings):
@@ -229,7 +238,19 @@ def cmd_site(args):
 
 def cmd_approve(args):
     run_id = site.approve(open_store(), args.run_id, args.take_down)
+    output("brief", run_id)
     print(f"Brief {run_id} {'is off the site' if args.take_down else 'is approved'}. The next build of the site shows it")
+
+
+def cmd_letter(args):
+    repo, lang = os.environ.get("GITHUB_REPOSITORY", "me/copy"), cleanup.load_settings()[1]
+    if args.kind == "draft":
+        letter = deliver.draft(open_store(), args.run_id, repo, lang)
+    elif args.kind == "release":
+        letter = deliver.release(open_store(), args.run_id, repo, args.address)
+    else:
+        letter = deliver.done(args.run_id, repo, lang, args.address, args.released)
+    print(json.dumps(letter, ensure_ascii=False))
 
 
 def cmd_replay(args):
@@ -290,6 +311,12 @@ def main(argv=None):
     p.add_argument("run_id", nargs="?", default="", help="such as 20261228T051700Z")
     p.add_argument("--take-down", action="store_true", help="take it off the site again")
     p.set_defaults(func=cmd_approve, beat=False)
+    p = sub.add_parser("letter", help="write a brief as a draft issue or a release, in JSON for GitHub's API")
+    p.add_argument("kind", choices=("draft", "release", "done"))
+    p.add_argument("run_id")
+    p.add_argument("--address", default="", help="where the site is, if it is up")
+    p.add_argument("--released", action="store_true", help="for done: there is a release to point at")
+    p.set_defaults(func=cmd_letter, beat=False)
     p = sub.add_parser("clean", help="show which stored files are past their time; --delete removes them")
     p.add_argument("--delete", action="store_true")
     p.add_argument("--texts", action="store_true", help="remove every stored text of other people: needed before a private copy becomes public")

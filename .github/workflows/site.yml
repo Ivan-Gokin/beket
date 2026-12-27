@@ -17,20 +17,27 @@ on:
   workflow_run:
     workflows: [collect]
     types: [completed]
+  issues:
+    types: [labeled]        # the label "approved" on a draft issue. Only people with access to the repo can add labels
   push:
     branches: [main]
     paths: ["content/**", "site/**", "cti/**", ".github/site.sh"]
 
 permissions:
-  contents: write           # to save which briefs are approved, in this repo's "data" branch
+  contents: write           # to save which briefs are approved, in this repo's "data" branch, and to publish releases
+  issues: write             # to close the draft issue
 
 concurrency:
-  group: site
+  # An approval waits in its own queue: in a shared one, a newer run would push it out.
+  group: ${{ github.event_name == 'issues' && format('approve-{0}', github.event.issue.number) || 'site' }}
   cancel-in-progress: false
 
 jobs:
   site:
-    if: github.event_name == 'workflow_dispatch' || (vars.SITE_REPO != '' || !github.event.repository.private) && (github.event_name == 'push' || github.event.workflow_run.conclusion == 'success')
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      || github.event_name == 'issues' && github.event.label.name == 'approved' && github.event.issue.user.login == 'github-actions[bot]' && github.event.issue.state == 'open'
+      || (vars.SITE_REPO != '' || !github.event.repository.private) && (github.event_name == 'push' || github.event.workflow_run.conclusion == 'success')
     outputs:
       pages: ${{ steps.build.outputs.pages }}
       address: ${{ steps.build.outputs.address }}
@@ -50,14 +57,23 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash .github/data.sh load
-      - name: Approve the newest brief
-        if: inputs.task == 'approve the newest brief'
-        run: python -m cti approve
+      - name: Approve the brief
+        id: approve
+        if: github.event_name == 'issues' || inputs.task == 'approve the newest brief'
+        env:
+          ISSUE: ${{ github.event.issue.body }}
+        run: |
+          run=
+          if [ -n "$ISSUE" ]; then
+            if [[ "$ISSUE" =~ ^'<!-- brief '([0-9]{8}T[0-9]{6}Z)' -->' ]]; then run=${BASH_REMATCH[1]}; else echo "::error::This issue names no brief"; exit 1; fi
+          fi
+          python -m cti approve ${run:+"$run"}
       - name: Take the newest approved brief down
+        id: down
         if: inputs.task == 'take the newest approved brief down'
         run: python -m cti approve --take-down
       - name: Save the data
-        if: inputs.task == 'approve the newest brief' || inputs.task == 'take the newest approved brief down'
+        if: steps.approve.outputs.brief != '' || steps.down.outputs.brief != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash .github/data.sh save
@@ -102,6 +118,32 @@ jobs:
           SITE_ADDRESS: ${{ vars.SITE_ADDRESS }}
           SITE_KEY: ${{ secrets.SITE_KEY }}
         run: bash .github/site.sh
+
+      - name: Publish the release
+        # GitHub mails it to everyone who watches the releases. In a private repo nobody could read it.
+        id: release
+        if: steps.approve.outputs.brief != '' && !github.event.repository.private
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ steps.approve.outputs.brief }}
+          ADDRESS: ${{ steps.build.outputs.address }}
+        run: |
+          bash .github/deliver.sh release
+          echo "released=yes" >> "$GITHUB_OUTPUT"
+      - name: Close the draft issue
+        if: steps.approve.outputs.brief != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ steps.approve.outputs.brief }}
+          ADDRESS: ${{ steps.build.outputs.address }}
+          RELEASED: ${{ steps.release.outputs.released }}
+        run: bash .github/deliver.sh close
+      - name: Remove its release
+        if: steps.down.outputs.brief != '' && !github.event.repository.private
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ steps.down.outputs.brief }}
+        run: bash .github/deliver.sh withdraw
 
   deploy:
     needs: site

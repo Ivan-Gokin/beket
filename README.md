@@ -278,7 +278,22 @@ The mapping looks for words, so treat it as a draft: it can miss a technique des
 
 There is one brief a week and nothing in between. The program still collects twice a day, because busy feeds drop items within a day. The first run after Monday begins (UTC) publishes the brief. If that run fails or GitHub skips it, the next one makes up for it. The very first run also publishes one.
 
-The latest brief is always the front page of the `data` branch: open the repo on GitHub and switch from `main` to `data`. With Telegram set up, it also arrives there.
+**Each new brief opens an issue** with the draft in your language, a link to the check list, and the other language. GitHub tells you by email or in its app, if you watch the repo. In a public copy anyone can read the issue, but it is locked for comments.
+
+| To do | How |
+| --- | --- |
+| Publish the brief | Add the label `approved` to the issue. Only people with access to your repo can. The brief goes to the site and into a release, and the issue closes |
+| Leave it out | Close the issue |
+| Take a published brief back | Actions > site > *take the newest approved brief down*. It removes the release too, but emails already sent stay sent |
+
+The latest brief is also the front page of the `data` branch. With Telegram set up, the draft and the check list arrive there as well.
+
+A brief covers the time since the last one, or the last 7 days if the last one is younger than 5 days.
+
+**Readers can subscribe without giving you their address:**
+
+- **By email:** *Watch > Custom > Releases* on your repo. It takes a GitHub account. Each release holds the approved brief in both languages. Private copies make no releases.
+- **By RSS:** `feed.xml` on the site, or `en/feed.xml` for English.
 
 | File | For | Contents |
 | --- | --- | --- |
@@ -324,7 +339,7 @@ After that the site updates itself after each collection and each change of your
 | Groups and threats from elsewhere | A `reviewed` date in `content/my_landscape.yaml` |
 | Links | A `reviewed` date in `content/my_relations.yaml` |
 | CERT-UA's table, or all older clusters at once | A day in `content/my_site.yaml` |
-| A weekly brief | Actions > site > *approve the newest brief*. The same menu takes it down again |
+| A weekly brief | The label `approved` on its issue, or Actions > site > *approve the newest brief* |
 
 **The two languages** hold the same pages: Ukrainian at the main address, English under `/en/`, with a switch at the top of each page. Titles of reports stay in their own language.
 

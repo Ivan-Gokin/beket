@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: write           # to save the data in this repo's "data" branch
+  issues: write             # to open an issue with the draft of the weekly brief
 
 concurrency:
   group: collect            # two runs must never write the state file at once
@@ -52,6 +53,7 @@ jobs:
         run: bash .github/data.sh load
 
       - name: Collect
+        id: collect
         if: inputs.task != 'check feeds' && inputs.task != 'remove stored texts'
         env:
           PUBLISH: ${{ inputs.task == 'collect and publish a brief now' && '--brief' || github.event_name == 'schedule' && '--weekly' || '' }}
@@ -72,3 +74,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RESTART: ${{ inputs.task == 'remove stored texts' && '1' || '' }}
         run: bash .github/data.sh save
+
+      - name: Open an issue with the draft
+        if: steps.collect.outputs.brief != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ steps.collect.outputs.brief }}
+        run: bash .github/deliver.sh draft
