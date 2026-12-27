@@ -36,6 +36,8 @@ def cmd_run(args):
         weekly = args.weekly and brief.due(pipeline.load_state(store), pipeline.run_time(run_id), cleanup.load_cadence())
         if args.brief or weekly:
             publish_brief(store, client, sources, run_id, not weekly)
+        else:           # the lists and the history of techniques stay fresh between briefs
+            write_landscape(store, pipeline.run_time(run_id))
     if len(failures) > len(sources) / 2:
         raise SystemExit("More than half of the sources failed")
 

@@ -321,6 +321,7 @@ def test_when_a_run_publishes(store, monkeypatch, flags, last, published):
     pipeline.save_state(store, {**pipeline.load_state(store), "last_brief": last})
     cli.main(["run", *flags])
     assert len(calls) == published
+    assert bool(store.get("landscape/techniques.csv")) != bool(published)          # without a brief the lists are rebuilt here, with one by publish_brief
 
 
 def test_a_raw_file_never_outgrows_github(store, monkeypatch):
