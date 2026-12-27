@@ -328,7 +328,7 @@ After that the site updates itself after each collection and each change of your
 
 **The two languages** hold the same pages: Ukrainian at the main address, English under `/en/`, with a switch at the top of each page. Titles of reports stay in their own language.
 
-**A look of your own:** put `look.css` into `content/look/`, with fonts beside it if you need them. It is loaded after the shared style. An `icon.svg` there replaces the icon.
+**The look** is in `content/look/`: `look.css`, the fonts and `icon.svg`. It is loaded after the plain style in `site/`. Replace it with your own, or delete the folder to get the plain style. The fonts, Tektur and IBM Plex Sans, are under the SIL Open Font License, see the files beside them.
 
 With your own domain, enter it under Settings > Pages and add the variable `SITE_ADDRESS`.
 

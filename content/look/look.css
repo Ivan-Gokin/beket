@@ -1,0 +1,42 @@
+/* The look of this site. Type, neutrals, blue and the cut corner come from the design system "Іван Гокін" (Kreslenyk); the night and the fire are its own. */
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-display: swap; font-weight: 400; src: url(fonts/ibm-plex-sans-cyrillic-400-normal.woff2) format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-display: swap; font-weight: 400; src: url(fonts/ibm-plex-sans-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-display: swap; font-weight: 600; src: url(fonts/ibm-plex-sans-cyrillic-600-normal.woff2) format('woff2'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-display: swap; font-weight: 600; src: url(fonts/ibm-plex-sans-latin-600-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Tektur'; font-style: normal; font-display: swap; font-weight: 400 900; font-stretch: 75% 100%; src: url(fonts/tektur-cyrillic-standard-normal.woff2) format('woff2-variations'); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family: 'Tektur'; font-style: normal; font-display: swap; font-weight: 400 900; font-stretch: 75% 100%; src: url(fonts/tektur-latin-standard-normal.woff2) format('woff2-variations'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+:root{--paper:#edf1f4;--surface:#f8fafb;--surface-2:#e3e9ef;--ink:#121c2b;--mute:#4a5868;--line:#c3cfdb;--accent:#1f5c8f;--accent-strong:#16466f;--on-accent:#f8fafb;--tint:#dde8f2;--fire:#a93c0b;--fire-tint:#f6e4dc;--night:#0c0f22;--night-line:rgba(150,165,225,.22);--night-ink:#e4ecf5;--night-mute:#b4b0d0;--flame:#ff8a3d;--cond:Tektur,Bahnschrift,'Arial Narrow',sans-serif;--soft:var(--surface-2);--hot:var(--fire);
+--cut:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--paper:#0c0f22;--surface:#141932;--surface-2:#1a1f3d;--ink:#e4ecf5;--mute:#a9a4c8;--line:#2c3258;--accent:#7cc4f0;--accent-strong:#b4ddf7;--on-accent:#07111d;--tint:#1b2a4d;--fire:#ff9a5c;--fire-tint:#3a2230}}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.5 'IBM Plex Sans','Segoe UI',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--accent);text-underline-offset:2px}a:hover{color:var(--accent-strong)}
+:focus-visible{outline-color:var(--accent)}
+h1,h2,h3,.brand{font-family:var(--cond);font-weight:600;font-stretch:85%}
+h1{font-size:clamp(34px,4.2vw,54px);line-height:1.08}h2,.how h2,.black h2{font-size:27px;line-height:1.2}
+.preview{background:#d6e04a;color:#121c2b;font-weight:600}
+.bar{background:var(--surface);border-bottom:1px solid var(--line)}
+header .w{align-items:center;padding-top:12px;padding-bottom:12px}
+.brand{color:var(--ink);font-size:21px}
+header nav{gap:4px 6px}header nav a{padding:8px 12px;color:var(--ink);text-decoration:none}header nav a:hover{background:var(--tint)}
+header nav a[aria-current]{background:var(--accent);color:var(--on-accent);clip-path:var(--cut)}
+.lang [aria-current]{background:var(--accent);color:var(--on-accent)}.lang>*{padding:6px 9px;text-decoration:none}
+.top p{font-size:17px;color:var(--mute)}
+.note{background:var(--tint);border-left:3px solid var(--accent)}
+.hot{background:var(--night);color:var(--night-ink)}.hot h1{font-size:clamp(38px,5.4vw,72px);line-height:1.04;letter-spacing:0}
+.hot .bar{background:none;border-bottom:1px solid var(--night-line)}.hot a,.hot .brand,.hot header nav a{color:var(--night-ink)}.hot a:hover{color:#fff}.hot header nav a:hover{background:#1f2549}
+.hot .top p{color:var(--night-mute)}.hot .lang [aria-current]{background:var(--night-ink);color:var(--night)}
+.lane,.tick{border-color:var(--night-line)}.tick{background:var(--night-line)}.axis{border-top:1px solid var(--night-mute)}
+.targeted{background:var(--flame)}.mass,.unclear{background:none;border:2px solid var(--flame)}.both{background:linear-gradient(var(--flame) 50%,transparent 50%);border:2px solid var(--flame)}
+.mark span{box-shadow:none}.mark:hover span{box-shadow:0 0 0 3px rgba(255,138,61,.4)}
+.black{background:var(--surface);color:var(--ink);border:1px solid var(--line);clip-path:var(--cut)}.black a{color:var(--accent)}.black a:hover{color:var(--accent-strong)}.black .q{border-top-color:var(--line)}
+.black a.button{background:var(--accent);color:var(--on-accent);clip-path:var(--cut)}.black a.button:hover{background:var(--accent-strong);color:var(--on-accent)}
+.tools select,.tools input,.when button{border:1px solid var(--mute);background:var(--surface);color:var(--ink);min-height:44px;border-radius:2px}
+.when button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.link{color:var(--accent)}
+.t{background:var(--surface);border:1px solid var(--line)}.t th,.t td,.t th:last-child,.t td:last-child{padding:13px 16px}
+.t thead th{background:var(--surface-2);border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}.t tbody tr:last-child>*{border-bottom:0}.t tbody th b{font-size:17px}
+.warn{color:var(--fire)}
+.tag{background:var(--tint);color:var(--accent-strong);font-weight:600}.tag.on{background:var(--fire-tint);color:var(--fire)}
+.rate{display:inline-block;background:var(--tint);color:var(--accent-strong);padding:1px 8px}
+.b h3{font:600 17px/1.4 'IBM Plex Sans',sans-serif}.b section{border-top:1px solid var(--line)}
+footer{background:var(--night);color:var(--night-ink)}footer a,footer a:hover{color:var(--night-ink)}
+@media(max-width:820px){.t th,.t td,.t th:last-child,.t td:last-child{padding:0 0 4px}.t tr{padding:14px 14px 10px}header nav{margin:0 -12px}}
