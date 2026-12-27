@@ -23,6 +23,7 @@ A new copy collects nothing until you switch it on. Updates won't touch your own
 - `config/my_clusters.yaml`: your corrections to CERT-UA's clusters
 - `config/my_girs.yaml`: your wording of the requirements, and your products
 - `config/my_uk.yaml`: your own Ukrainian wording
+- `config/my_site.yaml`: the name of your public site, and which of its pages you approved
 - `config/my_settings.yaml`: how long data is kept, and the language of the brief you receive
 
 ## Try it on your computer first
@@ -205,7 +206,7 @@ A filter for banks shows the groups with `finance` first, then those with `any`.
 
 ### Approve before you release
 
-The starting list was drafted with AI. Give a group or a link a `reviewed` date in `my_landscape.yaml` or `my_relations.yaml` once you have checked it. `python -m cti landscape my-folder --released` then saves only the approved lines, so nothing unchecked goes public.
+The starting list was drafted with AI. Give a group, a link, a cluster or a threat from elsewhere a `reviewed` date in its `my_` file once you have checked it. Only approved lines get on the public site and into `python -m cti landscape my-folder --released`.
 
 ### How the groups are linked
 
@@ -274,6 +275,31 @@ Each IOC in the table has a status:
 - `mention`: written plainly, so usually a reference or a file name such as `main.py`
 
 Authors who don't defang their IOCs end up under `mention`. Check that table if a report looks emptier than it should.
+
+## Publish a site
+
+The program can write a public site in Ukrainian and English: who attacks Ukraine, how the groups are linked, CERT-UA's reports in one table, your weekly briefs and an archive. It's plain pages with no cookies, and nothing is loaded from other sites.
+
+**Only what you approved gets there.** Your check list, IOCs and report texts never do. To look at everything first, run Actions > site > *build a preview of everything* and download the preview from that run's page.
+
+The pages go into a second, public repository, because this one must stay private. Set it up once:
+
+1. **Create the repository** at github.com/new: public and empty.
+2. **Make a key** that opens only that repository. On your computer, run `ssh-keygen -t ed25519 -N "" -C site -f site_key`. It writes two files.
+3. **Public half:** in the new repository, open Settings > Deploy keys > Add deploy key. Paste the content of `site_key.pub` and tick *Allow write access*.
+4. **Private half:** in this repository, open Settings > Secrets and variables > Actions. Add a secret `SITE_KEY` with the whole content of `site_key`. On the Variables tab, add `SITE_REPO` with the new repository's name, such as `me/my-site`. Then delete both files from your computer.
+5. **Publish:** run Actions > site > *update the site*. Then, in the new repository, open Settings > Pages and choose *Deploy from a branch*, `main`, `/ (root)`.
+
+After that the site updates itself after each collection and each change of your settings.
+
+| To approve | Do this |
+| --- | --- |
+| Groups and threats from elsewhere | A `reviewed` date in `config/my_landscape.yaml` |
+| Links | A `reviewed` date in `config/my_relations.yaml` |
+| CERT-UA's table, or all older clusters at once | A day in `config/my_site.yaml` |
+| A weekly brief | Actions > site > *approve the newest brief*. The same menu takes it down again |
+
+With your own domain, put a `CNAME` file into the site's repository, which is never deleted, and add the variable `SITE_ADDRESS`.
 
 ## Change it
 

@@ -12,6 +12,7 @@
 #   hits   the types of organisation it goes after, from "sectors"
 #   family who is behind it, one of the families in clusters.yaml. Needed only if the group has no UAC number there, or newer reports say more
 #   path   how it gets in and what it does next, in one line. Its Ukrainian wording is in uk.yaml
+#   warn   a few words that the public site shows in bold beside the last report, in uk.yaml too
 #   hide   groups that attack others, not Ukraine
 #   elsewhere  threats our list has no Ukrainian report on yet, but which could work here. One leaves the list by itself when a report names it in Ukraine
 
@@ -67,7 +68,7 @@ groups:
   # Campaigns that nobody has tied to a known group
   - {name: COBA campaign, family: russia, service: "Russia, service unknown", sure: high, by: "ExaTrack, through Mallory", url: "https://mallory.ai/stories/01a260b8-a66a-704a-a3ae-e0d62a106f04", aim: targeted, goal: information, hits: [state, arms, defence], path: "Archive with a decoy PDF and a script, which hides the malware inside a genuine Microsoft program"}
   - {name: Azalea campaign, aim: targeted, goal: information, hits: [state, local], path: "Email about military funding or an official order, with an archive or a Word file with a macro; then controls the computer", note: "Several operators use Azalea, so this may not be one group"}
-  - {name: GitPower campaign, family: other, service: "Disputed: Konni or Kimsuky, both North Korean", by: "SOCRadar and Genians, through Mallory", url: "https://mallory.ai/stories/01a2a977-7c9d-71fe-b423-7a25eec44020", aim: targeted, probably: true, goal: information, hits: [state, arms], path: "Archive with a shortcut posing as a PDF on European integration or military cooperation; loads its scripts from GitHub", note: "Targets judged by the topics of its files; no confirmed victims"}
+  - {name: GitPower campaign, family: other, service: "Disputed: Konni or Kimsuky, both North Korean", by: "SOCRadar and Genians, through Mallory", url: "https://mallory.ai/stories/01a2a977-7c9d-71fe-b423-7a25eec44020", aim: targeted, probably: true, goal: information, hits: [state, arms], path: "Archive with a shortcut posing as a PDF on European integration or military cooperation; loads its scripts from GitHub", note: "Targets judged by the topics of its files; no confirmed victims", warn: No confirmed victims}
 
   # Groups with no recent report in this list yet. An attribution without "by" and "url" stays hidden until it has a public source
   - {name: APT29, service: SVR, sure: high, aim: targeted, goal: information}

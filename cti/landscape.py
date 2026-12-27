@@ -77,6 +77,7 @@ def load_config(folder=CONFIG):
         hide |= {str(h).casefold() for h in data.get("hide") or []}
         ranking += data.get("ranking") or []
         for e in data.get("elsewhere") or []:
+            e = {**elsewhere.get(str(e.get("name", "")).casefold(), {}), **e} if isinstance(e, dict) else e
             if not isinstance(e, dict) or not {"name", "what", "source", "date", "url"} <= set(e) or not isinstance(e["date"], date) or not str(e["url"]).startswith("https://"):
                 raise SystemExit(f"{name}: a threat from elsewhere needs a name, what, source, date and https url: {e}")
             elsewhere[e["name"].casefold()] = e
@@ -192,7 +193,7 @@ class Landscape:
             out.append({"group": group, "numbers": sorted(set(numbers.get(group, [])) - {group}), "country": self.rules.countries.get(group) or "",
                         "family": judged.get("family") or self.clusters.family.get(group, "none"),
                         "service": cited.get("service", ""), "sure": cited.get("sure", ""), "words": cited.get("words", ""), "by": cited.get("by", ""), "url": cited.get("url", ""),
-                        "aim": judged.get("aim", "unclear"), "probably": bool(judged.get("probably")), "goal": judged.get("goal", ""), "note": judged.get("note", ""), "reviewed": str(judged.get("reviewed", "")),
+                        "aim": judged.get("aim", "unclear"), "probably": bool(judged.get("probably")), "goal": judged.get("goal", ""), "note": judged.get("note", ""), "warn": judged.get("warn", ""), "reviewed": str(judged.get("reviewed", "")),
                         "status": "active" if age <= ACTIVE else "quiet" if age <= QUIET else "dormant", "most_active": group in ranked,
                         "path": judged.get("path", ""), "hits": judged.get("hits") or [], "seen": seen, "fresh": fresh[::-1],
                         "week": age <= WEEK, "new_ttp": any(now.date() - date.fromisoformat(f["date"]) <= WEEK for f in fresh),
@@ -207,7 +208,7 @@ class Landscape:
         anyone = [g for g in table if "any" in g["hits"] and sector not in g["hits"]]
         return named + anyone, [g for g in table if g not in named and g not in anyone]
 
-    def compact(self, rows, now, released=False):
+    def compact(self, rows, now, released=False, older=None, elsewhere=None):
         """The whole list as one small file, for the site and for anyone who reuses it. A report is [date, address, source]; new is [date, what, address]."""
         groups = []
         for g in self.table(rows, now):
@@ -219,8 +220,8 @@ class Landscape:
                      "reports": [[r["date"], r["url"], r["source"]] for r in reversed(rows) if g["group"] in r["groups"]], "reviewed": g["reviewed"]}
             groups.append({k: v for k, v in entry.items() if v})
         out = {"made": now.date().isoformat(), "sectors": {k: [v, self.uk(v)] for k, v in self.sectors.items()}, "families": {k: [v, self.uk(v)] for k, v in self.clusters.families.items()}, "groups": groups,
-               "older": [[c["uac"], c["name"], c["uk"], c["family"], c["sure"], c["seen"], c["url"]] for c in self.older(rows, now, released)],
-               "not_here_yet": [[e["name"], e["what"], e["date"].isoformat(), e["url"]] for e in self.not_here_yet(rows)]}
+               "older": [[c["uac"], c["name"], c["uk"], c["family"], c["sure"], c["seen"], c["url"]] for c in (self.older(rows, now, released) if older is None else older)],
+               "not_here_yet": [[e["name"], e["what"], e["date"].isoformat(), e["url"]] for e in (self.not_here_yet(rows) if elsewhere is None else elsewhere)]}
         return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
 
     def older(self, rows, now, released=False):

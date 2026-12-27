@@ -1,0 +1,5 @@
+# The public site. The original repo never changes this file, and it can stay empty.
+# name: {en: Who attacks Ukraine, uk: Хто атакує Україну}
+# pages:                    # two parts of the site that you approve as a whole, each with the day you did
+#   reports: 2026-12-27     # the table of CERT-UA's reports: titles, clusters, tools and techniques found by rules
+#   older: 2026-12-27       # the list of older clusters, from clusters.yaml

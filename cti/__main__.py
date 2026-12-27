@@ -8,7 +8,7 @@ from pathlib import Path
 
 import httpx
 
-from . import brief, certua, cleanup, girs, landscape, language, parse, pipeline, relations, reports, sources as catalog, topics
+from . import brief, certua, cleanup, girs, landscape, language, parse, pipeline, relations, reports, site, sources as catalog, topics
 from .fetch import FetchError, fetch, make_client
 from .sources import load_config
 from .store import open_store
@@ -24,6 +24,7 @@ def cmd_run(args):
     language.load("uk")
     topics.load_rules()         # a mistake in the settings should stop the run now, not halfway
     cleanup.load_keep()
+    site.settings()
     store = open_store()
     with make_client() as client:
         run_id, failures = pipeline.run(store, client, sources, ignore)
@@ -146,6 +147,7 @@ def cmd_config(args):
     girs.load()
     language.load("uk")
     certua.Techniques()
+    site.settings()
     print(f"The source list is fine: {len(load_config()[0])} sources in use")
 
 
@@ -201,6 +203,21 @@ def cmd_check(args):
         raise SystemExit(f"{bad} of {len(sources)} sources need attention")
 
 
+def cmd_site(args):
+    store = open_store()
+    pages = site.Site(store, topics.load(store), datetime.now(timezone.utc), args.preview, address=args.address)
+    if pages.empty():
+        print("Nothing is approved yet, so there is no site to build. See \"Publish a site\" in the README, or add --preview to look at everything")
+        return
+    count = pages.write(args.folder)
+    print(f"Wrote {count} files to {args.folder}: {len(pages.table)} groups, {len(pages.links)} links, {len(pages.briefs)} briefs" + (". This is a preview, don't publish it" if args.preview else ""))
+
+
+def cmd_approve(args):
+    run_id = site.approve(open_store(), args.run_id, args.take_down)
+    print(f"Brief {run_id} {'is off the site' if args.take_down else 'is approved'}. The next build of the site shows it")
+
+
 def cmd_replay(args):
     sources, ignore = load_config()
     items, iocs = pipeline.replay(open_store(), sources, ignore, args.run_id)
@@ -250,6 +267,15 @@ def main(argv=None):
     p.add_argument("folder", nargs="?", default="landscape")
     p.add_argument("--released", action="store_true", help="only the groups and links with a \"reviewed\" date")
     p.set_defaults(func=cmd_landscape, beat=False)
+    p = sub.add_parser("site", help="build the public site from what is approved")
+    p.add_argument("folder", nargs="?", default="public")
+    p.add_argument("--preview", action="store_true", help="include everything, approved or not, with a warning on each page")
+    p.add_argument("--address", default="", help="where the site will be, such as https://name.github.io/repo; needed for the RSS feeds")
+    p.set_defaults(func=cmd_site, beat=False)
+    p = sub.add_parser("approve", help="approve a weekly brief for the site, the newest unless you name one")
+    p.add_argument("run_id", nargs="?", default="", help="such as 20261228T051700Z")
+    p.add_argument("--take-down", action="store_true", help="take it off the site again")
+    p.set_defaults(func=cmd_approve, beat=False)
     p = sub.add_parser("clean", help="show which stored files are past their time; --delete removes them")
     p.add_argument("--delete", action="store_true")
     p.set_defaults(func=cmd_clean, beat=False)

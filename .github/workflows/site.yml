@@ -1,0 +1,79 @@
+name: site
+
+# Builds the public site from what you have approved, and puts it into another, public repository.
+# It does nothing until the variable SITE_REPO and the secret SITE_KEY exist. See "Publish a site" in the README.
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: What to do
+        type: choice
+        default: update the site
+        options:
+          - update the site
+          - approve the newest brief
+          - take the newest approved brief down
+          - build a preview of everything
+  workflow_run:
+    workflows: [collect]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ["config/**", "site/**", "cti/**", ".github/site.sh"]
+
+permissions:
+  contents: write           # to save which briefs are approved, in this repo's "data" branch
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  site:
+    if: github.event_name == 'workflow_dispatch' || vars.SITE_REPO != '' && (github.event_name == 'push' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install --quiet --require-hashes -r requirements.txt
+      - name: Load the data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/data.sh load
+      - name: Approve the newest brief
+        if: inputs.task == 'approve the newest brief'
+        run: python -m cti approve
+      - name: Take the newest approved brief down
+        if: inputs.task == 'take the newest approved brief down'
+        run: python -m cti approve --take-down
+      - name: Save the data
+        if: inputs.task == 'approve the newest brief' || inputs.task == 'take the newest approved brief down'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/data.sh save
+      - name: Build a preview
+        # Only you can download it, from this run's page. It shows unapproved lines too.
+        if: inputs.task == 'build a preview of everything'
+        run: python -m cti site preview --preview
+      - name: Keep the preview for a week
+        if: inputs.task == 'build a preview of everything'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: preview
+          path: preview
+          retention-days: 7
+      - name: Update the public site
+        if: inputs.task != 'build a preview of everything'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE_REPO: ${{ vars.SITE_REPO }}
+          SITE_ADDRESS: ${{ vars.SITE_ADDRESS }}
+          SITE_KEY: ${{ secrets.SITE_KEY }}
+        run: bash .github/site.sh
