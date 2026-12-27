@@ -44,7 +44,7 @@
 - {id: jpcert, kind: rss, section: alerts, article: feed, hosts: [jpcert.or.jp], grade: A, max_quiet: 60, checked: 2026-12-27,
    url: "https://blogs.jpcert.or.jp/en/atom.xml"}          # Japan; its own malware analyses, for GIR-3
 # These four, recorded_future and withsecure come from FIRST's list of members (first.org/members/teams, read on 2026-12-27).
-# Most members are banks, telecoms and universities with no public reports. MIL.CERT-UA is a member too, but its site has no reports or feed yet.
+# Only national teams and research vendors were looked at, because the internal teams of companies rarely report in public. MIL.CERT-UA is a member too, but its site has no reports or feed yet.
 
 # Research teams
 - {id: microsoft, kind: rss, section: research, article: feed, hosts: [microsoft.com], grade: B, max_quiet: 30, checked: 2026-12-24,
