@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 import httpx
 
 from . import language
+from .content import PLACE
 from .extract import defang
 from .fetch import FetchError, host_allowed
 from .girs import ENTRY, EXPLOIT, MASS, PEOPLE, SUPPLY
@@ -69,15 +70,15 @@ def build(store, state, run_id, needs, lang="en", attackers=None, attacks=(), de
 
     def entry():
         year = [r for r in described if r["date"] >= (now - timedelta(days=365)).date().isoformat()]
-        for reports, words in ((cert_now, "{names}. From {n} new CERT-UA reports"), (year, "No new CERT-UA report names a way in. Over 12 months: {names}, of {n} reports")):
+        for reports, words in ((cert_now, "{names}. From {n} new {team} reports"), (year, "No new {team} report names a way in. Over 12 months: {names}, of {n} reports")):
             count = Counter(t for r in reports for t in r["techniques"].items() if t[0] in ENTRY)
             if count:
                 names = ", ".join(f"{name} ({number}): {c}" for (number, name), c in count.most_common(5))
-                return [(_(words).format(names=names, n=len(reports)), None)]
+                return [(_(words).format(names=names, n=len(reports), team=PLACE.team), None)]
         return []
 
     def people():
-        seen = {r["url"]: (f"{', '.join(r['groups']) or 'CERT-UA'}: {r['title']}", r["url"]) for r in cert_now if r["people"]}
+        seen = {r["url"]: (f"{', '.join(r['groups']) or PLACE.team}: {r['title']}", r["url"]) for r in cert_now if r["people"]}
         seen.update({i["url"]: line(i) for i in by_need.get("GIR-1", []) if PEOPLE.search(f"{i['title']} {i['summary']}")})
         return list(seen.values())
 
@@ -192,11 +193,11 @@ def to_check(store, state, sources, run_id, needs, attackers=None, attacks=(), l
         lines.append((f"and {len(review) - REVIEW_LIMIT} more in the iocs table", None))
     out.append(("IOCs to check by hand", lines))
 
-    out.append(("Group names to check", [(f"{uac} may be another name for {a['group']}. If you agree, add to config/my_groups.yaml: "
-                                          f"- {{name: {a['group']}, also: [{uac}]}}", a["url"])
-                                         for uac, a in sorted(state.get("aliases", {}).items()) if a["run"] > last]))
+    out.append(("Group names to check", [(f"{number} may be another name for {a['group']}. If you agree, add to content/my_groups.yaml: "
+                                          f"- {{name: {a['group']}, also: [{number}]}}", a["url"])
+                                         for number, a in sorted(state.get("aliases", {}).items()) if a["run"] > last]))
     if last and attackers:
-        out.append(("New groups to judge", [(f"{n['group']}: picks its victims or attacks anyone? Add it to config/my_landscape.yaml", n["url"])
+        out.append(("New groups to judge", [(f"{n['group']}: picks its victims or attacks anyone? Add it to content/my_landscape.yaml", n["url"])
                                             for n in attackers.news(attacks, last) if n["new"] and not n["judged"]]))
     if last and links:
         out.append(("Possible links between groups", links.news(attacks, last)[:REVIEW_LIMIT]))
@@ -209,7 +210,7 @@ def to_check(store, state, sources, run_id, needs, attackers=None, attacks=(), l
                                                      for g in needs.girs if not any(i["gir"] == g["id"] for i in month)]))
     missed = [i for i in month if not i["gir"] and (i["section"] == "manual" or i.get("topics") or not needs.flaw(i["title"], i["section"])) and (i["section"] == "manual" or i.get("topics") or i["kev_cves"])]
     if len(missed) >= OUTSIDE_LIMIT:
-        out.append(("Is a requirement missing?", [(f"{len(missed)} important reports in 30 days fit none of your requirements. If they have something in common, change config/my_girs.yaml", None)]
+        out.append(("Is a requirement missing?", [(f"{len(missed)} important reports in 30 days fit none of your requirements. If they have something in common, change content/my_girs.yaml", None)]
                     + [(i["title"], i["url"]) for i in missed[-OUTSIDE_LIMIT:]]))
     out.append(("Feeds needing attention", [(t, None) for t in feed_trouble(state, sources, now)]))
     return [(heading, lines) for heading, lines in out if lines]
@@ -289,7 +290,7 @@ def feed_trouble(state, sources, now):
                 out.append(f"{src['id']}: nothing new for {quiet} days (limit {src['max_quiet']})")
     archive = state.get("cert_ua", {})
     if archive.get("error"):
-        out.append(f"CERT-UA table: {archive['error']}. It has {archive.get('have', 0)} of {archive.get('total', '?')} reports, and the next run tries again")
+        out.append(f"{PLACE.team} table: {archive['error']}. It has {archive.get('have', 0)} of {archive.get('total', '?')} reports, and the next run tries again")
     if "cleaned" in state and (now - datetime.fromisoformat(state["cleaned"])).days > 7:
         out.append(f"old data has not been deleted since {state['cleaned'][:10]}")
     return out

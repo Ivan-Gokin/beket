@@ -11,7 +11,8 @@ from datetime import datetime, timedelta, timezone
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from . import certua, girs, landscape, parse, relations, reports, topics
+from . import girs, landscape, parse, relations, reports, team, topics
+from .content import PLACE
 from .extract import extract
 from .fetch import FetchError, Response, fetch, host_allowed
 
@@ -174,7 +175,7 @@ def run(store, client, sources, ignore, now=None, sleep=time.sleep):
 
     def get_articles(src):
         wanted = [i for i in fresh.get(src["id"], []) if i["recent"]]
-        if src.get("article") not in ("page", "cert_ua"):
+        if src.get("article") not in ("page", "team"):
             return []
         got = []
         for item in wanted[:ARTICLES_PER_SOURCE]:
@@ -182,7 +183,7 @@ def run(store, client, sources, ignore, now=None, sleep=time.sleep):
             try:
                 url, headers = _article_request(src, item["url"])
                 got.append((item["url"], fetch(client, url, headers, hosts=src["hosts"], sleep=sleep,
-                                               **({"most": certua.BIGGEST} if src["article"] == "cert_ua" else {}))))
+                                               **({"most": team.BIGGEST} if src["article"] == "team" else {}))))
             except FetchError as err:
                 log.warning("%s: article not read: %s", src["id"], err)
         return got
@@ -193,7 +194,7 @@ def run(store, client, sources, ignore, now=None, sleep=time.sleep):
         if got:
             _save_raw(store, sid, run_id, "articles", got)
     for src in active:      # items over the cap stay unseen, so the next run picks them up
-        if src.get("article") in ("page", "cert_ua") and src["id"] in fresh:
+        if src.get("article") in ("page", "team") and src["id"] in fresh:
             over = {i["item_id"] for i in [i for i in fresh[src["id"]] if i["recent"]][ARTICLES_PER_SOURCE:]}
             fresh[src["id"]] = [i for i in fresh[src["id"]] if i["item_id"] not in over]
             if over:        # ask for the whole feed next time, even if it hasn't changed
@@ -219,10 +220,10 @@ def run(store, client, sources, ignore, now=None, sleep=time.sleep):
     if added and not store.public:
         store.put(_raw_key("manual", run_id, "reports"), "\n".join(json.dumps(r) for r in added).encode())
     _build(store, state, active, feeds, fresh, articles, get_epss if epss_src else lambda c: [], ignore, run_id, now, added)
-    if any(s.get("article") == "cert_ua" for s in active):
+    if any(s.get("article") == "team" for s in active):
         rules = topics.load(store)
-        land, techniques, links = landscape.Landscape(rules), certua.Techniques(), relations.Links(rules)
-        certua.read_archive(store, state, client, sleep, run_id, now, (lambda r: certua.digest(r, land, techniques, links)) if store.public else None)
+        land, techniques, links = landscape.Landscape(rules), team.Techniques(), relations.Links(rules)
+        team.read_archive(store, state, client, sleep, run_id, now, (lambda r: team.digest(r, land, techniques, links)) if store.public else None)
     _health(state, active, feeds, failures, now)
     save_state(store, state)
     for key in waiting:         # only now, so a crash above loses nothing
@@ -287,17 +288,17 @@ def _new_items(state, src, items, run_id, now):
 
 
 def _article_request(src, url):
-    if src["article"] == "cert_ua":
+    if src["article"] == "team":
         number = url.rstrip("/").rsplit("/", 1)[-1]
         if not number.isdigit():
             raise FetchError("unexpected article link")
-        return f"https://cert.gov.ua/api/articles/byId?id={number}&lang=uk", {"Accept": "application/json"}
+        return PLACE.article.format(number), {"Accept": "application/json"}
     return url.replace("http://", "https://", 1), {}
 
 
 def _article_text(src, body):
-    if src["article"] == "cert_ua":
-        return parse.cert_ua_text(body)
+    if src["article"] == "team":
+        return parse.team_text(body)
     return parse.html_to_text(body.decode("utf-8", "replace"), page=True)
 
 
@@ -306,8 +307,8 @@ def _build(store, state, active, feeds, fresh, articles, get_epss, ignore, run_i
     land, linked, needs = landscape.Landscape(rules), relations.Links(rules), girs.Requirements()
 
     def requirement(url, title, text, section, found):
-        official = host_allowed(url, certua.HOSTS) and land.read(title, text, True) is not None
-        return needs.assign(title, text, section, official or land.on_ukraine(title, text), sum(i["status"] != "mention" for i in found["iocs"]), len(found["ttps"]))
+        official = host_allowed(url, PLACE.hosts) and land.read(title, text, True) is not None
+        return needs.assign(title, text, section, official or land.at_home(title, text), sum(i["status"] != "mention" for i in found["iocs"]), len(found["ttps"]))
     report_hosts = [h for s in active if s.get("section") in ("alerts", "research") for h in s["hosts"]]
 
     def keep_iocs(found, item_id, source_id, grade, url):
@@ -317,11 +318,11 @@ def _build(store, state, active, feeds, fresh, articles, get_epss, ignore, run_i
                          "run_id": run_id, "first_seen": now, "valid_until": now + timedelta(days=days)})
 
     def suggest(text, url):
-        for uac, group in rules.aliases_to_check(text):
-            state.setdefault("aliases", {}).setdefault(uac, {"group": group, "url": url, "run": run_id})
+        for number, group in rules.aliases_to_check(text):
+            state.setdefault("aliases", {}).setdefault(number, {"group": group, "url": url, "run": run_id})
 
     def attack(url, title, text, when, source_id):
-        if not host_allowed(url, certua.HOSTS) and (seen := land.read(title, text, False)):        # CERT-UA has its own table
+        if not host_allowed(url, PLACE.hosts) and (seen := land.read(title, text, False)):        # the national team has its own table
             attacks.append({"id": parse.item_id(url), "date": (when or now).date().isoformat(), "source": source_id, "url": url, "title": title,
                             "groups": seen[0], "tools": seen[1], "run": run_id, "possible": linked.possible(text)})
 

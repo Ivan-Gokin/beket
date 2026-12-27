@@ -17,18 +17,18 @@ def report(groups, tools, run="", n=1):
 
 def test_the_shipped_clusters(land):  # noqa: F811
     c, uk = land.clusters, language.load("uk")
-    assert len(c.all) == 62 and sum(len(x["uac"]) for x in c.all) == 71
+    assert len(c.all) == 62 and sum(len(x["numbers"]) for x in c.all) == 71
     assert all(uk(name) != name for name in c.families.values())
     assert c.group["UAC-0082"] == "Sandworm" and c.family["Sandworm"] == "gru" and c.family["Turla"] == "fsb"
     for x in c.all:        # nobody is named without a level of certainty
-        assert bool(x["sure"]) == (x["family"] != "none"), x["uac"]
+        assert bool(x["sure"]) == (x["family"] != "none"), x["numbers"]
 
 
 def test_numbers_and_names_agree(land):  # noqa: F811
     """All numbers of one cluster lead to one group, and a group never has two families."""
     for x in land.clusters.all:
-        assert len({next(iter(land.rules.groups_in(i))) for i in x["uac"]}) == 1, x["uac"]
-        assert land.clusters.family[land.clusters.group[x["uac"][0]]] == x["family"], x["uac"]
+        assert len({next(iter(land.rules.groups_in(i))) for i in x["numbers"]}) == 1, x["numbers"]
+        assert land.clusters.family[land.clusters.group[x["numbers"][0]]] == x["family"], x["numbers"]
 
 
 def test_a_tool_points_to_its_only_cluster(land):  # noqa: F811
@@ -68,13 +68,13 @@ def test_a_new_hint_is_for_you_alone(land, store, monkeypatch):  # noqa: F811
 
 
 def test_your_corrections(tmp_path):
-    shared = 'families: {gru: GRU, none: Nobody}\nclusters:\n  - {uac: [UAC-0001], name: A, family: gru, sure: high, url: "https://x.test"}\n'
+    shared = 'families: {gru: GRU, none: Nobody}\nclusters:\n  - {numbers: [UAC-0001], name: A, family: gru, sure: high, url: "https://x.test"}\n'
     (tmp_path / "clusters.yaml").write_text(shared)
-    (tmp_path / "my_clusters.yaml").write_text("clusters: [{uac: [UAC-0001], sure: low, reviewed: 2026-12-27}]")
+    (tmp_path / "my_clusters.yaml").write_text("clusters: [{numbers: [UAC-0001], sure: low, reviewed: 2026-12-27}]")
     (one,) = clusters.load(tmp_path)[1]
     assert (one["name"], one["sure"], one["reviewed"], one["uk"]) == ("A", "low", "2026-12-27", "A")
-    for bad in ("clusters: [{uac: UAC-0001}]", "clusters: [{uac: [UAC-0001], family: cia}]", "clusters: [{uac: [UAC-0001], url: 'http://x.test'}]", "clusters: [{uac: [UAC-0001], colour: red}]",
-                "clusters: [{uac: [UAC-0002, UAC-0001], name: B, family: gru, url: 'https://x.test'}]", "tools: []", "{", "clusters: [{uac: [UAC-0001], seen: autumn}]"):
+    for bad in ("clusters: [{numbers: UAC-0001}]", "clusters: [{numbers: [UAC-0001], family: cia}]", "clusters: [{numbers: [UAC-0001], url: 'http://x.test'}]", "clusters: [{numbers: [UAC-0001], colour: red}]",
+                "clusters: [{numbers: [UAC-0002, UAC-0001], name: B, family: gru, url: 'https://x.test'}]", "tools: []", "{", "clusters: [{numbers: [UAC-0001], seen: autumn}]"):
         (tmp_path / "my_clusters.yaml").write_text(bad)
         with pytest.raises(SystemExit):
             clusters.load(tmp_path)

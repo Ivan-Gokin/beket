@@ -1,4 +1,4 @@
-"""Pull CVEs, ATT&CK IDs, UAC IDs and IOCs out of text, with no AI."""
+"""Pull CVEs, ATT&CK IDs, cluster numbers and IOCs out of text, with no AI."""
 import re
 from functools import lru_cache
 from urllib.parse import urlsplit
@@ -6,11 +6,12 @@ from urllib.parse import urlsplit
 from iocsearcher.searcher import Searcher
 from pymispwarninglists import WarningLists
 
+from .content import PLACE
+
 NETWORK = {"ip4", "ip6", "fqdn", "url"}
 HASHES = {"md5", "sha1", "sha256"}
 TYPE_NAMES = {"ip4": "ipv4", "ip6": "ipv6", "fqdn": "domain"}
 NEVER_IOC = ("rfc 1918", "rfc 5735", "rfc 6598", "rfc 5771", "empty files", "benign files")
-UAC = re.compile(r"\bUAC-\d{4}\b")
 MAX_CHARS = 400_000
 
 searcher = Searcher()
@@ -41,7 +42,7 @@ def extract(text, ignore=frozenset(), own_hosts=()):
       mention  a network value written plainly: usually a reference or a file name
     """
     text = text[:MAX_CHARS]
-    out = {"cves": set(), "ttps": set(), "uacs": set(UAC.findall(text)), "iocs": []}
+    out = {"cves": set(), "ttps": set(), "uacs": set(PLACE.numbers.findall(text)), "iocs": []}
     found = {}
     for m in searcher.search_matches(text, NETWORK | HASHES | {"cve", "ttp"}):
         if m.name == "cve":

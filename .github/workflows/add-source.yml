@@ -67,7 +67,7 @@ jobs:
           branch="add-source/$GITHUB_RUN_ID"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add config/my_sources.yaml
+          git add content/my_sources.yaml
           git commit --quiet -m "Add a source"
           git push --quiet "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$branch"
           echo "[Open the pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BASE...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"

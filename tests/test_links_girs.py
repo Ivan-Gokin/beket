@@ -75,7 +75,7 @@ def test_the_first_yes_wins(title, text, section, ukraine, extra, expected):
 
 
 def test_your_products_and_wording(tmp_path):
-    (tmp_path / "girs.yaml").write_text((girs.CONFIG / "girs.yaml").read_text("utf-8"), "utf-8")
+    (tmp_path / "girs.yaml").write_text((girs.CONTENT / "girs.yaml").read_text("utf-8"), "utf-8")
     (tmp_path / "my_girs.yaml").write_text("products: [Exchange]\ngirs: [{id: GIR-1, question: \"Who attacks us?\"}]")
     needs = girs.Requirements(tmp_path)
     assert needs.girs[0]["question"] == "Who attacks us?" and needs.girs[0]["parts"]
@@ -137,13 +137,13 @@ def test_ratings(tmp_path):
 
 def test_every_shipped_phrase_has_ukrainian_wording(tmp_path):
     uk = language.load("uk")
-    read = lambda name: yaml.safe_load((girs.CONFIG / name).read_text("utf-8"))
+    read = lambda name: yaml.safe_load((girs.CONTENT / name).read_text("utf-8"))
     phrases = {g[k] for g in read("girs.yaml") for k in ("name", "question")} | {p["question"] for g in read("girs.yaml") for p in g["parts"]}
     phrases |= {c["name"] for c in read("products.yaml")} | {"Your own products"}
     phrases |= {g["decision"] for g in read("girs.yaml")} | {"Helps you decide"}
     phrases |= {p["answer"].partition(": ")[2] for g in read("girs.yaml") for p in g["parts"] if ": " in p["answer"]}
     phrases |= {g["service"] for g in read("landscape.yaml")["groups"] if g.get("service")} | {r["note"] for r in read("relations.yaml") if r.get("note")} | {t["topic"] for t in read("topics.yaml")}
-    source = (girs.CONFIG.parent / "cti" / "brief.py").read_text("utf-8")
+    source = (girs.CONTENT.parent / "cti" / "brief.py").read_text("utf-8")
     phrases |= set(re.findall(r'\b_\("([^"]+)"\)', source)) | set(re.findall(r'_now, "([^"]+)"\)|year, "([^"]+)"\)', source)[0][:1])
     missing = sorted(p for p in phrases if uk(p) == p)
     assert not missing and len(phrases) > 60
@@ -201,7 +201,7 @@ def test_watched_products(title, category):
 
 def test_switching_categories(tmp_path):
     for name in ("girs.yaml", "products.yaml"):
-        (tmp_path / name).write_text((girs.CONFIG / name).read_text("utf-8"), "utf-8")
+        (tmp_path / name).write_text((girs.CONTENT / name).read_text("utf-8"), "utf-8")
     (tmp_path / "my_girs.yaml").write_text("categories: {phones: true, apps: false}\nproducts: [catdv]")
     needs = girs.Requirements(tmp_path)
     assert [needs.product(t) for t in ("Mitel MiCollab flaw", "WinRAR flaw", "Quantum CatDV flaw")] == ["Office telephony", "", "Your own products"]
@@ -243,5 +243,5 @@ def test_shared_services_have_their_own_answer(store, monkeypatch):  # noqa: F81
 
 
 def test_the_requirements_fit_any_organisation():
-    text = (girs.CONFIG / "girs.yaml").read_text("utf-8").casefold()
+    text = (girs.CONTENT / "girs.yaml").read_text("utf-8").casefold()
     assert not any(word in text for word in ("military", "army", "defence sector", "our organisation"))

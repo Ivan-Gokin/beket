@@ -1,12 +1,12 @@
-"""Ukrainian wording for the fixed phrases. No AI: a phrase without a translation stays in English."""
+"""Wording of the fixed phrases in the second language. No AI: a phrase without a translation stays in English."""
 import yaml
 
-from .sources import CONFIG
+from .content import CONTENT
 
 LANGUAGES = ("en", "uk")
 
 
-def load(lang, folder=CONFIG):
+def load(lang, folder=CONTENT):
     """Return a function that translates one phrase."""
     words = {}
     for name in ("uk.yaml", "my_uk.yaml") if lang == "uk" else ():

@@ -1,12 +1,11 @@
 """The source list: loading, validating, and checking a new source before it is added.
 
-config/sources.yaml     the shared list, updated from the original repo
-config/my_sources.yaml  yours: sources you added, and changes to shared ones
+content/sources.yaml     the shared list, updated from the original repo
+content/my_sources.yaml  yours: sources you added, and changes to shared ones
 """
 import re
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
 from statistics import median
 from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
@@ -15,12 +14,12 @@ import yaml
 from bs4 import BeautifulSoup
 
 from . import parse
+from .content import CONTENT, PLACE, WORDS
 from .extract import extract
 from .fetch import HOST, FetchError, address_problem, fetch, host_allowed
 
-CONFIG = Path(__file__).resolve().parent.parent / "config"
 SECTIONS = ("alerts", "research", "news", "social")
-ARTICLE = ("feed", "page", "cert_ua", "none", "post")
+ARTICLE = ("feed", "page", "team", "none", "post")
 FIELDS = {"id", "kind", "section", "article", "hosts", "grade", "max_quiet", "checked", "url", "why", "enabled", "only"}
 CHANGEABLE = {"id", "section", "article", "only", "grade", "max_quiet", "enabled", "why"}
 ID = re.compile(r"[a-z][a-z0-9_]{1,29}")
@@ -33,14 +32,12 @@ BUSY = 15                   # items a day
 ON_TOPIC = 0.3
 LINKED = 0.3                # share of an account's posts that should point to something
 MASTODON = re.compile(r"/@([A-Za-z0-9_.-]+?)(?:@([A-Za-z0-9.-]+))?(?:\.rss)?/?")
-TOPIC = re.compile(
-    r"CVE-\d{4}-\d+|\bUAC-\d{4}\b|\bAPT ?\d+|malware|ransomware|phishing|vulnerab|exploit|backdoor|botnet|infostealer"
-    r"|threat (actor|intel|group)|zero.day|cyber|data breach|trojan|\bC2\b|кібер|шкідлив|вразлив|уразлив|фішинг|бекдор", re.I)
+TOPIC = WORDS("security")
 
 
 # ---------- loading ----------
 
-def load_config(folder=CONFIG):
+def load_config(folder=CONTENT):
     """Return (sources, ignored hosts). Stops with every mistake listed if the files are wrong."""
     shared, mine = _read(folder / "sources.yaml"), _read(folder / "my_sources.yaml")
     problems = validate(shared, mine)
@@ -245,7 +242,7 @@ def inspect(client, url, existing, ignore=frozenset(), why="", sid=None, section
             else:
                 say("warn", "Only titles and summaries can be read, so expect few IOCs")
     say("ok", {"feed": "The feed carries the full text", "page": "Each new article will be opened and read",
-               "none": "Titles and summaries only", "cert_ua": "Articles are read through CERT-UA's API",
+               "none": "Titles and summaries only", "team": PLACE.about,
                "post": "A Mastodon account: posts are matched to the reports they link to"}[article])
     if account:
         linked = sum(bool(i["links"]) for i in sample) / len(sample)
@@ -339,7 +336,7 @@ def _make_id(host, taken):
     return next(i for i in [base] + [f"{base}_{n}" for n in range(2, 99)] if i not in taken)
 
 
-def append(entry, folder=CONFIG):
+def append(entry, folder=CONTENT):
     """Add an entry at the end of my_sources.yaml, leaving everything above it as it was."""
     path = folder / "my_sources.yaml"
     old = path.read_text("utf-8") if path.is_file() else ""

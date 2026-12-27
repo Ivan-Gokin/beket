@@ -1,0 +1,18 @@
+# The country that reports are read for, and the national team whose reports get a table of their own.
+country:
+  code: UA                  # groups based here are left out of the landscape
+  name: Ukraine
+  adjective: Ukrainian
+team:
+  name: CERT-UA
+  about: Articles are read through CERT-UA's API
+  language: uk              # of its reports
+  hosts: [cert.gov.ua]
+  list: "https://cert.gov.ua/api/articles/all?page={}&lang=uk"
+  article: "https://cert.gov.ua/api/articles/byId?id={}&lang=uk"
+  page: "https://cert.gov.ua/article/{}"
+  folder: cert_ua           # where its reports are kept in the data
+  report: 'CERT-UA\s?#\s?(\d+)'     # how it numbers reports
+  report_name: "CERT-UA#{}"
+  cluster: 'UAC-\d{4}'      # how it numbers clusters
+  old_columns: {cert_ua_id: report_id, uac: clusters}     # names in rows stored before 28 December 2026

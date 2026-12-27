@@ -1,4 +1,4 @@
-"""CERT-UA's reports in one table: number, attribution, tools, techniques and text. Fixed rules, no AI.
+"""The national team's reports in one table: number, attribution, tools, techniques and text. Fixed rules, no AI.
 
 Only the text is stored. Everything else is worked out again for each export, so a better rule improves old rows too.
 In a public repository it is the other way round: the facts are stored and the text is not.
@@ -14,31 +14,25 @@ import yaml
 from bs4 import BeautifulSoup
 
 from . import parse
+from .content import CONTENT, PLACE, WORDS
 from .fetch import FetchError, fetch
 from .girs import CVE, PEOPLE
 from .landscape import INDICATORS, _cell
-from .sources import CONFIG
 
-KEY, TABLE = "cert_ua/reports.jsonl", "cert_ua/reports.csv"
-HOSTS = ["cert.gov.ua"]
-LIST = "https://cert.gov.ua/api/articles/all?page={}&lang=uk"
-ARTICLE = "https://cert.gov.ua/api/articles/byId?id={}&lang=uk"
+KEY, TABLE = f"{PLACE.folder}/reports.jsonl", f"{PLACE.folder}/reports.csv"
 BIGGEST = 60_000_000            # screenshots are embedded in the page
 PER_RUN, PAGES_PER_RUN, PAUSE = 15, 10, 2
 RECENT = timedelta(days=14)
 CELL = 32_000                   # a spreadsheet cell holds 32,767 characters
 
-NUMBER = re.compile(r"CERT-UA\s?#\s?(\d+)")
-UAC = re.compile(r"\bUAC-\d{4}\b")
 STATED = re.compile(r"\bT1\d{3}(?:\.\d{3})?\b")
-ADVICE = re.compile(r"рекоменд|обмежити|доцільн|наголошу|для зниження|для захисту|закликаємо|mitigat|recommend", re.I)
-ATTRIBUTION = re.compile(r"асоці|впевнен|субкластер|також відом|атриб|угрупув|відстежу\w+ за ідентифікатор|кластер\w* кіберзагроз UAC", re.I)
+ADVICE, ATTRIBUTION = WORDS("advice"), WORDS("attribution")
 
 
 # ---------- techniques ----------
 
 class Techniques:
-    def __init__(self, folder=CONFIG):
+    def __init__(self, folder=CONTENT):
         data = yaml.safe_load((folder / "ttps.yaml").read_text("utf-8"))
         self.version, self.retired = data["version"], data["retired"]
         self.names = {t["id"]: t["name"] for t in data["techniques"]}
@@ -89,7 +83,7 @@ def add(store, new, digest=None):
 
 def row(number, title, text, when, run=""):
     return {"id": str(number), "date": when.date().isoformat() if when else "", "title": " ".join(title.split()),
-            "url": f"https://cert.gov.ua/article/{number}", "text": text, "run": run}
+            "url": PLACE.page.format(number), "text": text, "run": run}
 
 
 def facts(r, land, techniques, links):
@@ -134,14 +128,14 @@ def _listed(body):
 
 def read_archive(store, state, client, sleep, run_id, now, digest=None):
     """Fetch new reports and a few old ones. A problem only postpones the rest to the next run."""
-    at = state.setdefault("cert_ua", {"page": 0, "done": False, "missed": []})
+    at = state.setdefault(PLACE.folder, {"page": 0, "done": False, "missed": []})
     have, new = {r["id"] for r in saved(store)}, []
     try:
         for turn in range(1 if at["done"] else PAGES_PER_RUN):
             page = at["page"] if turn else 0        # always look at the newest first
             sleep(PAUSE)
             try:
-                listed, total = _listed(fetch(client, LIST.format(page), {"Accept": "application/json"}, hosts=HOSTS, sleep=sleep).body)
+                listed, total = _listed(fetch(client, PLACE.list.format(page), {"Accept": "application/json"}, hosts=PLACE.hosts, sleep=sleep).body)
             except (ValueError, KeyError, AttributeError, TypeError):
                 raise FetchError("the archive list has changed its format") from None
             at["total"] = total
@@ -152,9 +146,9 @@ def read_archive(store, state, client, sleep, run_id, now, digest=None):
                     raise StopIteration
                 sleep(PAUSE)
                 try:
-                    body = fetch(client, ARTICLE.format(number), {"Accept": "application/json"}, hosts=HOSTS, sleep=sleep, most=BIGGEST).body
+                    body = fetch(client, PLACE.article.format(number), {"Accept": "application/json"}, hosts=PLACE.hosts, sleep=sleep, most=BIGGEST).body
                     fresh = now.replace(tzinfo=None) - when < RECENT
-                    new.append(row(number, title, parse.cert_ua_text(body), when, run_id if fresh else ""))
+                    new.append(row(number, title, parse.team_text(body), when, run_id if fresh else ""))
                     have.add(number)
                 except (FetchError, ValueError, KeyError):
                     at["missed"].append(number)
@@ -179,14 +173,14 @@ def read_archive(store, state, client, sleep, run_id, now, digest=None):
 def describe(r, land, techniques):
     """Everything the table says about one report."""
     if "text" not in r:
-        return {**r["facts"]["line"], "report_text": ""}
+        return {**{PLACE.old_columns.get(k, k): v for k, v in r["facts"]["line"].items()}, "report_text": ""}
     rules, prose = land.rules, INDICATORS.split(r["text"])[0]
-    numbers = list(dict.fromkeys(UAC.findall(r["title"]))) or list(dict.fromkeys(UAC.findall(prose[:1500])))
+    numbers = list(dict.fromkeys(PLACE.numbers.findall(r["title"]))) or list(dict.fromkeys(PLACE.numbers.findall(prose[:1500])))
     seen = land.read(r["title"], r["text"], True) or ([], [])
-    said = next((s for s in re.split(r"(?<=[.!?])\s+|\n", prose) if ATTRIBUTION.search(s) and UAC.search(s)), "")
+    said = next((s for s in re.split(r"(?<=[.!?])\s+|\n", prose) if ATTRIBUTION.search(s) and PLACE.numbers.search(s)), "")
     mapped, stated = techniques.mapped(f"{r['title']}\n{r['text']}"), techniques.stated(r["text"])
-    return {"cert_ua_id": "; ".join(f"CERT-UA#{n}" for n in dict.fromkeys(NUMBER.findall(r["title"]))), "article": r["id"], "date": r["date"], "title": r["title"],
-            "uac": "; ".join(numbers), "group": "; ".join(seen[0]),
+    return {"report_id": "; ".join(PLACE.report_name.format(n) for n in dict.fromkeys(PLACE.report.findall(r["title"]))), "article": r["id"], "date": r["date"], "title": r["title"],
+            "clusters": "; ".join(numbers), "group": "; ".join(seen[0]),
             "country": "; ".join(sorted({c for g in seen[0] if (c := rules.countries.get(g))})), "attribution_text": " ".join(said.split())[:500],
             "tools": "; ".join(seen[1]), "ttps_stated": "; ".join(stated),
             "ttps_mapped": "; ".join(f"{n} {techniques.names[n]}" for n in mapped),
@@ -194,7 +188,7 @@ def describe(r, land, techniques):
             "url": r["url"], "report_text": prose.strip()}
 
 
-COLUMNS = ("cert_ua_id", "article", "date", "title", "uac", "group", "country", "attribution_text", "tools", "ttps_stated", "ttps_mapped", "ttp_evidence", "url", "report_text")
+COLUMNS = ("report_id", "article", "date", "title", "clusters", "group", "country", "attribution_text", "tools", "ttps_stated", "ttps_mapped", "ttp_evidence", "url", "report_text")
 
 
 def sheet(rows, land, techniques):
@@ -215,7 +209,7 @@ def for_landscape(rows, land, links, techniques):
     for r in rows:
         known = facts(r, land, techniques, links)
         if seen := known["read"]:
-            out.append({"id": parse.item_id(r["url"]), "date": r["date"], "source": "CERT-UA", "url": r["url"], "title": r["title"],
+            out.append({"id": parse.item_id(r["url"]), "date": r["date"], "source": PLACE.team, "url": r["url"], "title": r["title"],
                         "groups": seen[0], "tools": seen[1], "run": r["run"],
                         "possible": known["possible"]})
     return out

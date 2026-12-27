@@ -4,7 +4,23 @@
 
 Collects 35 public feeds, 3 watched pages and 6 Mastodon accounts, plus CISA KEV and EPSS, twice a day, extracts CVEs, ATT&CK IDs and IOCs with fixed rules, and once a week sends you one brief in English or Ukrainian, built around your intelligence requirements. You can add single reports by hand and follow Mastodon accounts. It also keeps a list of who attacks Ukraine and with what, how those groups are linked, with a source and an Admiralty rating for each link, and a table of CERT-UA's reports. Data you no longer need is deleted by itself. No server, no database, no AI.
 
-Everything lives in one GitHub repo: the code in `main`, the collected data in a branch called `data`. There is no other account to set up. Put nothing from an employer in it: no asset names, internal IOCs or TLP:AMBER material.
+Everything lives in one GitHub repo, in three separate parts, see below. There is no other account to set up. Put nothing from an employer in it: no asset names, internal IOCs or TLP:AMBER material.
+
+## Engine, content and data
+
+| Part | Where | What it holds |
+| --- | --- | --- |
+| **Engine** | `cti/`, `site/` | Only the program. No names of groups, countries or teams, no word lists, no texts of the site |
+| **Content** | `content/` | What people wrote and approved: sources, groups, links, requirements, products, word lists, and every text of the site in English and Ukrainian |
+| **Data** | The `data` branch | What the runs collected, and the briefs |
+
+A test stops any fact that slips into the engine, and another builds a brief and a site for an invented country without changing the program. So each part can be replaced alone. To keep the content somewhere else, such as in a repo of its own, point the variable `CTI_CONTENT` at its folder.
+
+Three files describe the place and the words:
+
+- `content/place.yaml`: the country, and the national team whose reports get their own table
+- `content/rules.yaml`: the words the program looks for in reports
+- `content/site.yaml`: every text of the site, in both languages. If one is missing, the site isn't built
 
 ## Get your own copy
 
@@ -23,17 +39,17 @@ To update your copy, run `git pull <original address> main`, then push.
 
 A new copy collects nothing until you switch it on. Updates won't touch your own settings if you keep them in the files made for that. All of them can stay empty:
 
-- `config/my_sources.yaml`: your sources, and your changes to shared ones
-- `config/my_ignore_hosts.txt`: hosts you never want as IOCs
-- `config/my_topics.yaml`: what comes first in the brief
-- `config/my_groups.yaml`: group names you want to add or correct
-- `config/my_landscape.yaml`: your corrections to who attacks Ukraine
-- `config/my_relations.yaml`: your own links between groups
-- `config/my_clusters.yaml`: your corrections to CERT-UA's clusters
-- `config/my_girs.yaml`: your wording of the requirements, and your products
-- `config/my_uk.yaml`: your own Ukrainian wording
-- `config/my_site.yaml`: the name of your public site, and which of its pages you approved
-- `config/my_settings.yaml`: how long data is kept, and the language of the brief you receive
+- `content/my_sources.yaml`: your sources, and your changes to shared ones
+- `content/my_ignore_hosts.txt`: hosts you never want as IOCs
+- `content/my_topics.yaml`: what comes first in the brief
+- `content/my_groups.yaml`: group names you want to add or correct
+- `content/my_landscape.yaml`: your corrections to who attacks Ukraine
+- `content/my_relations.yaml`: your own links between groups
+- `content/my_clusters.yaml`: your corrections to CERT-UA's clusters
+- `content/my_girs.yaml`: your wording of the requirements, and your products
+- `content/my_uk.yaml`: your own Ukrainian wording
+- `content/my_site.yaml`: the name of your public site, and which of its pages you approved
+- `content/my_settings.yaml`: how long data is kept, and the language of the brief you receive
 
 ## Try it on your computer first
 
@@ -126,7 +142,7 @@ On GitHub, warnings don't stop the branch. Read them on the run's page before yo
 
 The test also works out how to read the articles and how long a silence is normal. Every source you add starts at grade F, and raising it is your decision, made after you have seen its reports. In the shared list, national CERTs have an A, and vendors and research teams with several years of their own findings have a B. The tests can't judge whether a source is honest or whether its terms allow this use, so check both yourself.
 
-You can edit `config/my_sources.yaml` by hand too. `python -m cti check-config` explains any mistake, and it also runs on every push. An entry with no `checked` date is refused, so a source can't skip the test by accident.
+You can edit `content/my_sources.yaml` by hand too. `python -m cti check-config` explains any mistake, and it also runs on every push. An entry with no `checked` date is refused, so a source can't skip the test by accident.
 
 If a feed mixes research with marketing, add `--only /research/` to keep just the links with that in their path.
 
@@ -148,13 +164,13 @@ To switch off or change a shared source, name it without an address: `- {id: ble
 
 ## Your topics
 
-Reports on your topics come first in each part of the weekly brief. The topics are Ukraine and Russian or Belarusian groups; to choose others, fill in `config/my_topics.yaml`. A report counts if a topic's word or group stands in its title or opening, or comes up at least three times, so a passing mention doesn't move it up. Other reports follow, and a report on your topics is shown even if it serves no requirement.
+Reports on your topics come first in each part of the weekly brief. The topics are Ukraine and Russian or Belarusian groups; to choose others, fill in `content/my_topics.yaml`. A report counts if a topic's word or group stands in its title or opening, or comes up at least three times, so a passing mention doesn't move it up. Other reports follow, and a report on your topics is shown even if it serves no requirement.
 
 **Group names look after themselves.** One group has many names: Fancy Bear, Forest Blizzard and UAC-0001 are all APT28. Each run checks MISP's public list of over a thousand groups (CC0) and downloads it if it changed. If that fails, the last good copy stays in use, and "Feeds needing attention" tells you.
 
 - **New UAC numbers** need no update: any `UAC-0...` number counts as Ukraine.
-- **Suggestions:** when a report explains a number the list doesn't know, such as "UAC-0888 (Sandworm)", the weekly brief's check list suggests a line for `config/my_groups.yaml`. Nothing is added without you.
-- **Ordinary words:** single plain words, such as Snake or Turla, match only if `config/groups.yaml` or your own file lists them. A new group with such a name is therefore missed until someone adds it; the report itself is still collected.
+- **Suggestions:** when a report explains a number the list doesn't know, such as "UAC-0888 (Sandworm)", the weekly brief's check list suggests a line for `content/my_groups.yaml`. Nothing is added without you.
+- **Ordinary words:** single plain words, such as Snake or Turla, match only if `content/groups.yaml` or your own file lists them. A new group with such a name is therefore missed until someone adds it; the report itself is still collected.
 - **Shared names:** a name that belongs to several groups, such as Cadet Blizzard, is shown as it is, not assigned to one of them.
 - **Countries** are MISP's opinion. "Russian groups" includes criminals and hacktivists.
 
@@ -174,25 +190,25 @@ With each weekly brief the program rebuilds these files. `python -m cti landscap
 New groups and new tools appear in the weekly brief under GIR-1.
 
 - **Evidence:** every line rests on a report. A vendor's report counts if it describes an attack on Ukraine in its title or opening, or at least three times. "Ukraine arrests...", "countries that support Ukraine" and groups that attack others don't count.
-- **Starting point:** `config/landscape.yaml` holds reports from November 2024 to October 2026. It was drafted with AI and nobody has reviewed it yet.
+- **Starting point:** `content/landscape.yaml` holds reports from November 2024 to October 2026. It was drafted with AI and nobody has reviewed it yet.
 - **Picks its victims, or attacks anyone:** this is a person's judgement, kept in the same file. A new group is listed as "Not judged yet", and the check list asks you to decide.
 - **Status:** active means reported in the last 6 months, quiet up to 18 months, dormant after that. It shows who is written about, not who attacks most. CERT-UA's own ranking, marked ★, covers that, but it must be updated by hand twice a year; the page always shows its period.
 - **Not here yet:** `elsewhere` in the same file lists threats that no report in the list ties to Ukraine, but that could work here. A threat leaves it by itself once a report names it in Ukraine.
 
 ### Which vulnerabilities count
 
-`config/products.yaml` lists the products we watch, by category: mail servers and webmail; firewalls, VPN and routers; operating systems and phones; everyday programs such as WinRAR; websites and their components; remote support; virtualisation with backup and file servers; and shared online services such as Microsoft 365, Entra ID and GitHub. GIR-2 counts a flaw only if its title names one of them. That is about two thirds of what CISA adds.
+`content/products.yaml` lists the products we watch, by category: mail servers and webmail; firewalls, VPN and routers; operating systems and phones; everyday programs such as WinRAR; websites and their components; remote support; virtualisation with backup and file servers; and shared online services such as Microsoft 365, Entra ID and GitHub. GIR-2 counts a flaw only if its title names one of them. That is about two thirds of what CISA adds.
 
 - **Nothing is hidden.** The brief names exploited flaws in other products in one line, and counts the other reports. The items table keeps them all.
 - **Attacks through shared services have their own question,** EEI-3.4: stolen tokens, taken over accounts and abused apps rarely come with a patch, so GIR-2 would miss them.
 - **A flaw used against Ukraine always counts,** whatever the product, under GIR-1.
-- **Office telephony is ready but off.** Switch a category on or off in `config/my_girs.yaml` with `categories: {phones: true}`, or add names there with `products`.
+- **Office telephony is ready but off.** Switch a category on or off in `content/my_girs.yaml` with `categories: {phones: true}`, or add names there with `products`.
 
 ### Who could attack you
 
 **AI drafted the shipped list of groups, paths, targets and links from public reports, and no person has reviewed it yet.** Lines you have approved carry a `reviewed` date.
 
-Each group has one line in `config/landscape.yaml`:
+Each group has one line in `content/landscape.yaml`:
 
 - `path` says how it gets in and what it does next.
 - `hits` lists the types of organisation its reports name, such as `finance` or `health`. `any` means everyone. The types are in the same file, under `sectors`, and you can add your own.
@@ -207,11 +223,11 @@ A filter for banks shows the groups with `finance` first, then those with `any`.
 
 ### Clusters
 
-`config/clusters.yaml` holds 71 UAC numbers in 62 clusters, from the owner's handbook. It does three things:
+`content/clusters.yaml` holds 71 UAC numbers in 62 clusters, from the owner's handbook. It does three things:
 
 - **Sorts the groups by who is behind them:** the GRU, the FSB, crime and so on, with how sure the sources are. The older clusters that no report in the list covers appear there too.
 - **Teaches the pipeline the names of their tools,** so it finds them in vendor reports.
-- **Points at possible links.** If a report on one group, or on nobody in particular, names a tool known from a single other cluster, the pair goes on your check list. Tools that anyone can get never count. A match is a hint, not proof, so nothing is linked until you add it to `config/my_relations.yaml`. To stop a pair from coming back, reject it there with `link: none`.
+- **Points at possible links.** If a report on one group, or on nobody in particular, names a tool known from a single other cluster, the pair goes on your check list. Tools that anyone can get never count. A match is a hint, not proof, so nothing is linked until you add it to `content/my_relations.yaml`. To stop a pair from coming back, reject it there with `link: none`.
 
 ### Approve before you release
 
@@ -219,22 +235,22 @@ The starting list was drafted with AI. Give a group, a link, a cluster or a thre
 
 ### How the groups are linked
 
-`config/relations.yaml` holds the known links, each with its source, a comment and a rating: one group passing access to another, a subcluster, a shared tool, a resemblance, or one group under several numbers.
+`content/relations.yaml` holds the known links, each with its source, a comment and a rating: one group passing access to another, a subcluster, a shared tool, a resemblance, or one group under several numbers.
 
 **Ratings** follow the Admiralty scale, which rates the source and the claim apart. B2 means a usually reliable source and a claim that is probably true.
 
 | Part | Set by itself from | Change it with |
 | --- | --- | --- |
-| Letter, the source | Its grade in `config/sources.yaml`, found by its name or by the site the report is on; F if neither is listed | `grade: C` on one link, or the source's grade in `my_sources.yaml` |
+| Letter, the source | Its grade in `content/sources.yaml`, found by its name or by the site the report is on; F if neither is listed | `grade: C` on one link, or the source's grade in `my_sources.yaml` |
 | Number, the claim | 1 if `confirmed` holds the address of a second, independent report. Otherwise what the source says about its own claim: 2 for high confidence or no stated doubt, 3 for medium, 4 for low | `rating: C3`, which overrules both parts |
 
 A number from 1 to 4 set this way is a starting point, not a judgement. No link has a 1 yet.
 
-The program never adds a link by itself. When a report names two groups in one sentence with a word such as "overlaps" or "handed over", the check list shows it as a possible link, with the sentence. Record it in `config/my_relations.yaml`, or reject it there with `link: none`.
+The program never adds a link by itself. When a report names two groups in one sentence with a word such as "overlaps" or "handed over", the check list shows it as a possible link, with the sentence. Record it in `content/my_relations.yaml`, or reject it there with `link: none`.
 
 ### Intelligence requirements
 
-`config/girs.yaml` holds three general requirements. Each item gets exactly one, the first yes from the top, so counts never overlap:
+`content/girs.yaml` holds three general requirements. Each item gets exactly one, the first yes from the top, so counts never overlap:
 
 1. **GIR-1:** Ukraine is among the targets.
 2. **GIR-2:** it is mainly about a vulnerability in a type of product we watch, see below.
@@ -246,12 +262,12 @@ The weekly brief has one section per requirement. Each sub-question is answered 
 
 | Column | Where it comes from |
 | --- | --- |
-| `cert_ua_id` | The number in the title, such as CERT-UA#21075. Many newer reports have none; `article` is the number in the address |
-| `uac`, `group`, `country` | The report's UAC numbers, the group's usual name, and the country MISP gives |
+| `report_id` | The number in the title, such as CERT-UA#21075. Many newer reports have none; `article` is the number in the address |
+| `clusters`, `group`, `country` | The report's UAC numbers, the group's usual name, and the country MISP gives |
 | `attribution_text` | The sentence in which CERT-UA links the activity to a cluster |
 | `tools` | Names CERT-UA writes in capitals, plus known tools |
 | `ttps_stated` | ATT&CK numbers written in the report |
-| `ttps_mapped`, `ttp_evidence` | Techniques found by the rules in `config/ttps.yaml`, and the words each one rests on |
+| `ttps_mapped`, `ttp_evidence` | Techniques found by the rules in `content/ttps.yaml`, and the words each one rests on |
 | `report_text` | The report without its indicators, which are in the IOCs table for new reports |
 
 The first runs read CERT-UA's archive, 15 reports at a time, so about 230 reports take a week or so. Then only new ones are fetched.
@@ -269,11 +285,11 @@ The latest brief is always the front page of the `data` branch: open the repo on
 | `brief/<run>.en.md`, `brief/<run>.uk.md` | Readers | The answers to each requirement, with a link to every report. Public reporting only |
 | `brief/<run>.check.md` | You | What needs your decision: IOCs on a warning list, new group names, possible links, groups to judge, requirements with no reports for 30 days, feeds in trouble. Also where you came across a report |
 
-You receive the brief in the language set in `config/my_settings.yaml`, followed by the check list.
+You receive the brief in the language set in `content/my_settings.yaml`, followed by the check list.
 
 - **Order:** reports on your topics first, then those naming an exploited flaw, then most IOCs, then newest.
 - **CISA's deadlines** bind only US federal agencies.
-- **Translation** uses the phrases in `config/uk.yaml`, without AI. Titles of reports stay in their own language.
+- **Translation** uses the phrases in `content/uk.yaml`, without AI. Titles of reports stay in their own language.
 - **Not selected yet:** the brief lists what came in, up to 15 other reports per requirement. Scoring, and advice on what to do, come later.
 - Items older than 14 days are stored but not analysed or listed.
 
@@ -305,17 +321,21 @@ After that the site updates itself after each collection and each change of your
 
 | To approve | Do this |
 | --- | --- |
-| Groups and threats from elsewhere | A `reviewed` date in `config/my_landscape.yaml` |
-| Links | A `reviewed` date in `config/my_relations.yaml` |
-| CERT-UA's table, or all older clusters at once | A day in `config/my_site.yaml` |
+| Groups and threats from elsewhere | A `reviewed` date in `content/my_landscape.yaml` |
+| Links | A `reviewed` date in `content/my_relations.yaml` |
+| CERT-UA's table, or all older clusters at once | A day in `content/my_site.yaml` |
 | A weekly brief | Actions > site > *approve the newest brief*. The same menu takes it down again |
+
+**The two languages** hold the same pages: Ukrainian at the main address, English under `/en/`, with a switch at the top of each page. Titles of reports stay in their own language.
+
+**A look of your own:** put `look.css` into `content/look/`, with fonts beside it if you need them. It is loaded after the shared style. An `icon.svg` there replaces the icon.
 
 With your own domain, enter it under Settings > Pages and add the variable `SITE_ADDRESS`.
 
 ## Change it
 
 - **Your own settings:** the `my_` files above.
-- **The shared list:** `config/sources.yaml` and `config/ignore_hosts.txt`. Change these only to improve them for everyone.
+- **The shared list:** `content/sources.yaml` and `content/ignore_hosts.txt`. Change these only to improve them for everyone.
 - **After fixing a parser:** `python -m cti replay 20261224T051702Z` rebuilds that run from its raw data without fetching anything, in a private copy and as long as the raw data is kept. Get the data first with `git clone --depth 1 --branch data <your repo> data`, and push that folder when you are done.
 
 ## Where the data is
@@ -351,7 +371,7 @@ After each weekly brief, files past their time are deleted. The branch's history
 | Links to everything a brief covered | Always | |
 | CERT-UA table | Always | |
 
-Change a number in `config/my_settings.yaml`, or write `forever`. The least is 30 days, so a typing mistake can't empty your data. Only files the program itself created under these names are deleted; anything else you put in the branch stays. Tables are never deleted before their items have been in a brief. An item that has left its feed is forgotten after 200 days.
+Change a number in `content/my_settings.yaml`, or write `forever`. The least is 30 days, so a typing mistake can't empty your data. Only files the program itself created under these names are deleted; anything else you put in the branch stays. Tables are never deleted before their items have been in a brief. An item that has left its feed is forgotten after 200 days.
 
 `python -m cti clean` shows what is past its time without deleting anything.
 

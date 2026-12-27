@@ -1,0 +1,384 @@
+# Every text of the site, in both languages. The program holds none of its own, and stops if one is missing here.
+# Keep {marks in braces} as they are. The name of your own site goes into my_site.yaml.
+texts:
+  language:
+    en: "EN"
+    uk: "УКР"
+  threat-landscape:
+    en: "Threat landscape"
+    uk: "Ландшафт загроз"
+  links:
+    en: "Links"
+    uk: "Зв'язки"
+  team-reports:
+    en: "CERT-UA reports"
+    uk: "Звіти CERT-UA"
+  weekly-brief:
+    en: "Weekly brief"
+    uk: "Тижневий огляд"
+  archive:
+    en: "Archive"
+    uk: "Архів"
+  preview-banner:
+    en: "Preview. It shows everything, approved or not. Don’t publish it."
+    uk: "Попередній перегляд. Тут усе, і затверджене, і ні. Не публікуйте це."
+  main-menu:
+    en: "Main"
+    uk: "Головне меню"
+  description:
+    en: "Who attacks Ukraine, how they get in and whom they go after, from public reports"
+    uk: "Хто атакує Україну, як проникає і на кого полює, за відкритими звітами"
+  skip:
+    en: "Skip to the content"
+    uk: "До змісту"
+  public-sources-only:
+    en: "Public sources only."
+    uk: "Лише відкриті джерела."
+  newest-report:
+    en: "Newest report"
+    uk: "Найновіший звіт"
+  how-link:
+    en: "How it’s made"
+    uk: "Як це зроблено"
+  groups-csv:
+    en: "Groups, CSV"
+    uk: "Групи, CSV"
+  links-csv:
+    en: "Links, CSV"
+    uk: "Зв'язки, CSV"
+  made-preview:
+    en: "Drafted with AI from the sources linked here. Some lines may not be reviewed yet."
+    uk: "Підготовлено за допомогою ШІ за вказаними тут джерелами. Частину рядків людина ще не перевіряла."
+  made:
+    en: "Drafted with AI from the sources linked here, then read and approved by a person line by line. Open the source before you rely on a line."
+    uk: "Підготовлено за допомогою ШІ за вказаними тут джерелами, а потім кожен рядок перевірила й затвердила людина. Відкрийте джерело, перш ніж покладатися на рядок."
+  july:
+    en: "July"
+    uk: "липень"
+  chart-intro:
+    en: "One mark is one public report that names the group. Left to right is time. Press a mark to open its report."
+    uk: "Одна позначка - один відкритий звіт, де названо групу. Зліва направо йде час. Натисніть позначку, щоб відкрити звіт."
+  most-active:
+    en: "most active"
+    uk: "найактивніші"
+  chart-gap:
+    en: "A gap means our list has no report, not that the group stopped."
+    uk: "Проміжок означає, що в нашому списку немає звіту, а не що група зупинилася."
+  chart-more:
+    en: "How they get in and whom they go after"
+    uk: "Як вони проникають і на кого полюють"
+  read-the-brief:
+    en: "Read the brief"
+    uk: "Читати огляд"
+  how-title:
+    en: "How the site is made"
+    uk: "Як зроблено сайт"
+  how-rules-title:
+    en: "Collected by fixed rules."
+    uk: "Збирають фіксовані правила."
+  how-rules:
+    en: "A program reads public feeds and drafts one brief a week. It counts a report as an attack only if Ukraine is the target, not just mentioned."
+    uk: "Програма читає відкриті джерела й раз на тиждень готує один огляд. Звіт зараховано як атаку, лише якщо Україна є ціллю, а не просто згадана."
+  how-person-title:
+    en: "Approved by a person."
+    uk: "Затверджує людина."
+  how-person:
+    en: "The descriptions of groups and links were drafted with AI. Nothing gets here until a person has read it and approved it, and the same goes for each brief."
+    uk: "Описи груп і зв'язків підготовлено за допомогою ШІ. Сюди ніщо не потрапляє, доки людина не прочитає й не затвердить, і кожен огляд теж."
+  how-tracking-title:
+    en: "No tracking."
+    uk: "Без стеження."
+  how-tracking:
+    en: "The site sets no cookies and loads nothing from other sites."
+    uk: "Сайт не ставить файлів cookie й нічого не завантажує з інших сайтів."
+  not-stated:
+    en: "Not stated"
+    uk: "Не вказано"
+  not-known:
+    en: "Not known"
+    uk: "Невідомо"
+  active-this-week:
+    en: "Active this week"
+    uk: "Активна цього тижня"
+  new-ttp:
+    en: "New TTP"
+    uk: "Нова TTP"
+  new:
+    en: "New"
+    uk: "Нове"
+  how-it-gets-in:
+    en: "How it gets in"
+    uk: "Як проникає"
+  not-described-yet:
+    en: "Not described yet"
+    uk: "Ще не описано"
+  tools:
+    en: "Tools"
+    uk: "Інструменти"
+  goes-after:
+    en: "Goes after"
+    uk: "На кого полює"
+  names-your-type:
+    en: "Names your type. "
+    uk: "Названо ваш тип. "
+  probably:
+    en: " (probably)"
+    uk: " (імовірно)"
+  wants:
+    en: "Wants"
+    uk: "Мета"
+  who-is-behind-it:
+    en: "Who is behind it"
+    uk: "Хто за нею стоїть"
+  last-report:
+    en: "Last report"
+    uk: "Останній звіт"
+  attacks-until:
+    en: "attacks until"
+    uk: "атаки до"
+  all-groups:
+    en: "All groups"
+    uk: "Усі групи"
+  typical-organisation:
+    en: "Typical organisation"
+    uk: "Типова організація"
+  anyone:
+    en: "Anyone"
+    uk: "Будь-хто"
+  any-time:
+    en: "Any time"
+    uk: "Увесь час"
+  last-week:
+    en: "Last week"
+    uk: "Останній тиждень"
+  last-30-days:
+    en: "Last 30 days"
+    uk: "Останні 30 днів"
+  landscape-intro:
+    en: "Who attacks Ukraine and how they get in. Choose your organisation to see who could come for you, or look at last week only."
+    uk: "Хто атакує Україну і як проникає. Оберіть свою організацію, щоб побачити, хто може прийти по вас, або подивіться лише останній тиждень."
+  your-organisation:
+    en: "Your organisation"
+    uk: "Ваша організація"
+  when-it-was-last-seen:
+    en: "When it was last seen"
+    uk: "Коли бачили востаннє"
+  find-group:
+    en: "Find a group, tool or method"
+    uk: "Знайти групу, інструмент чи спосіб"
+  n-of-all-groups:
+    en: "{n} of {all} groups"
+    uk: "{n} з {all} груп"
+  typical-note:
+    en: "<b>For an ordinary office with email, accounting and phones.</b> These groups attack anyone, whatever the organisation does."
+    uk: "<b>Для звичайного офісу з поштою, бухгалтерією й телефонами.</b> Ці групи атакують усіх, хоч би чим займалася організація."
+  chosen-note:
+    en: "<b>First come the groups that reports tie to your type of organisation,</b> then those that attack anyone."
+    uk: "<b>Спершу йдуть групи, які звіти пов'язують із вашим типом організації,</b> потім ті, що атакують усіх."
+  group:
+    en: "Group"
+    uk: "Група"
+  quiet-period:
+    en: "No report in our list describes such attacks in this period. That doesn’t mean there were none."
+    uk: "У нашому списку немає звітів про такі атаки за цей період. Це не означає, що атак не було."
+  show-all-groups:
+    en: "Show all groups"
+    uk: "Показати всі групи"
+  filters-hide:
+    en: "Your filters hide a match:"
+    uk: "Ваші фільтри приховали збіг:"
+  remove-the-filters:
+    en: "Remove the filters"
+    uk: "Прибрати фільтри"
+  no-match-note:
+    en: "No group in this table matches. That doesn’t mean nobody uses it: we don’t list every tool that reports name."
+    uk: "У цій таблиці збігів немає. Це не означає, що цим ніхто не користується: ми вносимо не кожен названий у звітах інструмент."
+  left-out:
+    en: "Left out for your organisation"
+    uk: "Не показано для вашої організації"
+  left-out-note:
+    en: "No report in our list says they go after organisations like yours. That lowers the odds but doesn’t rule them out."
+    uk: "Жоден звіт у нашому списку не каже, що вони атакують такі організації, як ваша. Це зменшує ймовірність, але не виключає атаки."
+  tags-note:
+    en: "<b>Active this week:</b> the attacks themselves were seen in the last 7 days, not only the report. <b>New TTP:</b> a way of attacking or a tool that this group wasn’t known for. A campaign is a series of attacks that nobody has tied to a known group."
+    uk: "<b>Активна цього тижня:</b> самі атаки бачили за останні 7 днів, а не лише звіт про них. <b>Нова TTP:</b> спосіб атаки або інструмент, якого за групою раніше не знали. Кампанія - це серія атак, яку ніхто не пов'язав із відомою групою."
+  older-clusters:
+    en: "Older clusters without a recent report"
+    uk: "Старіші кластери без свіжих звітів"
+  not-here-yet:
+    en: "Not reported in Ukraine yet, but could work here"
+    uk: "В Україні ще не описано, але може спрацювати й тут"
+  not-here-yet-note:
+    en: "Our list has no Ukrainian report on these. That doesn’t mean they never happened here."
+    uk: "У нашому списку немає звітів про них в Україні. Це не означає, що їх тут не було."
+  confirmed-here:
+    en: "Confirmed here"
+    uk: "Підтверджено тут"
+  rating:
+    en: "Rating"
+    uk: "Оцінка"
+  letter-a:
+    en: "Reliable: official Ukrainian teams"
+    uk: "Надійне: офіційні українські команди"
+  letter-b:
+    en: "Usually reliable: long-standing vendors, such as ESET"
+    uk: "Зазвичай надійне: вендори з багаторічною репутацією, як-от ESET"
+  letter-c:
+    en: "Fairly reliable: read in the press, not in the original"
+    uk: "Досить надійне: прочитано в пресі, а не в оригіналі"
+  letter-f:
+    en: "Can’t be judged yet"
+    uk: "Ще не можна оцінити"
+  number-1:
+    en: "Confirmed by a second, independent source"
+    uk: "Підтверджено другим, незалежним джерелом"
+  number-2:
+    en: "Probably true: stated as fact or with high confidence"
+    uk: "Імовірно, правда: названо фактом або з високою впевненістю"
+  number-3:
+    en: "Possibly true: medium confidence"
+    uk: "Можливо, правда: середня впевненість"
+  number-4:
+    en: "Doubtful: low confidence"
+    uk: "Сумнівно: низька впевненість"
+  who-works-with-whom:
+    en: "Who works with whom"
+    uk: "Хто з ким працює"
+  links-intro:
+    en: "Some groups break in, others use the way in. So a “minor” intrusion can be the warning before a destructive one."
+    uk: "Одні групи проникають, інші користуються цим доступом. Тож \"дрібне\" проникнення може бути попередженням перед руйнівною атакою."
+  link-column:
+    en: "Link"
+    uk: "Зв'язок"
+  source-and-comment:
+    en: "Source and comment"
+    uk: "Джерело й коментар"
+  scale-title:
+    en: "How to read B2"
+    uk: "Як читати B2"
+  scale-intro:
+    en: "The Admiralty scale rates two things apart: the source and the claim. A program sets the marks by fixed rules, and a person can overrule them."
+    uk: "Адміралтейська шкала окремо оцінює джерело і твердження. Оцінки ставить програма за сталими правилами, а людина може їх змінити."
+  scale-letter:
+    en: "Letter: the source"
+    uk: "Літера: джерело"
+  scale-number:
+    en: "Number: the claim"
+    uk: "Цифра: твердження"
+  links-between-groups:
+    en: "Links between groups"
+    uk: "Зв'язки між групами"
+  date:
+    en: "Date"
+    uk: "Дата"
+  cluster:
+    en: "Cluster"
+    uk: "Кластер"
+  team-reports-intro:
+    en: "Ukraine’s response team writes about clusters it numbers itself, from UAC-0001 up. Here they are in one table."
+    uk: "Команда реагування України пише про кластери, які сама нумерує, від UAC-0001. Тут вони в одній таблиці."
+  report:
+    en: "Report"
+    uk: "Звіт"
+  team-reports-note:
+    en: "Reports open on CERT-UA’s site. This table holds only facts about them, not their text. Tools and ATT&CK techniques were found by word rules, so don’t build detections on them."
+    uk: "Звіти відкриваються на сайті CERT-UA. У таблиці лише факти про них, без тексту. Інструменти й техніки ATT&CK знайдено за правилами пошуку слів, тож не будуйте на них виявлення."
+  find-report:
+    en: "Find a cluster, a tool or a word"
+    uk: "Знайти кластер, інструмент чи слово"
+  n-of-all:
+    en: "{n} of {all}"
+    uk: "{n} із {all}"
+  nothing-here-matches:
+    en: "Nothing here matches."
+    uk: "Тут збігів немає."
+  other-briefs:
+    en: "Other briefs"
+    uk: "Інші огляди"
+  published:
+    en: "Published"
+    uk: "Дата"
+  source:
+    en: "Source"
+    uk: "Джерело"
+  archive-title:
+    en: "Everything we covered"
+    uk: "Усе, про що ми писали"
+  archive-intro:
+    en: "Every report behind this site. Newest first; nothing leaves this list."
+    uk: "Кожен звіт, на який спирається сайт. Спершу нові; зі списку нічого не зникає."
+  archive-find:
+    en: "Did we cover it?"
+    uk: "Чи писали ми про це?"
+  weekly-briefs:
+    en: "Weekly briefs"
+    uk: "Тижневі огляди"
+  name:
+    en: "Who attacks Ukraine"
+    uk: "Хто атакує Україну"
+  campaign:
+    en: "{name} campaign"
+    uk: "Кампанія {name}"
+  chart-title:
+    en: "{n} {groups}, {m} {reports} on attacks"
+    uk: "{n} {groups}, {m} {reports} про атаки"
+  aim-targeted:
+    en: "Picks its victims"
+    uk: "Обирає жертв"
+  aim-mass:
+    en: "Attacks anyone"
+    uk: "Атакує всіх підряд"
+  aim-both:
+    en: "Both"
+    uk: "Обидва"
+  sure-high:
+    en: "high confidence"
+    uk: "висока впевненість"
+  sure-medium:
+    en: "medium confidence"
+    uk: "середня впевненість"
+  sure-low:
+    en: "low confidence"
+    uk: "низька впевненість"
+  link passes access to:
+    en: "passes access to"
+    uk: "передає доступ"
+  link works with:
+    en: "works with"
+    uk: "працює з"
+  link uses tools of:
+    en: "uses tools of"
+    uk: "бере інструменти"
+  link part of:
+    en: "part of"
+    uk: "частина"
+  link overlaps with:
+    en: "overlaps with"
+    uk: "перетинається з"
+  link resembles:
+    en: "resembles"
+    uk: "схожа на"
+  link also numbered:
+    en: "also numbered"
+    uk: "має також номер"
+  site-readme:
+    en: "The pages of the site, written by a program. Changes made here are overwritten."
+    uk: "Сторінки сайту, які пише програма. Зміни, внесені тут, буде перезаписано."
+
+# The forms of a counted word: for English one and many, for Ukrainian one, a few and many
+counted:
+  groups: {en: [group, groups], uk: [група, групи, груп]}
+  reports: {en: [report, reports], uk: [звіт, звіти, звітів]}
+
+# Long names of groups, shortened on the site
+short_names: {Gamaredon Group: Gamaredon}
+
+# Parts of the names of sources that change in Ukrainian, in this order. A whole name can also have its own line in uk.yaml
+source_names:
+  - [", through ", ", за "]
+  - [" through ", ", за "]
+  - [SSSCIP, "Держспецзв'язку"]
+  - [" and ", " і "]
+
+# Examples shown in the search boxes
+examples: {groups: Remcos, team-reports: UAC-0099, archive: FortiMail}

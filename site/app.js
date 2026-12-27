@@ -8,9 +8,9 @@
     if (q.length > 4 && tight(text).includes(tight(q))) return true;
     const words = q.split(/\s+/), named = words.filter((w) => !/^(rat|group|stealer|beacon|malware|backdoor|loader)$/.test(w));
     return (named.length ? named : words).every((w) => {
-      if (!/^[а-яіїєґ'’]+$/.test(w)) return text.includes(w);
-      const stem = w.length > 5 ? w.slice(0, -2) : w.length > 4 ? w.slice(0, -1) : w;      // Ukrainian endings change
-      return text.split(/[^а-яіїєґ'’a-z0-9]+/).some((x) => x.startsWith(stem));
+      if (!/^[\p{Script=Cyrillic}'’]+$/u.test(w)) return text.includes(w);
+      const stem = w.length > 5 ? w.slice(0, -2) : w.length > 4 ? w.slice(0, -1) : w;      // Slavic endings change
+      return text.split(/[^\p{Script=Cyrillic}'’a-z0-9]+/u).some((x) => x.startsWith(stem));
     });
   };
   const org = $('org'), by = $('by'), when = [...document.querySelectorAll('.when button')], count = $('count');

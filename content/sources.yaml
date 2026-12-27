@@ -6,7 +6,7 @@
 #   section    what kind of source it is: alerts | research | news | social
 #   article    feed    = the feed already carries the full text
 #              page    = open each new article and read the page
-#              cert_ua = read the article through CERT-UA's API
+#              team = read the article through the national team's API, see place.yaml
 #              none    = title and summary only
 #              post    = a Mastodon account; posts are matched to the reports they link to
 #   only       keep only items whose link has this in its path
@@ -25,7 +25,7 @@
    url: "https://raw.githubusercontent.com/MISP/misp-galaxy/main/clusters/threat-actor.json"}
 
 # National CERTs
-- {id: cert_ua, kind: rss, section: alerts, article: cert_ua, hosts: [cert.gov.ua], grade: A, max_quiet: 90, checked: 2026-12-24,
+- {id: cert_ua, kind: rss, section: alerts, article: team, hosts: [cert.gov.ua], grade: A, max_quiet: 90, checked: 2026-12-24,
    url: "https://cert.gov.ua/api/articles/rss"}
 - {id: cert_eu, kind: rss, section: alerts, article: feed, hosts: [cert.europa.eu], grade: A, max_quiet: 45, checked: 2026-12-24,
    url: "https://cert.europa.eu/publications/security-advisories-rss"}

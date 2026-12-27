@@ -12,6 +12,7 @@ from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urlsplit, urlunsplit
 
 from . import parse
+from .content import PLACE
 from .extract import extract
 from .fetch import FetchError, address_problem, fetch, host_allowed
 from .sources import TOPIC
@@ -51,14 +52,14 @@ def _pack(body):
 def _read_again(client, record, opts):
     if record["reader"] == "post":
         return json.dumps(_mastodon(client, record["url"], opts)).encode()
-    if record["reader"] == "cert_ua":
-        return _cert_ua(client, record["url"], opts)
+    if record["reader"] == "team":
+        return _team(client, record["url"], opts)
     return fetch(client, record["url"], **opts).body
 
 
-def _cert_ua(client, url, opts):
+def _team(client, url, opts):
     number = re.search(r"/(\d+)/?$", urlsplit(url).path)[1]
-    return fetch(client, f"https://cert.gov.ua/api/articles/byId?id={number}&lang=uk", {"Accept": "application/json"}, **opts).body
+    return fetch(client, PLACE.article.format(number), {"Accept": "application/json"}, **opts).body
 
 
 def text_of(record):
@@ -68,8 +69,8 @@ def text_of(record):
 def _read(reader, body):
     if reader == "pdf":
         return parse.pdf_text(body)[0]
-    if reader == "cert_ua":
-        return parse.cert_ua_text(body)
+    if reader == "team":
+        return parse.team_text(body)
     if reader == "post":
         return parse.html_to_text(json.loads(body)["content"])
     text = body.decode("utf-8", "replace")
@@ -124,9 +125,9 @@ def inspect(client, url, sources, state, ignore=frozenset(), text="", found_at="
     elif not post:
         src = _publisher(url, sources)
         try:
-            if src and src["article"] == "cert_ua" and (n := re.search(r"/(\d+)/?$", urlsplit(url).path)):
-                r = fetch(client, f"https://cert.gov.ua/api/articles/byId?id={n[1]}&lang=uk", {"Accept": "application/json"}, **opts)
-                reader = "cert_ua"
+            if src and src["article"] == "team" and (n := re.search(r"/(\d+)/?$", urlsplit(url).path)):
+                r = fetch(client, PLACE.article.format(n[1]), {"Accept": "application/json"}, **opts)
+                reader = "team"
             else:
                 r = fetch(client, url, **opts)
                 landed = _tidy(r.url)

@@ -9,7 +9,7 @@ import httpx
 import pyarrow.parquet as pq
 import pytest
 
-from cti import __main__ as cli, brief, certua, landscape, pipeline, relations, reports, topics
+from cti import __main__ as cli, brief, team, landscape, pipeline, relations, reports, topics
 from cti.fetch import make_client
 from cti.store import LocalStore, open_store
 from test_landscape import CERT, NOW, Archive, run
@@ -46,7 +46,7 @@ def quiet(monkeypatch):
 
 def test_same_results_without_the_texts(tmp_path):
     private, public = collect(tmp_path / "a", False), collect(tmp_path / "b", True)
-    texts = [r["text"] for r in certua.saved(private)]
+    texts = [r["text"] for r in team.saved(private)]
     assert len(texts) > 20 and all(len(t) > 200 for t in texts)
     assert private.list("raw/") and not public.list("raw/")
     kept = everything(public)
@@ -55,7 +55,7 @@ def test_same_results_without_the_texts(tmp_path):
         assert private.get(key) == public.get(key), key
     briefs = [k for k in private.list("brief/") if k.endswith(".md")]
     assert len(briefs) == 9 and all(private.get(k) == public.get(k) for k in briefs)
-    rows = lambda s: [{k: v for k, v in r.items() if k != "report_text"} for r in csv.DictReader(io.StringIO(s.get(certua.TABLE).decode().lstrip("\ufeff")))]
+    rows = lambda s: [{k: v for k, v in r.items() if k != "report_text"} for r in csv.DictReader(io.StringIO(s.get(team.TABLE).decode().lstrip("\ufeff")))]
     assert rows(private) == rows(public) and rows(public)[0]["ttps_mapped"]
 
 
@@ -74,7 +74,7 @@ def test_a_private_copy_can_become_public(tmp_path, monkeypatch, capsys):
 
 def test_a_public_store_never_takes_a_text(tmp_path):
     with pytest.raises(ValueError):
-        certua.add(LocalStore(tmp_path, True), [certua.row(5, "t", "text", NOW)])
+        team.add(LocalStore(tmp_path, True), [team.row(5, "t", "text", NOW)])
 
 
 def test_an_added_report_is_read_again(tmp_path, monkeypatch):

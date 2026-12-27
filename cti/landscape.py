@@ -1,7 +1,7 @@
-"""Who attacks Ukraine and with what, kept from the reports the pipeline collects. Fixed rules, no AI.
+"""Who attacks the country and with what, kept from the reports the pipeline collects. Fixed rules, no AI.
 
-Every line rests on a report. config/landscape.yaml holds the starting list and the judgement whether a group picks its
-victims or attacks anyone; config/my_landscape.yaml adds to it or overrules it. New reports are added by themselves.
+Every line rests on a report. content/landscape.yaml holds the starting list and the judgement whether a group picks its
+victims or attacks anyone; content/my_landscape.yaml adds to it or overrules it. New reports are added by themselves.
 """
 import csv
 import io
@@ -13,34 +13,22 @@ from datetime import date, datetime, timedelta
 import yaml
 
 from . import clusters, language
+from .content import CONTENT, PLACE, WORDS
 from .parse import item_id
-from .sources import CONFIG
 from .topics import OPENING, REPEATED
 
 KEY, PAGE, TABLE, LIST = "landscape/reports.json", "landscape/landscape.md", "landscape/groups.csv", "landscape/landscape.json"
 AIMS = {"targeted": "Picks its victims", "mass": "Attacks anyone", "both": "Both", "unclear": "Not judged yet"}
 ACTIVE, QUIET, WEEK = timedelta(days=183), timedelta(days=548), timedelta(days=7)
 
-# Ukraine as the target, not as the country that arrests someone or is supported by someone.
-NOISE = re.compile(r"(?:support\w*|aid|help\w*|sanction\w*|allies|solidarity)(?:\W+\w+){0,3}\W+Ukrain\w*|(?:war|invasion|aggression)\W+(?:\w+\W+)?Ukrain\w*"
-                   r"|(?:pro-)?Ukrain\w*\W+(?:police|cyber ?police|authorities|court|prosecutors?|officials?|nationals?|hackers?|hacktivists?|man|woman|citizens? (?:was|were|is|charged|arrested)|law enforcement)", re.I)
-ATTACK = r"(?:target\w*|attack\w*|against|hit(?:s|ting)?|struck|strik\w+|compromis\w+|infect\w+|aimed at|focus\w* on|victims?|phish\w*|spy\w*|espionage|wip(?:er|ed|es|ing)|breach\w*|deployed)"
-AT_UKRAINE = re.compile(rf"\b{ATTACK}\b[^.!?\n]{{0,80}}?\bUkrain\w*|\bUkrain\w*[^.!?\n]{{0,60}}?\b(?:targeted|attacked|hit|compromised|victims?|breached|infected)\b"
-                        r"|(?:атак\w*|проти|відношенні|спрямован\w*)[^.!?\n]{0,80}?\b[Уу]країн\w*", re.I)
-
-INDICATORS = re.compile(r"\n\s*(?:Індикатори кіберзагроз|Графічні зображення|Indicators of (?:cyber threats|compromise))\s*:?\s*\n", re.I)
+NOISE, AT_HOME, INDICATORS = WORDS("not_an_attack"), WORDS("attack_here"), WORDS("indicators")
 QUOTED = re.compile(r"\"[^\"\n]{0,200}\"|«[^»\n]{0,200}»|“[^”\n]{0,200}”|%[A-Z]+%\S*|\S*[\\/]\S*")
 CAPITALS = re.compile(r"(?<![\w.#%$-])[A-Z][A-Z0-9]+(?:[.\-][A-Z0-9]+)*(?![\w#])")
-SUFFIX = re.compile(r"\b[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*(?:Stealer|RAT|Loader|Wiper|Locker|Shell|Backdoor)\b")
-CUE = re.compile(r"malware|backdoor|stealer|loader|wiper|\bRAT\b|implant|trojan|spyware|dropper|tool\b|downloader|ransomware", re.I)
-NOT_TOOLS = set("""HTTP HTTPS JSON HTML SMTP IMAP NTLM BYOVD POWERSHELL VBSCRIPT JAVASCRIPT WINDOWS LINUX ANDROID MACOS TELEGRAM SIGNAL WHATSAPP
-WIREGUARD EXCEL WORD OUTLOOK OFFICE MICROSOFT GOOGLE GMAIL CLOUDFLARE GITHUB DROPBOX PASTEBIN MSHTA WSCRIPT CSCRIPT REGSVR RUNDLL SCHTASKS CERTUTIL
-SOFTWARE STARTUP SYSTEM CERT-UA CERT MIL.CERT-UA CSIRT SSSCIP TLP CLEAR AMBER NATO COREPER OWASP CISA MITRE UKR.NET UKRAINE UKRAINIAN RUSSIA RUSSIAN AES-CBC BASE64 BACHU
-WEBDAV WEBSOCKET MQTT PYTHON NODE.JS JAVA PDF.EXE PDF.ZIP CLICKFIX URGENT WARNING UPDATE SHA256 SHA1 USER ACCOUNT CONTROL CROSS SITE SCRIPTING""".split())
+SUFFIX, CUE, NOT_TOOLS = WORDS("tool_name", 0), WORDS("tool_nearby"), set(WORDS.plain("not_tools"))
 
 
-def load_config(folder=CONFIG):
-    """(starting reports, judgements, tool names, groups to leave out, CERT-UA's own ranking, threats not seen here yet, types of organisation)"""
+def load_config(folder=CONTENT):
+    """(starting reports, judgements, tool names, groups to leave out, the national team's own ranking, threats not seen here yet, types of organisation)"""
     reports, groups, tools, hide, ranking, elsewhere, sectors = [], {}, {}, set(), [], {}, {}
     families = clusters.load(folder)[0] or {"none": "Nobody named"}
     for name in ("landscape.yaml", "my_landscape.yaml"):
@@ -96,7 +84,7 @@ def _fold(name):
 
 
 class Landscape:
-    def __init__(self, rules, folder=CONFIG):
+    def __init__(self, rules, folder=CONTENT):
         self.rules = rules
         self.start, self.judged, self.tools, self.hide, self.ranking, self.elsewhere, self.sectors = load_config(folder)
         self.uk = language.load("uk", folder)
@@ -109,8 +97,8 @@ class Landscape:
     # ---------- reading a report ----------
 
     def read(self, title, text, official):
-        """(groups, tools) if the report describes an attack on Ukraine, otherwise None. official: written by CERT-UA."""
-        if not official and not self.on_ukraine(title, text):
+        """(groups, tools) if the report describes an attack on the country, otherwise None. official: written by the national team."""
+        if not official and not self.at_home(title, text):
             return None
         in_title = [g for g in self.rules.groups_in(title)]
         groups = [g for g in (in_title or self.rules.about(title, text)[0]) if not self.left_out(g)]
@@ -120,13 +108,13 @@ class Landscape:
         tools = self.tools_in(title, text, official)
         return (sorted(groups), tools) if groups or tools else None
 
-    def on_ukraine(self, title, text):
-        """Does the report describe an attack on Ukraine, not only mention the country?"""
-        hits = [m.start() for m in AT_UKRAINE.finditer(NOISE.sub(" ", f"{title}\n{text}"))]
+    def at_home(self, title, text):
+        """Does the report describe an attack on the country, not only mention the country?"""
+        hits = [m.start() for m in AT_HOME.finditer(NOISE.sub(" ", f"{title}\n{text}"))]
         return bool(hits) and (hits[0] <= OPENING or len(hits) >= REPEATED)
 
     def left_out(self, group):
-        return group.casefold() in self.hide or self.rules.countries.get(group) == "UA"
+        return group.casefold() in self.hide or self.rules.countries.get(group) == PLACE.code
 
     def tools_in(self, title, text, official):
         text, *indicators = INDICATORS.split(f"{title}\n{text}")
@@ -135,12 +123,12 @@ class Landscape:
         for m in SUFFIX.finditer(clean):
             if m[0].upper() not in NOT_TOOLS:
                 found[m[0]] = 1
-        if official:        # CERT-UA names the malware in brackets after a file
+        if official:        # the national team names the malware in brackets after a file
             found.update({n: 1 for part in indicators for n in re.findall(r"\(([A-Z][A-Z0-9-]{3,})\)", part) if n not in NOT_TOOLS})
-        for m in CAPITALS.finditer(clean):        # CERT-UA writes every tool in capitals; others need a word such as "backdoor" nearby
+        for m in CAPITALS.finditer(clean):        # the national team writes every tool in capitals; others need a word such as "backdoor" nearby
             word = m[0]
             if (sum(c.isalpha() for c in word) < (4 if official else 6) or sum(c.isdigit() for c in word) > 2 or word in NOT_TOOLS
-                    or word.startswith(("UAC-", "CVE-", "CERT-")) or self.rules.groups_in(word)):
+                    or PLACE.number.match(word) or word.startswith(("CVE-", "CERT-")) or self.rules.groups_in(word)):
                 continue
             if official or CUE.search(clean[max(0, m.start() - 60):m.end() + 40]):
                 found[word] = 1
@@ -154,10 +142,10 @@ class Landscape:
 
     # ---------- the list ----------
 
-    def rows(self, store, cert_ua=()):
-        """All reports, oldest first: the starting list, what the pipeline added, and CERT-UA's own table."""
+    def rows(self, store, team=()):
+        """All reports, oldest first: the starting list, what the pipeline added, and the national team's own table."""
         merged = {r["id"]: r for r in self.start}
-        for r in [*saved(store), *cert_ua]:
+        for r in [*saved(store), *team]:
             known = merged.get(r["id"])
             merged[r["id"]] = {**known, "tools": [*known["tools"], *r["tools"]]} if known else r
         out = []
@@ -172,7 +160,7 @@ class Landscape:
         """One entry per group, most recently reported first."""
         numbers = {}
         for key, groups in self.rules.names.items():
-            if re.fullmatch(r"uac-\d{4}", key) and len(groups) == 1:
+            if PLACE.number.fullmatch(key.upper()) and len(groups) == 1:
                 numbers.setdefault(next(iter(groups)), []).append(key.upper())
         ranked = {name for r in self.ranking[-1:] for g in r["most_active"] for name in (self.rules.groups_in(g) or {g: 0})}
         out = []
@@ -215,12 +203,12 @@ class Landscape:
             if released and not g["reviewed"]:
                 continue
             path = {"path": g["path"], "path_uk": self.uk(g["path"])} if g["path"] else {}
-            entry = {"name": g["group"], "uac": g["numbers"], "family": g["family"], "who": g["service"], "sure": g["words"] or g["sure"], "by": g["by"], "url": g["url"], "aim": g["aim"], "probably": g["probably"], "goal": g["goal"],
+            entry = {"name": g["group"], "numbers": g["numbers"], "family": g["family"], "who": g["service"], "sure": g["words"] or g["sure"], "by": g["by"], "url": g["url"], "aim": g["aim"], "probably": g["probably"], "goal": g["goal"],
                      "hits": g["hits"], **path, "top": g["most_active"], "seen": g["seen"], "new": [[f["date"], f["what"], f["url"]] for f in g["fresh"]], "tools": g["tools"],
                      "reports": [[r["date"], r["url"], r["source"]] for r in reversed(rows) if g["group"] in r["groups"]], "reviewed": g["reviewed"]}
             groups.append({k: v for k, v in entry.items() if v})
         out = {"made": now.date().isoformat(), "sectors": {k: [v, self.uk(v)] for k, v in self.sectors.items()}, "families": {k: [v, self.uk(v)] for k, v in self.clusters.families.items()}, "groups": groups,
-               "older": [[c["uac"], c["name"], c["uk"], c["family"], c["sure"], c["seen"], c["url"]] for c in (self.older(rows, now, released) if older is None else older)],
+               "older": [[c["numbers"], c["name"], c["uk"], c["family"], c["sure"], c["seen"], c["url"]] for c in (self.older(rows, now, released) if older is None else older)],
                "not_here_yet": [[e["name"], e["what"], e["date"].isoformat(), e["url"]] for e in (self.not_here_yet(rows) if elsewhere is None else elsewhere)]}
         return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
 
@@ -241,30 +229,30 @@ class Landscape:
         return out
 
     def not_here_yet(self, rows):
-        """Threats from elsewhere, newest first, without those a report has since tied to Ukraine."""
+        """Threats from elsewhere, newest first, without those a report has since tied to the country."""
         seen = {n.casefold() for r in rows for n in (*r["groups"], *r["tools"])} | set(self.hide)
         return sorted((e for e in self.elsewhere if e["name"].casefold() not in seen), key=lambda e: e["date"], reverse=True)
 
     def page(self, rows, now, escape, known=()):
         table = self.table(rows, now)
-        out = [f"# Who attacks Ukraine, {now:%d %B %Y}", "",
+        out = [f"# Who attacks {PLACE.country}, {now:%d %B %Y}", "",
                f"{len(table)} groups from {len({r['url'] for r in rows})} public reports since {rows[0]['date'] if rows else 'today'}. Drafted by fixed rules; check a line against its report before you rely on it.", "",
                "A report shows that a group was active, not how active. Groups that nobody has written about lately can still be attacking."]
         out += ["", "## Active in the last 7 days", ""]
         out += [f"- **{escape(g['group'])}**{', new way of attacking' if g['new_ttp'] else ''}: {escape(g['path'])} (seen until {g['seen']}, [report]({g['last_url']}))" for g in table if g["week"]] or ["No report describes an attack from these days. That doesn't mean there were none."]
         for r in self.ranking[-1:]:
-            out += ["", f"**Most active, {escape(r['period'])}, on CERT-UA data:** {escape(', '.join(r['most_active']))} ([{escape(r['source'])}]({r['url']})). They are marked ★ below."]
+            out += ["", f"**Most active, {escape(r['period'])}, on {PLACE.team} data:** {escape(', '.join(r['most_active']))} ([{escape(r['source'])}]({r['url']})). They are marked ★ below."]
         older = self.older(rows, now)
-        out += ["", "## By who is behind them", "", "Groups in bold have a report in this list. The others are older clusters of CERT-UA, with the last attack anyone described.", "", "| Behind it | Groups |", "| --- | --- |"]
+        out += ["", "## By who is behind them", "", f"Groups in bold have a report in this list. The others are older clusters of {PLACE.team}, with the last attack anyone described.", "", "| Behind it | Groups |", "| --- | --- |"]
         for key, name in self.clusters.families.items():
             here = [f"**{escape(g['group'])}**" for g in table if g["family"] == key]
-            here += [f"[{', '.join(c['uac'])}]({c['url']}) {escape(c['name'])}" + (f", {c['seen']}" if c["seen"] else "") for c in older if c["family"] == key]
+            here += [f"[{', '.join(c['numbers'])}]({c['url']}) {escape(c['name'])}" + (f", {c['seen']}" if c["seen"] else "") for c in older if c["family"] == key]
             if here:
                 out.append(f"| {escape(name)} | {'; '.join(here)} |")
         if hints := self.clusters.hints(rows, known):
-            out += ["", "### Tools that point to another cluster", "", "Each tool is known from one cluster only. That is a hint, not proof: tools get copied, sold and stolen. Record or reject the pair in `config/my_relations.yaml`.", ""]
+            out += ["", "### Tools that point to another cluster", "", "Each tool is known from one cluster only. That is a hint, not proof: tools get copied, sold and stolen. Record or reject the pair in `content/my_relations.yaml`.", ""]
             out += [f"- {escape(a or 'A report without a group')} and {escape(b)}: {escape(', '.join(tools))} ([{escape(r['source'])}, {r['date']}]({r['url']}))" for a, b, tools, r in hints]
-        for aim, heading in (("targeted", "Picks its victims"), ("both", "Targeted and mass"), ("mass", "Attacks anyone in Ukraine"), ("unclear", "Not judged yet")):
+        for aim, heading in (("targeted", "Picks its victims"), ("both", "Targeted and mass"), ("mass", f"Attacks anyone in {PLACE.country}"), ("unclear", "Not judged yet")):
             part = [g for g in table if g["aim"] == aim]
             if not part:
                 continue
@@ -276,7 +264,7 @@ class Landscape:
                 name += ", probably" if g["probably"] else ""
                 out.append(f"| {name}{origin} | {escape(g['path'])} | {escape(', '.join(self.sectors[h] for h in g['hits']))} | {escape(g['goal'])} | [{g['last']}]({g['last_url']}), {g['status']} | {g['year']} | {tools} |")
         if others := self.not_here_yet(rows):
-            out += ["", "## Not reported in Ukraine yet, but could work here", "", "Our list has no Ukrainian report on these. That doesn't mean they never happened here.", ""]
+            out += ["", f"## Not reported in {PLACE.country} yet, but could work here", "", f"Our list has no {PLACE.adjective} report on these. That doesn't mean they never happened here.", ""]
             out += [f"- **{escape(e['name'])}:** {escape(e['what'])} ([{escape(e['source'])}, {e['date']}]({e['url']}))" for e in others]
         used = {}
         for r in rows:
@@ -297,7 +285,7 @@ class Landscape:
     def sheet(self, rows, now, released=False):
         buf = io.StringIO()
         write = csv.writer(buf, lineterminator="\n")
-        write.writerow(["group", "uac", "family", "country", "attributed_to", "how_sure", "attributed_by", "attribution_url", "aim", "goal", "status", "active_this_week", "new_ttp", "path", "path_uk", "goes_after", "most_active", "seen_until", "first_report", "last_report", "reports_12_months", "tools", "last_url", "note", "reviewed"])
+        write.writerow(["group", "numbers", "family", "country", "attributed_to", "how_sure", "attributed_by", "attribution_url", "aim", "goal", "status", "active_this_week", "new_ttp", "path", "path_uk", "goes_after", "most_active", "seen_until", "first_report", "last_report", "reports_12_months", "tools", "last_url", "note", "reviewed"])
         for g in self.table(rows, now):
             if released and not g["reviewed"]:
                 continue

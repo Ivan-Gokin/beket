@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from cti import certua, girs, site, topics
+from cti import team, girs, site, topics
 from cti.__main__ import main
 from cti.store import LocalStore
 from test_landscape import store  # noqa: F401
@@ -35,7 +35,7 @@ Who attacks?
 def folder(tmp_path):
     """The shipped settings, with nothing approved."""
     new = tmp_path / "config"
-    shutil.copytree(girs.CONFIG, new)
+    shutil.copytree(girs.CONTENT, new)
     for name in ("my_landscape", "my_relations", "my_clusters", "my_site"):
         (new / f"{name}.yaml").write_text("")
     return new
@@ -48,7 +48,7 @@ def full(store):  # noqa: F811
     store.put(f"brief/{RUN}.uk.md", BRIEF.replace("Weekly brief", "Тижневий огляд").encode())
     store.put(f"brief/{RUN}.check.md", b"# For you to check\n\n- SECRET-CHECK 1.2.3.4\n")
     store.put("brief/links.csv", b"brief,requirement,published,source,title,url\n2026-12-27,GIR-2,2026-12-26,blog,Flaw in Acme,https://v.test/flaw\n2026-12-20,GIR-2,2026-12-19,blog,Older thing,https://v.test/older\n")
-    certua.add(store, [certua.row(7, "UAC-0099: SECRETTOOL", "Private words of the report with 5.6.7.8 and UAC-0099", NOW)])
+    team.add(store, [team.row(7, "UAC-0099: SECRETTOOL", "Private words of the report with 5.6.7.8 and UAC-0099", NOW)])
     return store
 
 
@@ -59,7 +59,7 @@ def build(store, folder, **more):  # noqa: F811
 def test_nothing_approved_means_no_site(full, folder, tmp_path, monkeypatch, capsys):
     assert build(full, folder).empty()
     monkeypatch.setattr("cti.__main__.open_store", lambda: full)
-    monkeypatch.setattr(site, "CONFIG", folder)
+    monkeypatch.setattr(site, "CONTENT", folder)
     real = site.Site
     monkeypatch.setattr(site, "Site", lambda *a, **k: real(*a, folder=folder, **k))
     main(["site", str(tmp_path / "out")])

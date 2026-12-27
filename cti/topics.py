@@ -1,24 +1,23 @@
 """Which reports are about your topics, and which group a name belongs to. Fixed rules, no AI.
 
 Group names come from the MISP project's public list, refreshed by the normal run. The last good copy stays in the
-data, so a failed download changes nothing. config/groups.yaml and config/my_groups.yaml correct and extend it.
+data, so a failed download changes nothing. content/groups.yaml and content/my_groups.yaml correct and extend it.
 """
 import json
 import re
 
 import yaml
 
-from .sources import CONFIG
+from .content import CONTENT, PLACE
 
 KEY = "reference/groups.json"
 OPENING = 1500          # characters: what a report says first is what it is about
 REPEATED = 3            # a name this frequent counts wherever it stands
 MAX_CHARS = 400_000
 MIN_GROUPS = 300        # the real list has over a thousand; a much shorter one is broken
-TOKEN = re.compile(r"\w(?:[\w.]*\w)?")       # hyphens split, so "Sandworm-linked" is found
+TOKEN = re.compile(r"\w(?:[\w.]*\w)?")       # hyphens split, so "Name-linked" is found
 NUMBERED = re.compile(r"(APT|FIN|TA)-?(\d+)")
-UAC = re.compile(r"UAC-\d{4}\b")
-UAC_NOTE = re.compile(r"\b(UAC-\d{4})\s*\(([^()]{3,250})\)")
+EXPLAINED = re.compile(rf"({PLACE.numbers.pattern})\s*\(([^()]{{3,250}})\)")       # a number with a note in brackets
 
 
 def parse_misp(body):
@@ -34,13 +33,13 @@ def parse_misp(body):
 
 
 def is_distinct(name):
-    """Many group names are ordinary words (Snake, SUMMIT, Group 100). Those match only if a config file lists them."""
+    """Many group names are ordinary words (an animal, a mountain, Group 100). Those match only if a config file lists them."""
     if re.fullmatch(r"(Group|Team|Operation) ?\d*|SIG\d+", name, re.I) or len(name) < 4:
         return False
     return bool(re.search(r"\d", name) or re.search(r"[a-z][A-Z]", name) or len(name.split()) > 1)
 
 
-def load_rules(folder=CONFIG):
+def load_rules(folder=CONTENT):
     def read(name):
         path = folder / name
         try:
@@ -96,7 +95,7 @@ class Rules:
         if m := NUMBERED.fullmatch(name):
             forms |= {f"{m[1]} {m[2]}", f"{m[1]}-{m[2]}"}
         for form in forms:
-            parts = list(TOKEN.finditer(form))          # from the first letter to the last, as in a text: NoName057(16
+            parts = list(TOKEN.finditer(form))          # from the first letter to the last, as in a text
             if not parts:
                 continue
             form = " ".join(form[parts[0].start():parts[-1].end()].split())
@@ -121,7 +120,7 @@ class Rules:
                     n += size - 1
                     break
             else:
-                if tokens[n][0] == "UAC" and (m := UAC.match(text, tokens[n].start())):     # a number no list knows
+                if m := PLACE.number.match(text, tokens[n].start()):     # a number no list knows
                     found.setdefault(m[0], []).append(m.start())
             n += 1
         return found
@@ -141,9 +140,9 @@ class Rules:
         return groups, topics
 
     def aliases_to_check(self, text):
-        """[(UAC number, group)] where a report explains an unlisted number, as CERT-UA does in brackets."""
+        """[(cluster number, group)] where a report explains an unlisted number in brackets."""
         out = []
-        for m in UAC_NOTE.finditer(text):
+        for m in EXPLAINED.finditer(text):
             if _key(m[1]) not in self.names:
                 out += [(m[1], g) for g in list(self.groups_in(m[2]))[:1]]
         return sorted(set(out))
@@ -161,5 +160,5 @@ def saved_groups(store):
         return None
 
 
-def load(store, folder=CONFIG):
+def load(store, folder=CONTENT):
     return Rules(saved_groups(store), *load_rules(folder))

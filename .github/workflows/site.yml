@@ -19,7 +19,7 @@ on:
     types: [completed]
   push:
     branches: [main]
-    paths: ["config/**", "site/**", "cti/**", ".github/site.sh"]
+    paths: ["content/**", "site/**", "cti/**", ".github/site.sh"]
 
 permissions:
   contents: write           # to save which briefs are approved, in this repo's "data" branch

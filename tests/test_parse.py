@@ -51,7 +51,7 @@ def test_cert_ua_json_and_xml():
     as_json = '{"id":1,"description":"<p>Коротко</p>","text":"<p>evil[.]com</p>"}'.encode()
     as_xml = "<FullArticleDTO><id>1</id><description>&lt;p&gt;Коротко&lt;/p&gt;</description>" \
              "<text>&lt;p&gt;evil[.]com&lt;/p&gt;</text></FullArticleDTO>".encode()
-    assert parse.cert_ua_text(as_json) == parse.cert_ua_text(as_xml) == "Коротко\nevil[.]com"
+    assert parse.team_text(as_json) == parse.team_text(as_xml) == "Коротко\nevil[.]com"
 
 
 def test_kev_dates():

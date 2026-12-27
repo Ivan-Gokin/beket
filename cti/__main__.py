@@ -8,7 +8,8 @@ from pathlib import Path
 
 import httpx
 
-from . import brief, certua, cleanup, girs, landscape, language, parse, pipeline, relations, reports, site, sources as catalog, topics
+from . import brief, cleanup, girs, landscape, language, parse, pipeline, relations, reports, site, sources as catalog, team, topics
+from .content import PLACE
 from .fetch import FetchError, fetch, make_client
 from .sources import load_config
 from .store import open_store
@@ -74,13 +75,13 @@ def cmd_clean(args):
     store = open_store()
     if args.texts:
         rules = topics.load(store)
-        n = certua.strip(store, landscape.Landscape(rules), certua.Techniques(), relations.Links(rules))
+        n = team.strip(store, landscape.Landscape(rules), team.Techniques(), relations.Links(rules))
         keys = [k for k in store.list("raw/")]
         for key in keys:
             store.delete(key)
         pipeline.shorten(store)
         write_landscape(store, datetime.now(timezone.utc))
-        print(f"Removed {len(keys)} files with downloaded pages and the texts of {n} CERT-UA reports. Their facts and links stay")
+        print(f"Removed {len(keys)} files with downloaded pages and the texts of {n} {PLACE.team} reports. Their facts and links stay")
         return
     state, now, keep = pipeline.load_state(store), datetime.now(timezone.utc), cleanup.load_keep()
     if args.delete:
@@ -94,18 +95,18 @@ def cmd_clean(args):
 
 
 def write_landscape(store, now):
-    """Rebuild the lists from all reports. Returns the landscape, its reports, the links, and CERT-UA's reports with their techniques."""
-    rules, reports_, techniques = topics.load(store), certua.saved(store), certua.Techniques()
+    """Rebuild the lists from all reports. Returns the landscape, its reports, the links, and the national team's reports with their techniques."""
+    rules, reports_, techniques = topics.load(store), team.saved(store), team.Techniques()
     land, links = landscape.Landscape(rules), relations.Links(rules)
     if reports_:
-        store.put(certua.TABLE, certua.sheet(reports_, land, techniques).encode())
-    attacks = land.rows(store, certua.for_landscape(reports_, land, links, techniques))
+        store.put(team.TABLE, team.sheet(reports_, land, techniques).encode())
+    attacks = land.rows(store, team.for_landscape(reports_, land, links, techniques))
     store.put(landscape.PAGE, (land.page(attacks, now, brief.escape, links.known) + links.page(attacks, brief.escape)).encode())
     store.put(landscape.TABLE, land.sheet(attacks, now).encode())
     store.put(landscape.LIST, land.compact(attacks, now).encode())
     store.put(relations.TABLE, links.sheet().encode())
     described = [{**r, "techniques": f["techniques"], "groups": (f["read"] or ([],))[0], "people": f["people"], "cves": f["cves"]}
-                 for r in reports_ for f in [certua.facts(r, land, techniques, links)]]
+                 for r in reports_ for f in [team.facts(r, land, techniques, links)]]
     return land, attacks, links, described
 
 
@@ -121,9 +122,9 @@ def cmd_landscape(args):
             path.write_text(body, "utf-8")
             print(f"Wrote {path}: {lines} approved entries")
         return
-    for key in (landscape.PAGE, landscape.TABLE, landscape.LIST, relations.TABLE, certua.TABLE):
+    for key in (landscape.PAGE, landscape.TABLE, landscape.LIST, relations.TABLE, team.TABLE):
         if (body := store.get(key)) is None:
-            print("The CERT-UA table is still empty: the collection fills it")
+            print(f"The {PLACE.team} table is still empty: the collection fills it")
             continue
         path = Path(args.folder) / key.replace("/", "_")
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -156,14 +157,15 @@ def cmd_config(args):
     relations.load()
     girs.load()
     language.load("uk")
-    certua.Techniques()
+    team.Techniques()
     site.settings()
-    print(f"The source list is fine: {len(load_config()[0])} sources in use")
+    site.load_texts()
+    print(f"The content is fine: {len(load_config()[0])} sources in use")
 
 
 def cmd_add(args):
     sources, ignore = load_config()
-    shared = catalog._read(catalog.CONFIG / "sources.yaml")
+    shared = catalog._read(catalog.CONTENT / "sources.yaml")
     known = {s["id"]: s for s in shared + sources}       # switched-off sources count as known too
     with make_client() as client:
         entry, results = catalog.inspect(client, args.url, list(known.values()), ignore, why=args.why, sid=args.id,
@@ -173,7 +175,7 @@ def cmd_add(args):
         print(f"Would be added as {entry['id']}")
         return
     catalog.append(entry)
-    print(f"Added {entry['id']} to config/my_sources.yaml with grade F")
+    print(f"Added {entry['id']} to content/my_sources.yaml with grade F")
 
 
 def cmd_report(args):
@@ -188,7 +190,7 @@ def cmd_report(args):
         print("Would be added")
         return
     if store.public and record["reader"] == "pasted":
-        raise SystemExit("This repo is public, so a pasted text can't be kept. Add the report by its address, or list it in config/my_landscape.yaml")
+        raise SystemExit("This repo is public, so a pasted text can't be kept. Add the report by its address, or list it in content/my_landscape.yaml")
     reports.queue(store, record)
     print("Added. The next run files it, and it will be in the next list")
 
@@ -254,7 +256,7 @@ def main(argv=None):
     p.add_argument("--brief", action="store_true", help="publish a brief now")
     p.set_defaults(func=cmd_run, beat=True)
     sub.add_parser("check-feeds", help="test every address without saving anything").set_defaults(func=cmd_check, beat=False)
-    sub.add_parser("check-config", help="look for mistakes in the source list, offline").set_defaults(func=cmd_config, beat=False)
+    sub.add_parser("check-config", help="look for mistakes in the content folder, offline").set_defaults(func=cmd_config, beat=False)
     p = sub.add_parser("add-source", help="test a new source and add it to my_sources.yaml")
     p.add_argument("url", help="address of the feed, or of a page that names one")
     p.add_argument("--why", required=True, help="one line on what this source gives you")
@@ -275,7 +277,7 @@ def main(argv=None):
     p.add_argument("--accept-warnings", action="store_true", help="add it despite warnings")
     p.add_argument("--dry-run", action="store_true", help="test only")
     p.set_defaults(func=cmd_report, beat=False)
-    p = sub.add_parser("landscape", help="save who attacks Ukraine and the CERT-UA table to a folder")
+    p = sub.add_parser("landscape", help=f"save who attacks {PLACE.country} and the {PLACE.team} table to a folder")
     p.add_argument("folder", nargs="?", default="landscape")
     p.add_argument("--released", action="store_true", help="only the groups and links with a \"reviewed\" date")
     p.set_defaults(func=cmd_landscape, beat=False)

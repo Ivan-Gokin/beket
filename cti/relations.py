@@ -6,16 +6,16 @@ import re
 import yaml
 
 from . import language
+from .content import CONTENT, WORDS
 from .fetch import host_allowed
 from .landscape import _cell
-from .sources import CONFIG, _read
+from .sources import _read
 
 KINDS = ("passes access to", "works with", "uses tools of", "part of", "overlaps with", "resembles", "also numbered", "none")
 SURE = {"high": "2", "": "2", "medium": "3", "low": "4"}      # what the source says about its own claim, as an Admiralty number
 RATING = re.compile(r"[A-F][1-6]")
 TABLE = "landscape/relations.csv"
-CUE = re.compile(r"субкластер|об'єдна|об’єдна|пов'яза|пов’яза|спільн|переда(?:в|л|ч)|асоці|схож|merged|hand(?:ed|s|ing)?[\s-]?(?:off|over)|passed|overlap|collaborat|cooperat|"
-                 r"shar(?:ed|es|ing) (?:access|infrastructure|tools?|code)|joint(?:ly)?|same (?:operators?|actors?|group)|subcluster|subgroup|on behalf of|similar(?:ity|ities)? (?:to|with)", re.I)
+CUE = WORDS("linked")
 
 
 def _grades(folder):
@@ -36,7 +36,7 @@ def rate(link, grades):
     return link.get("rating") or letter + ("1" if link.get("confirmed") else SURE[link["sure"]])
 
 
-def load(folder=CONFIG):
+def load(folder=CONTENT):
     raw, grades = [], _grades(folder)
     for name in ("relations.yaml", "my_relations.yaml"):
         path = folder / name
@@ -60,7 +60,7 @@ def load(folder=CONFIG):
 
 
 class Links:
-    def __init__(self, rules, folder=CONFIG):
+    def __init__(self, rules, folder=CONTENT):
         self.rules, self.all, self.uk = rules, load(folder), language.load("uk", folder)
         self.known = {self._pair(self._group(r["from"]), self._group(r["to"])) for r in self.all}
         self.shown = [r for r in self.all if r["link"] != "none"]
@@ -101,7 +101,7 @@ class Links:
             note = (f". {escape(r['note'])}" if r["note"] else "") + (f" ([confirmed here]({r['confirmed']}))" if r["confirmed"] else "")
             out.append(f"| {escape(r['from'])} | {r['link']} | {escape(r['to'])} | {r['rating']} | [{escape(r['by'])}, {r['date']}]({r['url']}){note} |")
         if found := self.candidates(rows):
-            out += ["", "### Possible links to check", "", "A report names both groups in one sentence. Add the link to `config/my_relations.yaml`, or reject it there.", ""]
+            out += ["", "### Possible links to check", "", "A report names both groups in one sentence. Add the link to `content/my_relations.yaml`, or reject it there.", ""]
             out += [f"- {escape(a)} and {escape(b)}: \"{escape(s)}\" ([{escape(r['source'])}, {r['date']}]({r['url']}))"
                     for (a, b), (s, r) in sorted(found.items(), key=lambda x: x[1][1]["date"], reverse=True)[:25]]
         return "\n".join(out) + "\n"

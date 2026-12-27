@@ -16,8 +16,8 @@
 ", using {tools}": ", використовує {tools}"
 "{group}: new tools {tools}": "{group}: нові інструменти {tools}"
 "Not attributed: {tools}": "Без атрибуції: {tools}"
-"{names}. From {n} new CERT-UA reports": "{names}. Нових звітів CERT-UA: {n}"
-"No new CERT-UA report names a way in. Over 12 months: {names}, of {n} reports": "Нові звіти CERT-UA не називають шляху проникнення. За 12 місяців: {names}, усього звітів: {n}"
+"{names}. From {n} new {team} reports": "{names}. Нових звітів {team}: {n}"
+"No new {team} report names a way in. Over 12 months: {names}, of {n} reports": "Нові звіти {team} не називають шляху проникнення. За 12 місяців: {names}, усього звітів: {n}"
 
 # Requirements (girs.yaml)
 "Attacks on Ukraine": "Атаки на Україну"

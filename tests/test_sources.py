@@ -179,7 +179,7 @@ def test_broken_file_stops_with_a_message(folder):
 
 
 def test_command_adds_only_after_warnings_are_accepted(folder, monkeypatch, capsys):
-    monkeypatch.setattr(catalog, "CONFIG", folder)
+    monkeypatch.setattr(catalog, "CONTENT", folder)
     monkeypatch.setattr(cli, "load_config", lambda: catalog.load_config(folder))
     monkeypatch.setattr(catalog.append, "__defaults__", (folder,))
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(folder / "summary.md"))

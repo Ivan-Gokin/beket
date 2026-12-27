@@ -1,0 +1,228 @@
+# The words the program looks for in reports. Regular expressions; the entries of a list are alternatives, in any case.
+
+# The country is mentioned, but not as the target: it is helped, or it arrests someone. These words are taken out before the next rule looks
+not_an_attack:
+  - '(?:support\w*|aid|help\w*|sanction\w*|allies|solidarity)(?:\W+\w+){0,3}\W+Ukrain\w*'
+  - '(?:war|invasion|aggression)\W+(?:\w+\W+)?Ukrain\w*'
+  - '(?:pro-)?Ukrain\w*\W+(?:police|cyber ?police|authorities|court|prosecutors?|officials?|nationals?|hackers?|hacktivists?|man|woman|citizens? (?:was|were|is|charged|arrested)|law enforcement)'
+
+# The country is the target. A report counts only if one of these stands near its beginning, or comes up three times
+attack_here:
+  - '\b(?:target\w*|attack\w*|against|hit(?:s|ting)?|struck|strik\w+|compromis\w+|infect\w+|aimed at|focus\w* on|victims?|phish\w*|spy\w*|espionage|wip(?:er|ed|es|ing)|breach\w*|deployed)\b[^.!?\n]{0,80}?\bUkrain\w*'
+  - '\bUkrain\w*[^.!?\n]{0,60}?\b(?:targeted|attacked|hit|compromised|victims?|breached|infected)\b'
+  - '(?:атак\w*|проти|відношенні|спрямован\w*)[^.!?\n]{0,80}?\b[Уу]країн\w*'
+
+# The heading after which a report lists indicators, not prose
+indicators:
+  - '\n\s*(?:Індикатори кіберзагроз|Графічні зображення|Indicators of (?:cyber threats|compromise))\s*:?\s*\n'
+
+# A word in capitals is taken for a tool only if one of these stands near it
+tool_nearby:
+  - 'malware'
+  - 'backdoor'
+  - 'stealer'
+  - 'loader'
+  - 'wiper'
+  - '\bRAT\b'
+  - 'implant'
+  - 'trojan'
+  - 'spyware'
+  - 'dropper'
+  - 'tool\b'
+  - 'downloader'
+  - 'ransomware'
+
+# What the name of a tool looks like. The only rule that tells capital letters from small ones
+tool_name:
+  - '\b[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*(?:Stealer|RAT|Loader|Wiper|Locker|Shell|Backdoor)\b'
+
+# Sentences with advice on protection. Techniques are not looked for there
+advice:
+  - 'рекоменд'
+  - 'обмежити'
+  - 'доцільн'
+  - 'наголошу'
+  - 'для зниження'
+  - 'для захисту'
+  - 'закликаємо'
+  - 'mitigat'
+  - 'recommend'
+
+# The sentence in which the national team says who is behind a cluster
+attribution:
+  - 'асоці'
+  - 'впевнен'
+  - 'субкластер'
+  - 'також відом'
+  - 'атриб'
+  - 'угрупув'
+  - 'відстежу\w+ за ідентифікатор'
+  - 'кластер\w* кіберзагроз UAC'
+
+# A sentence that names two groups and one of these may hold a link between them
+linked:
+  - 'субкластер'
+  - 'об''єдна'
+  - 'об’єдна'
+  - 'пов''яза'
+  - 'пов’яза'
+  - 'спільн'
+  - 'переда(?:в|л|ч)'
+  - 'асоці'
+  - 'схож'
+  - 'merged'
+  - 'hand(?:ed|s|ing)?[\s-]?(?:off|over)'
+  - 'passed'
+  - 'overlap'
+  - 'collaborat'
+  - 'cooperat'
+  - 'shar(?:ed|es|ing) (?:access|infrastructure|tools?|code)'
+  - 'joint(?:ly)?'
+  - 'same (?:operators?|actors?|group)'
+  - 'subcluster'
+  - 'subgroup'
+  - 'on behalf of'
+  - 'similar(?:ity|ities)? (?:to|with)'
+
+# Requirement 2: the title speaks of a flaw in a product
+flaw:
+  - 'CVE-\d{4}-\d+'
+  - 'vulnerabilit'
+  - 'vulnérabilit'
+  - '\bflaws?\b'
+  - 'zero-?day'
+  - '0-?day'
+  - '\bRCE\b'
+  - '\bpatch(?:es|ed)?\b'
+  - 'exploit'
+  - 'security (?:update|advisory|bulletin)'
+  - 'authentication bypass'
+  - 'вразлив'
+  - 'експлойт'
+
+# Requirement 3: attacks through suppliers and packages
+supply:
+  - 'supply[- ]chain'
+  - 'malicious (?:npm|pypi|package|extension|update)'
+  - '\b(?:npm|PyPI) (?:package|worm)'
+  - 'trojani[sz]ed'
+  - 'ланцюг\w* постачан'
+
+# Requirement 3: mass threats
+mass:
+  - 'infostealer'
+  - 'info-stealer'
+  - 'stealer'
+  - 'ransomware'
+  - 'credential (?:theft|phishing|stuffing)'
+  - 'phishing[- ]kit'
+  - 'phishing-as-a-service'
+  - 'ClickFix'
+  - 'botnet'
+  - 'access broker'
+  - 'стілер'
+  - 'вимагач'
+  - 'фішинг'
+
+# Requirement 3: anything else that is an attack
+threat:
+  - 'malware'
+  - 'backdoor'
+  - 'campaign'
+  - 'threat actor'
+  - '\bAPT'
+  - 'espionage'
+  - 'loader'
+  - 'trojan'
+  - 'wiper'
+  - '\bC2\b'
+  - 'атак'
+
+# Attacks on people, past mail
+people:
+  - 'Signal'
+  - 'WhatsApp'
+  - 'Telegram'
+  - 'месенджер'
+  - 'messenger'
+  - 'Android'
+  - '\biOS\b'
+  - 'смартфон'
+  - 'smartphone'
+  - 'співбесід'
+  - 'job (?:offer|interview)'
+
+# A public exploit exists
+exploit:
+  - '(?<!no )(?<!without a )(?:proof[- ]of[- ]concept|\bPoC\b|public(?:ly available)? exploit|exploit(?: code)? (?:(?:is|was) (?:now )?public|(?:(?:is|was) )?(?:now )?(?:released|published|available)\b)|публічн\w+ експлойт)'
+
+# An online service that many share was abused, not only mentioned
+abuse:
+  - 'token'
+  - 'OAuth'
+  - 'secrets?\b'
+  - 'credential'
+  - 'account'
+  - 'hijack'
+  - 'breach'
+  - 'abus'
+  - 'stolen'
+  - 'steal'
+  - 'phish'
+  - '\bMFA\b'
+  - 'compromis'
+  - 'intrusion'
+  - 'attack'
+  - 'hack'
+  - 'malicious'
+  - 'threat'
+
+# A new source should mostly write about these
+security:
+  - 'CVE-\d{4}-\d+'
+  - '\bUAC-\d{4}\b'
+  - '\bAPT ?\d+'
+  - 'malware'
+  - 'ransomware'
+  - 'phishing'
+  - 'vulnerab'
+  - 'exploit'
+  - 'backdoor'
+  - 'botnet'
+  - 'infostealer'
+  - 'threat (actor|intel|group)'
+  - 'zero.day'
+  - 'cyber'
+  - 'data breach'
+  - 'trojan'
+  - '\bC2\b'
+  - 'кібер'
+  - 'шкідлив'
+  - 'вразлив'
+  - 'уразлив'
+  - 'фішинг'
+  - 'бекдор'
+
+# Techniques that are a way in
+ways_in: [T1091, T1189, T1190, T1195, T1204.004, T1566.001, T1566.002, T1566.003, T1598.003]
+
+# Words in capitals that are not tools
+not_tools: ["AES-CBC", "BASE64", "CERT-UA", "MIL.CERT-UA", "NODE.JS", "PDF.EXE", "PDF.ZIP", "SHA1", "SHA256", "UKR.NET", ACCOUNT, AMBER, ANDROID, BACHU, BYOVD, CERT, CERTUTIL, CISA, CLEAR, CLICKFIX, CLOUDFLARE, CONTROL, COREPER, CROSS, CSCRIPT, CSIRT, DROPBOX, EXCEL, GITHUB, GMAIL, GOOGLE, HTML, HTTP, HTTPS, IMAP, JAVA, JAVASCRIPT, JSON, LINUX, MACOS, MICROSOFT, MITRE, MQTT, MSHTA, NATO, NTLM, OFFICE, OUTLOOK, OWASP, PASTEBIN, POWERSHELL, PYTHON, REGSVR, RUNDLL, RUSSIA, RUSSIAN, SCHTASKS, SCRIPTING, SIGNAL, SITE, SMTP, SOFTWARE, SSSCIP, STARTUP, SYSTEM, TELEGRAM, TLP, UKRAINE, UKRAINIAN, UPDATE, URGENT, USER, VBSCRIPT, WARNING, WEBDAV, WEBSOCKET, WHATSAPP, WINDOWS, WIREGUARD, WORD, WSCRIPT]
+
+# How dates are written on pages: the beginnings of the names of the months, January first
+months:
+  - [jan, січ]
+  - [feb, fév, fev, лют]
+  - [mar, бер]
+  - [apr, avr, квіт]
+  - [may, mai, трав]
+  - [jun, juin, чер]
+  - [jul, juil, лип]
+  - [aug, aoû, aou, серп]
+  - [sep, вер]
+  - [oct, жовт]
+  - [nov, лист]
+  - [dec, déc, груд]
+
+# Sites that posts link to, but that never are the report itself
+not_reports: [youtube.com, youtu.be, twitter.com, x.com, linkedin.com, facebook.com, instagram.com, reddit.com, t.me, bsky.app, threads.net, whatsapp.com, wikipedia.org, attack.mitre.org, cve.org, nvd.nist.gov]

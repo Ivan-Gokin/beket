@@ -6,13 +6,13 @@ from datetime import datetime, timedelta
 import httpx
 import pytest
 
-from cti import brief, certua, landscape, parse, pipeline, topics
+from cti import brief, team, landscape, parse, pipeline, topics
 from cti.fetch import make_client
 from cti.store import LocalStore
 from test_run import NOW, SOURCES, Web, day, feed
 from test_topics import BODY
 
-CERT = {"id": "cert_ua", "kind": "rss", "section": "alerts", "article": "cert_ua", "hosts": ["cert.gov.ua"],
+CERT = {"id": "cert_ua", "kind": "rss", "section": "alerts", "article": "team", "hosts": ["cert.gov.ua"],
         "url": "https://cert.gov.ua/api/articles/rss", "grade": "A", "max_quiet": 90}
 TEXT = """<p>UAC-0888 (субкластер UAC-0002, також відомий як Sandworm) атакує органи влади.</p>
 <p>Лист від імені міністерства містив посилання на архів. Стілер BLUEFROG викрадає паролі з браузерів і створює заплановане завдання.</p>
@@ -39,7 +39,7 @@ def land():
 
 @pytest.fixture(scope="module")
 def techniques():
-    return certua.Techniques()
+    return team.Techniques()
 
 
 # ---------- which reports are about an attack on Ukraine ----------
@@ -193,8 +193,8 @@ def xml_list(items, total):
 def test_both_formats_of_the_list():
     items = [("7", "A", "15.04.2026"), ("6", "B", "01.02.2026")]
     as_json = json.dumps({"items": [{"id": int(n), "title": t, "date": d} for n, t, d in items], "count": 9}).encode()
-    assert certua._listed(xml_list(items, 9).encode()) == certua._listed(as_json) == ([("7", "A", datetime(2026, 4, 15)), ("6", "B", datetime(2026, 2, 1))], 9)
-    assert certua._listed(xml_list([], 9).encode()) == ([], 9)
+    assert team._listed(xml_list(items, 9).encode()) == team._listed(as_json) == ([("7", "A", datetime(2026, 4, 15)), ("6", "B", datetime(2026, 2, 1))], 9)
+    assert team._listed(xml_list([], 9).encode()) == ([], 9)
 
 
 class Archive(Web):
@@ -230,13 +230,13 @@ def test_the_archive_is_read_bit_by_bit(store):
     counts = []
     for n in range(4):
         run(store, web, NOW + timedelta(hours=12 * n))
-        counts.append(len(certua.saved(store)))
+        counts.append(len(team.saved(store)))
     assert counts == [15, 23, 23, 23] and pipeline.load_state(store)["cert_ua"]["done"]
     web.asked.clear()
     web.reports.insert(0, (200, "UAC-0888: BLUEFROG", "26.12.2026"))
     run_id = run(store, web, NOW + timedelta(hours=48))
     assert sum("/byId" in u for u in web.asked) == 1 and sum("/all" in u for u in web.asked) == 1       # only the new one
-    rows = certua.saved(store)
+    rows = team.saved(store)
     assert rows[-1]["run"] == run_id and not rows[0]["run"] and "base64" not in rows[0]["text"]
 
 
@@ -249,22 +249,22 @@ def test_a_broken_archive_waits_for_the_next_run(store):
     web.down = set()
     run(store, web, NOW + timedelta(hours=12))
     state = pipeline.load_state(store)
-    assert len(certua.saved(store)) == 15 and not any("CERT-UA" in t for t in brief.feed_trouble(state, SOURCES, NOW))
+    assert len(team.saved(store)) == 15 and not any("CERT-UA" in t for t in brief.feed_trouble(state, SOURCES, NOW))
 
 
 def test_the_table(store, land, techniques):
-    text = parse.cert_ua_text(json.dumps({"text": TEXT.replace("{}", "QUJD")}).encode())
-    certua.add(store, [certua.row(5, "Атака UAC-0888 (CERT-UA#12345)", text, NOW, "r1")])
-    certua.add(store, [certua.row(5, "Атака UAC-0888 (CERT-UA#12345)", text, NOW, "r2")])
-    assert [r["run"] for r in certua.saved(store)] == ["r1"]
-    [line] = csv.DictReader(io.StringIO(certua.sheet(certua.saved(store), land, techniques).lstrip("\ufeff")))
-    assert tuple(line) == certua.COLUMNS and line["cert_ua_id"] == "CERT-UA#12345" and line["uac"] == "UAC-0888" and line["tools"] == "BLUEFROG; REDTOAD"
+    text = parse.team_text(json.dumps({"text": TEXT.replace("{}", "QUJD")}).encode())
+    team.add(store, [team.row(5, "Атака UAC-0888 (CERT-UA#12345)", text, NOW, "r1")])
+    team.add(store, [team.row(5, "Атака UAC-0888 (CERT-UA#12345)", text, NOW, "r2")])
+    assert [r["run"] for r in team.saved(store)] == ["r1"]
+    [line] = csv.DictReader(io.StringIO(team.sheet(team.saved(store), land, techniques).lstrip("\ufeff")))
+    assert tuple(line) == team.COLUMNS and line["report_id"] == "CERT-UA#12345" and line["clusters"] == "UAC-0888" and line["tools"] == "BLUEFROG; REDTOAD"
     assert "субкластер UAC-0002" in line["attribution_text"] and "Індикатори" not in line["report_text"]
     assert {t.split()[0] for t in line["ttps_mapped"].split("; ")} == {"T1566.002", "T1684.001", "T1555.003", "T1053.005", "T1059.001", "T1036.007"}
 
 
 def test_text_cannot_run_as_a_formula(land, techniques):
-    sheet = certua.sheet([certua.row(5, "=HYPERLINK(1)", "@SUM(1)", NOW)], land, techniques)
+    sheet = team.sheet([team.row(5, "=HYPERLINK(1)", "@SUM(1)", NOW)], land, techniques)
     [line] = csv.DictReader(io.StringIO(sheet.lstrip("\ufeff")))
     assert line["title"] == "'=HYPERLINK(1)" and line["report_text"] == "'@SUM(1)"
 
@@ -288,7 +288,7 @@ def test_new_attacks_reach_the_brief(store, monkeypatch):
     run_id, text = publish(NOW + timedelta(days=1))
     news = text.split("EEI-1.3")[1].split("EEI-1.4")[0]
     assert "GREENFISH" in news and "Gamaredon Group: new tools NEWTOAD" in news
-    assert store.get(landscape.PAGE) and store.get(landscape.TABLE) and store.get(certua.TABLE)
+    assert store.get(landscape.PAGE) and store.get(landscape.TABLE) and store.get(team.TABLE)
     before = landscape.saved(store)
     pipeline.replay(store, SOURCES + [CERT], frozenset(), run_id)
     assert landscape.saved(store) == before

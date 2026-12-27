@@ -7,7 +7,7 @@ import yaml
 
 from .language import LANGUAGES
 from .pipeline import run_time
-from .sources import CONFIG
+from .content import CONTENT
 
 log = logging.getLogger("cti")
 KEEP = {"raw": 30, "added": 365, "tables": 400, "briefs": 400, "landscape": "forever"}        # days
@@ -22,7 +22,7 @@ AREAS = (("added", "raw/", re.compile(rf"raw/\d{{4}}/\d\d/\d\d/{RUN}/manual\.rep
          ("briefs", "brief/", re.compile(rf"brief/{RUN}\.(?:en|uk|check)\.md")))
 
 
-def load_settings(folder=CONFIG):
+def load_settings(folder=CONTENT):
     path = folder / "my_settings.yaml"
     try:
         settings = (yaml.safe_load(path.read_text("utf-8")) if path.is_file() else None) or {}
@@ -39,7 +39,7 @@ def load_settings(folder=CONFIG):
     return {**KEEP, **mine}, settings.get("language", "en")
 
 
-def load_keep(folder=CONFIG):
+def load_keep(folder=CONTENT):
     return load_settings(folder)[0]
 
 

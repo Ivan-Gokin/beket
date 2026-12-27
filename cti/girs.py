@@ -3,22 +3,16 @@ import re
 
 import yaml
 
-from .sources import CONFIG
+from .content import CONTENT, WORDS
 from .topics import OPENING
 
-FLAW = re.compile(r"CVE-\d{4}-\d+|vulnerabilit|vulnérabilit|\bflaws?\b|zero-?day|0-?day|\bRCE\b|\bpatch(?:es|ed)?\b|exploit|security (?:update|advisory|bulletin)|authentication bypass|вразлив|експлойт", re.I)
-SUPPLY = re.compile(r"supply[- ]chain|malicious (?:npm|pypi|package|extension|update)|\b(?:npm|PyPI) (?:package|worm)|trojani[sz]ed|ланцюг\w* постачан", re.I)
-MASS = re.compile(r"infostealer|info-stealer|stealer|ransomware|credential (?:theft|phishing|stuffing)|phishing[- ]kit|phishing-as-a-service|ClickFix|botnet|access broker|стілер|вимагач|фішинг", re.I)
-THREAT = re.compile(r"malware|backdoor|campaign|threat actor|\bAPT|espionage|loader|trojan|wiper|\bC2\b|атак", re.I)
-PEOPLE = re.compile(r"Signal|WhatsApp|Telegram|месенджер|messenger|Android|\biOS\b|смартфон|smartphone|співбесід|job (?:offer|interview)", re.I)
-EXPLOIT = re.compile(r"(?<!no )(?<!without a )(?:proof[- ]of[- ]concept|\bPoC\b|public(?:ly available)? exploit|exploit(?: code)? (?:(?:is|was) (?:now )?public|(?:(?:is|was) )?(?:now )?(?:released|published|available)\b)|публічн\w+ експлойт)", re.I)
-ABUSE = re.compile(r"token|OAuth|secrets?\b|credential|account|hijack|breach|abus|stolen|steal|phish|\bMFA\b|compromis|intrusion|attack|hack|malicious|threat", re.I)
-ENTRY = {"T1566.001", "T1566.002", "T1566.003", "T1598.003", "T1189", "T1190", "T1195", "T1091", "T1204.004"}
+FLAW, SUPPLY, MASS, THREAT, PEOPLE, EXPLOIT, ABUSE = (WORDS(name) for name in ("flaw", "supply", "mass", "threat", "people", "exploit", "abuse"))
+ENTRY = set(WORDS.plain("ways_in"))
 ANSWERS = ("groups", "entry", "fresh", "people", "kev", "epss", "cves", "supply", "mass", "shared", "no", "partly")
 CVE = re.compile(r"CVE-\d{4}-\d{4,}")
 
 
-def load(folder=CONFIG):
+def load(folder=CONTENT):
     """(requirements, [(category name, pattern)] that count for GIR-2, first match wins, pattern of shared online services). No categories at all means that every flaw counts."""
     def read(name):
         path = folder / name
@@ -59,7 +53,7 @@ def _any(words, flags=0):
 
 
 class Requirements:
-    def __init__(self, folder=CONFIG):
+    def __init__(self, folder=CONTENT):
         self.folder = folder
         self.girs, self.watched, self.shared = load(folder)
 
@@ -75,10 +69,10 @@ class Requirements:
     def flaw(title, section):
         return section == "kev" or bool(FLAW.search(title))
 
-    def assign(self, title, text, section, on_ukraine, iocs=0, ttps=0):
+    def assign(self, title, text, section, at_home, iocs=0, ttps=0):
         """The first yes wins, so the requirements never overlap."""
         opening = f"{title}\n{text[:OPENING]}"
-        if on_ukraine:
+        if at_home:
             return "GIR-1"
         if self.flaw(title, section) and (not self.watched or self.product(title)):
             return "GIR-2"

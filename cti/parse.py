@@ -11,9 +11,10 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 import feedparser
 from bs4 import BeautifulSoup
 
+from .content import WORDS
+
 TRACKING = {"ref", "fbclid", "gclid", "mc_cid", "mc_eid", "cmpid"}
-NOT_REPORTS = ("youtube.com", "youtu.be", "twitter.com", "x.com", "linkedin.com", "facebook.com", "instagram.com", "reddit.com",
-               "t.me", "bsky.app", "threads.net", "whatsapp.com", "wikipedia.org", "attack.mitre.org", "cve.org", "nvd.nist.gov")
+NOT_REPORTS = tuple(WORDS.plain("not_reports"))
 BLOCKS = ["p", "div", "li", "tr", "td", "th", "br", "pre", "h1", "h2", "h3", "h4", "h5", "h6",
           "section", "article", "table", "ul", "ol", "blockquote"]
 
@@ -152,8 +153,8 @@ def parse_epss(body):
 PICTURE = re.compile(r"data:image/[\w+.-]+;base64,[A-Za-z0-9+/=]+")
 
 
-def cert_ua_text(body):
-    """CERT-UA's article API answers in JSON, or XML if it ignores the Accept header."""
+def team_text(body):
+    """The national team's article API answers in JSON, or XML if it ignores the Accept header."""
     raw = PICTURE.sub("", body.decode("utf-8", "replace")).lstrip("\ufeff \r\n")
     if raw.startswith("{"):
         d = json.loads(raw)
@@ -196,16 +197,14 @@ def describe(body):
 
 # ---------- pages that list articles but have no feed ----------
 
-MONTHS = {p: n for n, names in enumerate((
-    "jan січ", "feb fév fev лют", "mar бер", "apr avr квіт", "may mai трав", "jun juin чер", "jul juil лип", "aug aoû aou серп",
-    "sep вер", "oct жовт", "nov лист", "dec déc груд"), 1) for p in names.split()}
+MONTHS = {p: n for n, names in enumerate(WORDS.plain("months"), 1) for p in names}
 DATES = (r"(?P<y>20\d\d)-(?P<m>\d\d)-(?P<d>\d\d)", r"\b(?P<d>\d\d)\.(?P<m>\d\d)\.(?P<y>20\d\d)",
          r"\b(?P<d>\d{1,2})(?:st|nd|rd|th|er)?\.?\s+(?P<m>[^\W\d_]{3,10})\.?,?\s+(?P<y>20\d\d)",
          r"\b(?P<m>[^\W\d_]{3,10})\.?\s+(?P<d>\d{1,2})(?:st|nd|rd|th)?,?\s+(?P<y>20\d\d)")
 
 
 def text_date(text):
-    """The first date written out in English, French, Ukrainian or ISO style. 01/02/2026 is ambiguous and ignored."""
+    """The first date written out in words or in ISO style. 01/02/2026 is ambiguous and ignored."""
     found = []
     for pattern in DATES:
         for m in re.finditer(pattern, text):
