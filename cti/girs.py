@@ -10,7 +10,8 @@ FLAW = re.compile(r"CVE-\d{4}-\d+|vulnerabilit|zero-?day|0-?day|\bRCE\b|\bpatch(
 SUPPLY = re.compile(r"supply[- ]chain|malicious (?:npm|pypi|package|extension|update)|\b(?:npm|PyPI) (?:package|worm)|trojani[sz]ed|ланцюг\w* постачан", re.I)
 MASS = re.compile(r"infostealer|info-stealer|stealer|ransomware|credential (?:theft|phishing|stuffing)|phishing[- ]kit|phishing-as-a-service|ClickFix|botnet|access broker|стілер|вимагач|фішинг", re.I)
 THREAT = re.compile(r"malware|backdoor|campaign|threat actor|\bAPT|espionage|loader|trojan|wiper|\bC2\b|атак", re.I)
-PEOPLE = re.compile(r"Signal|WhatsApp|Telegram|месенджер|messenger|Android|\biOS\b|смартфон|smartphone|співбесід|job (?:offer|interview)", re.I)
+PEOPLE = re.compile(r"Signal|WhatsApp|Telegram|месенджер|messenger|Android|\biOS\b|смартфон|smartphone|situational awareness|ситуаційн\w+ обізнаност|Kropyva|Кропив|співбесід|job (?:offer|interview)", re.I)
+EXPLOIT = re.compile(r"(?<!no )(?<!without a )(?:proof[- ]of[- ]concept|\bPoC\b|public(?:ly available)? exploit|exploit(?: code)? (?:(?:is|was) (?:now )?public|(?:(?:is|was) )?(?:now )?(?:released|published|available)\b)|публічн\w+ експлойт)", re.I)
 ENTRY = {"T1566.001", "T1566.002", "T1566.003", "T1598.003", "T1189", "T1190", "T1195", "T1091", "T1204.004"}
 ANSWERS = ("groups", "entry", "fresh", "people", "kev", "epss", "cves", "supply", "mass", "no", "partly")
 CVE = re.compile(r"CVE-\d{4}-\d{4,}")
@@ -29,8 +30,8 @@ def load(folder=CONFIG):
         raise SystemExit("my_girs.yaml takes girs and products, and a product is a name")
     byid = {g["id"]: g for g in girs}
     for g in mine.get("girs") or []:
-        if not isinstance(g, dict) or g.get("id") not in byid or set(g) - {"id", "name", "question", "parts"}:
-            raise SystemExit(f"my_girs.yaml: an entry needs the id of one of {', '.join(byid)}, and may change name, question and parts: {g}")
+        if not isinstance(g, dict) or g.get("id") not in byid or set(g) - {"id", "name", "question", "decision", "parts"}:
+            raise SystemExit(f"my_girs.yaml: an entry needs the id of one of {', '.join(byid)}, and may change name, question, decision and parts: {g}")
         byid[g["id"]].update(g)
     for g in girs:
         for p in g["parts"]:

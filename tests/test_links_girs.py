@@ -139,6 +139,7 @@ def test_every_shipped_phrase_has_ukrainian_wording(tmp_path):
     uk = language.load("uk")
     read = lambda name: yaml.safe_load((girs.CONFIG / name).read_text("utf-8"))
     phrases = {g[k] for g in read("girs.yaml") for k in ("name", "question")} | {p["question"] for g in read("girs.yaml") for p in g["parts"]}
+    phrases |= {g["decision"] for g in read("girs.yaml")} | {"Helps you decide"}
     phrases |= {p["answer"].partition(": ")[2] for g in read("girs.yaml") for p in g["parts"] if ": " in p["answer"]}
     phrases |= {g["service"] for g in read("landscape.yaml")["groups"] if g.get("service")} | {r["note"] for r in read("relations.yaml") if r.get("note")} | {t["topic"] for t in read("topics.yaml")}
     source = (girs.CONFIG.parent / "cti" / "brief.py").read_text("utf-8")
@@ -151,6 +152,34 @@ def test_every_shipped_phrase_has_ukrainian_wording(tmp_path):
     (tmp_path / "uk.yaml").write_text("- a")
     with pytest.raises(SystemExit):
         language.load("uk", tmp_path)
+
+
+@pytest.mark.parametrize("text, found", [
+    ("A proof-of-concept is online", True), ("Researchers released a PoC", True), ("Exploit code is now public for the flaw", True), ("Опубліковано публічний експлойт", True),
+    ("There is no public exploit yet", False), ("Attackers exploit public servers", False), ("Epoch time overflow", False)])
+def test_public_exploits(text, found):
+    assert bool(girs.EXPLOIT.search(text)) == found
+
+
+def test_a_public_exploit_and_the_decision_are_in_the_brief(store, monkeypatch):  # noqa: F811
+    item = {"section": "news", "gir": "GIR-2", "title": "Acme VPN flaw CVE-2026-1", "summary": "A proof of concept is online.", "published_at": NOW, "kev_cves": [], "cves": ["CVE-2026-1"],
+            "ioc_count": 0, "epss_max": 0.02, "topics": [], "source_id": "blog", "kev_due": None, "ttps": [], "groups": []}
+    quiet = {**item, "title": "Other flaw CVE-2026-2", "summary": ""}
+    items = {n: {**i, "item_id": n, "url": f"https://u.test/{n}"} for n, i in (("a", item), ("b", quiet))}
+    monkeypatch.setattr(brief, "week", lambda *a: (NOW, "", items))
+    for lang, tag, helps in (("en", "mentions a public exploit", "Helps you decide: What to update first"), ("uk", "згадано публічний експлойт", "Допомагає вирішити: Що оновити насамперед")):
+        sections = brief.build(store, {}, "r", girs.Requirements(), lang)["sections"]
+        _name, intro, parts = sections[1]
+        answer = next(lines for question, lines in parts if question.startswith("EEI-2.2"))
+        assert helps in intro and [url for _t, url in answer] == ["https://u.test/a"] and tag in answer[0][0]
+
+
+def test_important_reports_outside_the_requirements(store, monkeypatch):  # noqa: F811
+    row = {"section": "news", "gir": "", "item_id": "x", "title": "t", "url": "https://u.test", "published_at": NOW, "topics": ["Ukraine"], "kev_cves": []}
+    state = {"last_brief": "20261217T051700Z", "seen": {}, "health": {}}
+    for rows, asked in (([row] * 3, True), ([row] * 2, False), ([{**row, "topics": []}] * 9, False)):
+        monkeypatch.setattr(brief, "read_tables", lambda s, name, after="", rows=rows: rows if name == "items" else [])
+        assert ("Is a requirement missing?" in dict(brief.to_check(store, state, [], "20261224T051700Z", girs.Requirements()))) == asked
 
 
 def test_a_silent_requirement_is_pointed_out(store, monkeypatch):  # noqa: F811

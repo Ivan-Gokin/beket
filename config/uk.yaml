@@ -25,7 +25,7 @@
 "Which clusters attacked, and how sure is the attribution?": "Які кластери атакували і наскільки певна атрибуція?"
 "How did they get in?": "Як вони проникли?"
 "What is new in the tools of active clusters?": "Що нового в інструментах активних кластерів?"
-"Which campaigns aim at people: messengers, personal phones, social engineering?": "Які кампанії спрямовані на людей: месенджери, особисті телефони, соціальна інженерія?"
+"Which campaigns aim at people: messengers, personal phones, military apps, social engineering?": "Які кампанії спрямовані на людей: месенджери, особисті телефони, військові застосунки, соціальна інженерія?"
 "Was any of this seen in your own network?": "Чи бачили щось із цього у вашій мережі?"
 "It reads public sources only.": "Огляд користується лише відкритими джерелами."
 "Do cyberattacks coincide with physical or information operations?": "Чи збігаються кібератаки з фізичними або інформаційними операціями?"
@@ -33,7 +33,7 @@
 "Exploited vulnerabilities": "Вразливості, які експлуатують"
 "Which vulnerabilities are exploited or soon will be, and how fast must they be fixed?": "Які вразливості експлуатують або невдовзі почнуть і як швидко їх треба усунути?"
 "What was added to CISA KEV?": "Що додано до CISA KEV?"
-"Which have a high chance of exploitation (EPSS)?": "Які мають високу ймовірність експлуатації (EPSS)?"
+"Which have a public exploit or a high chance of exploitation (EPSS)?": "Для яких є публічний експлойт або висока ймовірність експлуатації (EPSS)?"
 "Which are exploited against Ukraine?": "Які експлуатують проти України?"
 "Is there a fix, and by when?": "Чи є виправлення і до якої дати?"
 "Each line above opens the vendor's notice. CISA's dates bind US federal agencies only; for you they show urgency.": "Кожен рядок вище веде до бюлетеня вендора. Дати CISA обов'язкові лише для федеральних установ США; вам вони показують терміновість."
@@ -146,3 +146,10 @@
 "A Word file with a macro that asks a server what to run; before that, a shortcut in an archive": "Файл Word із макросом, який питає в сервера, що запустити; раніше був ярлик в архіві"
 "Disputed: Konni or Kimsuky, both North Korean": "Спірно: Konni або Kimsuky, обидві з КНДР"
 "Russian-speaking, tie to the state unclear": "Російськомовна, зв'язок із державою неясний"
+
+# What each requirement helps to decide
+"Helps you decide": "Допомагає вирішити"
+"What to detect and hunt for first, and what to warn staff about.": "Що виявляти й шукати насамперед і про що попередити працівників."
+"What to update first, and where to add protection until then.": "Що оновити насамперед і де до того додати захист."
+"What to detect or harden before it gets here.": "Що навчитися виявляти або посилити, перш ніж це дійде сюди."
+"mentions a public exploit": "згадано публічний експлойт"

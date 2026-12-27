@@ -212,7 +212,7 @@ The program never adds a link by itself. When a report names two groups in one s
 2. **GIR-2:** it is mainly about a vulnerability. List your products in `config/my_girs.yaml` to count only those.
 3. **GIR-3:** it is a threat seen elsewhere that could work here too.
 
-The weekly brief has one section per requirement. Each sub-question is answered by a fixed rule, and those no rule can answer are listed at the end. It doesn't say what was seen in your own network: internal sightings must stay out of this pipeline. In a public repo, `my_girs.yaml` is public as well, so keep a product list only in a private copy.
+The weekly brief has one section per requirement. Each sub-question is answered by a fixed rule, and those no rule can answer are listed at the end. Under each requirement stands the decision it helps with. A public exploit counts only if a report mentions one, because no feed here tracks exploits. If three or more important reports in 30 days fit no requirement, your private list asks whether one is missing. It doesn't say what was seen in your own network: internal sightings must stay out of this pipeline. In a public repo, `my_girs.yaml` is public as well, so keep a product list only in a private copy.
 
 ### The CERT-UA table
 

@@ -15,7 +15,7 @@ import httpx
 from . import language
 from .extract import defang
 from .fetch import FetchError, host_allowed
-from .girs import CVE, ENTRY, MASS, PEOPLE, SUPPLY
+from .girs import CVE, ENTRY, EXPLOIT, MASS, PEOPLE, SUPPLY
 from .landscape import _cell
 from .parse import CHECK_FIRST, item_id
 from .pipeline import RECENT, read_tables, run_time
@@ -25,6 +25,7 @@ WEEK = timedelta(days=7)
 LINKS, COLUMNS = "brief/links.csv", ("brief", "requirement", "published", "source", "title", "url")
 KEV_LIMIT, ANSWER_LIMIT, REPORT_LIMIT = 25, 5, 15
 REVIEW_LIMIT = SOCIAL_LIMIT = 15
+OUTSIDE_LIMIT = 3
 WITH_TITLES = ("kev", "epss", "people", "supply", "mass")       # these answers already show the report, so it isn't listed again
 SECTIONS = ("kev", "manual", "alerts", "research", "news")
 
@@ -103,7 +104,8 @@ def build(store, state, run_id, needs, lang="en", attackers=None, attacks=(), de
     answers = {
         "groups": groups, "entry": entry, "people": people, "fresh": tools, "cves": cves,
         "kev": lambda: [line(i) for i in sorted(flaws, key=lambda i: i["kev_due"] or "") if i["section"] == "kev"],
-        "epss": lambda: [line(i) for i in flaws if i["section"] != "kev" and (i["epss_max"] or 0) >= 0.5],
+        "epss": lambda: [(line(i)[0] + (" · " + _("mentions a public exploit") if EXPLOIT.search(about(i)) else ""), i["url"])
+                         for i in flaws if i["section"] != "kev" and ((i["epss_max"] or 0) >= 0.5 or EXPLOIT.search(about(i)))],
         "supply": lambda: [line(i) for i in elsewhere if SUPPLY.search(about(i))],
         "mass": lambda: [line(i) for i in elsewhere if MASS.search(about(i)) and not SUPPLY.search(about(i))]}
 
@@ -124,7 +126,7 @@ def build(store, state, run_id, needs, lang="en", attackers=None, attacks=(), de
                 parts.append((question, _cut(lines, KEV_LIMIT if p["answer"] == "kev" else ANSWER_LIMIT, _) or [(_("Nothing in this week's reports."), None)]))
         if rest := [line(i) for i in by_need[g["id"]] if i["url"] not in shown]:
             parts.append((_("Other reports"), _cut(rest, REPORT_LIMIT, _)))
-        sections.append((f"{g['id']}: {_(g['name'])}", _(g["question"]), parts))
+        sections.append((f"{g['id']}: {_(g['name'])}", _(g["question"]) + (f" {_('Helps you decide')}: {_(g['decision'])}" if g.get("decision") else ""), parts))
     outside = [i for i in rows if not i.get("gir")]
     kept = [line(i) for i in outside if i["section"] == "manual" or i.get("topics") or i["kev_cves"]]
     if outside:
@@ -188,6 +190,10 @@ def to_check(store, state, sources, run_id, needs, attackers=None, attacks=(), l
     if month and last:
         out.append(("Requirements without reports", [(f"{g['id']}: nothing for 30 days. Is it quiet, or is a source missing?", None)
                                                      for g in needs.girs if not any(i["gir"] == g["id"] for i in month)]))
+    missed = [i for i in month if not i["gir"] and (i["section"] == "manual" or i.get("topics") or i["kev_cves"])]
+    if len(missed) >= OUTSIDE_LIMIT:
+        out.append(("Is a requirement missing?", [(f"{len(missed)} important reports in 30 days fit none of your requirements. If they have something in common, change config/my_girs.yaml", None)]
+                    + [(i["title"], i["url"]) for i in missed[-OUTSIDE_LIMIT:]]))
     out.append(("Feeds needing attention", [(t, None) for t in feed_trouble(state, sources, now)]))
     return [(heading, lines) for heading, lines in out if lines]
 
