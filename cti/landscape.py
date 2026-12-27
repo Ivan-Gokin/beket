@@ -185,7 +185,7 @@ class Landscape:
             seen = max(map(_seen, mine))
             said = {}               # a field: the newest report that names it as a target. "any" is no field, it only says that the group doesn't choose
             for r in mine:
-                for k, words in ((r.get("victims") or {}) if len(r["groups"]) == 1 else {}).items():
+                for k, words in ((r.get("victims") or {}) if len(r["groups"]) == 1 else (r.get("victims_by") or {}).get(group, {})).items():
                     said[k] = {"url": r["url"], "source": r["source"], "date": r["date"], "words": words}
             age = now.date() - date.fromisoformat(seen)
             judged = self.judged.get(group.casefold(), {})

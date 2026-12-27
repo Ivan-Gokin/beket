@@ -433,6 +433,9 @@ texts:
   sum-none:
     en: "No report in our list ties a group to your field. {any} attack anyone, you included."
     uk: "Жоден звіт у нашому списку не пов'язує групу з вашою галуззю. Груп, що атакують усіх, зокрема й вас: {any}."
+  sum-silent:
+    en: "For {n} more groups no report says whom they choose. They are only in the full landscape."
+    uk: "Є ще групи, про чиїх жертв звіти нічого не кажуть: {n}. Вони лише в повному ландшафті."
   sum-any:
     en: "You chose no field, so here are all the groups."
     uk: "Ви не обрали галузі, тож тут усі групи."

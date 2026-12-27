@@ -71,8 +71,9 @@
     const groups = cards('groups'), named = groups.filter((e) => weight(e) === 2), anyone = groups.filter((e) => weight(e) === 1);
     guide.querySelectorAll('[data-rank=groups]').forEach((box) => sort(box, weight));
     groups.forEach((e) => { e.hidden = !fits(e); badge(e, chosen.org.length ? guide.dataset[weight(e) === 2 ? 'viaWords' : 'nobodyWords'] || '' : ''); });
+    const silent = groups.filter((e) => !words(e, 'via').length).length;        // left out here, so say so
     const sum = document.getElementById('sum2'), fill = (t) => t.replace('{named}', named.length).replace('{any}', anyone.length);
-    sum.textContent = !chosen.org.length ? sum.dataset.any : fill(named.length ? sum.dataset.named : sum.dataset.none);
+    sum.textContent = !chosen.org.length ? sum.dataset.any : fill(named.length ? sum.dataset.named : sum.dataset.none) + (silent ? ` ${sum.dataset.silent.replace('{n}', silent)}` : '');
     const mine = groups.filter(fits), users = (way) => mine.filter((e) => words(e, 'ways').includes(way)).map((e) => e.dataset.name);
     const count = (e) => users(e.dataset.way).length + (meets(words(e, 'use'), chosen.use) ? 100 : 0);
     guide.querySelectorAll('[data-rank=ways]').forEach((box) => sort(box, count));

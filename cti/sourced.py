@@ -87,5 +87,7 @@ def add_to(rows, store):
         k = known.get(r["url"]) or {}
         if k.get("groups") and len(r["groups"]) == 1:
             r = {**r, "victims": {**k["victims"].get(r["groups"][0], {}), **(r.get("victims") or {})}, "sectors": r.get("sectors") or k["sectors"], "ttps": {**(k["ttps"] if len(k["groups"]) == 1 else {}), **(r.get("ttps") or {})}}
+        elif k.get("groups"):
+            r = {**r, "victims_by": k["victims"]}           # one report on many groups: each keeps its own sentence
         out.append(r)
     return out

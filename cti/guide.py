@@ -90,7 +90,7 @@ class Guide:
 <section id="s1" class="step"><h2>{self.t("ask-org")}</h2><p class="text">{self.t("ask-org-note")}</p><div class="boxes">{orgs}</div>
 <details class="fold"><summary>{self.t("ask-use")}</summary><p class="text">{self.t("ask-use-note")}</p><div class="boxes">{uses}</div></details>
 <p class="s">{self.t("stays-here")}</p>{turn(1)}</section>
-<section id="s2" class="step"><h2>{self.t("step-2")}</h2><p class="text sum" id="sum2" data-named="{self.t("sum-named")}" data-none="{self.t("sum-none")}" data-any="{self.t("sum-any")}"></p>
+<section id="s2" class="step"><h2>{self.t("step-2")}</h2><p class="text sum" id="sum2" data-named="{self.t("sum-named")}" data-none="{self.t("sum-none")}" data-any="{self.t("sum-any")}" data-silent="{self.t("sum-silent")}"></p>
 <table class="t"><thead><tr>{self.group_head()}</tr></thead><tbody data-rank="groups" data-most="6">
 {self.group_rows()}</tbody></table>{self.more()}{self.known()}{turn(2)}</section>
 <section id="s3" class="step"><h2>{self.t("step-3")}</h2>{self.plan() if self.page_ok("plan") else ""}{self._techniques_part()}{f'<details class="fold"{"" if self.heat or self.page_ok("plan") else " open"}><summary>{self.t("ways-plain")}</summary>{self._ways()}</details>' if self.page_ok("watch") else f'<p class="text">{self.t("watch-later")}</p>'}{self._tools_seen() if self.page_ok("tools") else ""}{self._flaws()}{turn(3)}</section>

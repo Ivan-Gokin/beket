@@ -86,3 +86,13 @@ def test_victims_named_in_passing():
     assert said("Група атакує органи місцевого самоврядування та військові формування.") == {"local", "defence"}
     assert not said("Кібератаки проводить угрупування так званих 'чорних нотаріусів'.")                 # the attackers, not the victims
     assert not said("На відміну від UAC-0002, що атакує критичну інфраструктуру, створено окремий ідентифікатор.")
+
+
+def test_a_report_on_many_groups_gives_each_its_own_field(tmp_path):
+    store = LocalStore(tmp_path, True)
+    land = landscape.Landscape(topics.load(store))
+    url = "https://example.com/many"
+    store.put(sourced.KEY, json.dumps({"version": sourced.VERSION, "reports": {url: {"groups": ["APT28", "Turla"], "victims": {"Turla": {"health": "Turla hit a hospital."}}, "sectors": [], "ttps": {}}}}).encode())
+    row = {"id": "x", "date": "2026-12-20", "source": "S", "url": url, "title": "", "groups": ["APT28", "Turla"], "tools": [], "run": "", "victims": {}}
+    table = {g["group"]: g["hits"] for g in land.table(sourced.add_to([row], store), NOW)}
+    assert table["Turla"] == ["health"] and table["APT28"] == []

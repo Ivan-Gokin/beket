@@ -145,6 +145,7 @@ reports:
   - {date: 2025-08-04, source: CERT-UA, groups: [UAC-0099], tools: [MATCHBOIL, MATCHWOK, DRAGSTARE], url: "https://cert.gov.ua/article/6284949"}
   - {date: 2025-07-17, source: CERT-UA, groups: [UAC-0001], sure: medium, tools: [LAMEHUG], url: "https://cert.gov.ua/article/6284730"}
   - {date: 2025-06-21, source: CERT-UA, groups: [UAC-0001], tools: [BEARDSHELL, COVENANT, SLIMAGENT], url: "https://cert.gov.ua/article/6284080"}
+  - {date: 2025-05-27, source: "Microsoft on Void Blizzard", title: "Void Blizzard targets critical sectors for espionage", groups: [Void Blizzard], hits: [education], url: "https://www.microsoft.com/en-us/security/blog/2025/05/27/new-russia-affiliated-actor-void-blizzard-targets-critical-sectors-for-espionage/"}
   - {date: 2025-04-06, source: CERT-UA, groups: [UAC-0226], tools: [GIFTEDCROOK], url: "https://cert.gov.ua/article/6282946"}
   - {date: 2025-04-01, source: CERT-UA, groups: [UAC-0219], tools: [WRECKSTEEL], url: "https://cert.gov.ua/article/6282902"}
   - {date: 2025-03-18, source: CERT-UA, groups: [UAC-0200], tools: [DCRat], url: "https://cert.gov.ua/article/6282737"}
@@ -182,7 +183,7 @@ reports:
   - {date: 2026-10-22, until: 2025-09-17, source: "ESET on UAC-0099 and Sandworm", groups: [UAC-0099], tools: [MATCHBOIL, MATCHWOK, LONEPAGE], title: "UAC-0099 handed its access to Sandworm", url: "https://www.eset.com/blog/en/research/mythicratatoskr-yggdrasil-enabled-backdoor-deployed-uac0099-sandworm-collaboration/"}
   - {date: 2026-10-22, until: 2025-09-17, source: "ESET on UAC-0099 and Sandworm", groups: [Sandworm], tools: [SDelete], title: "UAC-0099 handed its access to Sandworm", url: "https://www.eset.com/blog/en/research/mythicratatoskr-yggdrasil-enabled-backdoor-deployed-uac0099-sandworm-collaboration/"}
   - {date: 2026-09-29, source: "Microsoft on Star Blizzard", groups: [Callisto], new: "Mass mailings from hacked websites; one click on a shortcut is now enough", tools: [CosmicPulse], url: "https://www.microsoft.com/en-us/security/blog/2026/09/29/star-blizzard-refines-phishing-and-malware-delivery-with-the-redflick-technique/"}
-  - {date: 2026-06-25, until: 2025-12-31, source: "ESET on Gamaredon in 2025", groups: [Gamaredon Group], tools: [PteroPaste, PteroDee, PteroCache, PteroDum, PteroOdd, PteroEffigy], url: "https://www.govinfosecurity.com/russias-gamaredon-adapts-tactics-to-target-ukraine-a-32068"}
+  - {date: 2026-06-25, until: 2025-12-31, source: "ESET on Gamaredon in 2025", title: "Gamaredon in 2025: tunnels, workers, dead drops and new alliances", groups: [Gamaredon Group], tools: [PteroPaste, PteroDee, PteroCache, PteroDum, PteroOdd, PteroEffigy], url: "https://www.eset.com/blog/en/research/gamaredon-2025-leveraging-tunnels-workers-dead-drops-new-alliances/"}
   - {date: 2026-10-21, until: 2026-09-30, source: "SSSCIP, through Interfax-Ukraine", groups: [UAC-0050, UAC-0010, UAC-0246, UAC-0150], url: "https://interfax.com.ua/news/interview/1224037.html"}
   - {date: 2026-03-03, source: "SOCRadar", groups: [NoName057(16)], tools: [DDoSia], url: "https://socradar.io/blog/denmark-greenland-ukraine-under-ddos-3-mar26/"}
   - {date: 2025-01-15, source: "SSSCIP, through The Record", groups: [UAC-0006, UAC-0010, UAC-0050], url: "https://therecord.media/russian-espionage-financial-theft-campaign"}

@@ -229,9 +229,9 @@ not_reports: [youtube.com, youtu.be, twitter.com, x.com, linkedin.com, facebook.
 
 # Which type of organisation a report speaks of. The keys are the sectors from landscape.yaml. The site puts such reports first for a reader who chose that type
 sectors:
-  state: ['government (?:agenc|bod|institution|organi[sz]ation|entit|network|employee|official)\w*', 'ministr(?:y|ies)\b', 'state (?:bodies|agencies|institutions)', 'public (?:sector|administration)', 'державн\w+ (?:[ій] \w+ )?(?:орган|установ|сектор)\w*', 'орган\w* державн\w+', 'міністерств\w*', 'органи? (?:державної )?влади']
+  state: ['government(?:al)? and military', 'government(?:al)? (?:agenc|bod|institution|organi[sz]ation|entit|network|employee|official)\w*', 'ministr(?:y|ies)\b', 'state (?:bodies|agencies|institutions)', 'public (?:sector|administration)', 'державн\w+ (?:[ій] \w+ )?(?:орган|установ|сектор)\w*', 'орган\w* державн\w+', 'міністерств\w*', 'органи? (?:державної )?влади']
   local: ['municipal\w*', 'city council', 'local (?:government|authorit)\w*', 'county government', 'місцев\w+ (?:самоврядуванн|влад|орган)\w*', 'міськ\w+ рад\w*', 'громад(?:а|и|ам|ах)\b']
-  defence: ['military (?:and government )?(?:personnel|entit|unit|organi[sz]ation)\w*', 'armed forces', 'servicemen', 'defen[cs]e forces', 'сил\w* оборони', 'військовослужбовц\w*', 'збройн\w+ сил\w*', 'військов\w+ (?:формуван|частин)\w*']
+  defence: ['military (?:and government )?(?:personnel|entit|unit|institution|organi[sz]ation)\w*', 'armed forces', 'servicemen', 'defen[cs]e forces', 'сил\w* оборони', 'військовослужбовц\w*', 'збройн\w+ сил\w*', 'військов\w+ (?:формуван|частин)\w*']
   arms: ['defen[cs]e (?:contractor|industr|industrial|sector|compan)\w*', 'drone (?:maker|manufacturer)s?', 'aerospace', 'оборонно-промислов\w*', '\bОПК\b', 'оборонн\w+ (?:підприємств|промислов)\w*']
   justice: ['law enforcement (?:and justice )?(?:agenc|entit|bod|organi[sz]ation)\w*', 'police (?:department|force)s?', '\bcourts?\b', 'notar(?:y|ies)\b', 'law firms?', 'прокуратур\w*', 'нотаріус\w*', 'судов\w+ (?:орган|систем|установ)\w*', 'правоохоронн\w+ орган\w*', 'правоохоронц\w*']
   health: ['health ?care', 'hospitals?\b', 'medical (?:cent|provider|device|organi[sz]ation)\w*', 'clinics?\b', 'pharmaceutical', 'лікарн\w*', 'медичн\w+ (?:заклад|установ|організац)\w*', 'охорон\w+ здоров']
