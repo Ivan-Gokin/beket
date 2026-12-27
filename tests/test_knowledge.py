@@ -177,7 +177,10 @@ def test_the_plan_is_sourced_and_leaves_no_way_out():
     steps, ways = knowledge.load_measures(), {w["key"] for w in knowledge.load_ways()}
     assert {w for m in steps for w in m["ways"]} == ways and len({m["key"] for m in steps}) == len(steps)
     assert sum(bool(m["attack"]) for m in steps) >= len(steps) - 2 and sum(m["cost"] == "time" for m in steps) > len(steps) * 2 / 3
-    assert [m["key"] for m in steps if m.get("always")] == ["people"] and not any(m.get("counts", True) for m in steps if m["key"] in ("people", "after"))       # training is no coverage
+    basics = [m for m in steps if m.get("basic")]
+    assert steps[:5] == basics and {"mfa", "updates", "backup", "people"} < {m["key"] for m in basics} and all(m["more"] for m in basics)          # each with a source besides ATT&CK
+    assert not any(m.get("counts", True) for m in steps if m["key"] in ("people", "after", "backup"))       # training and backups stop no attack
+    assert {u for m in steps for u in m.get("use") or []} <= set(girs.Requirements().keys)
 
 
 def test_the_plan_waits_for_its_own_approval(full):
@@ -187,7 +190,7 @@ def test_the_plan_waits_for_its_own_approval(full):
     assert 'id="plan"' not in build(store, folder)["start.html"]
     (folder / "my_site.yaml").write_text("pages: {watch: 2026-12-27, plan: 2026-12-27}", "utf-8")
     page = build(store, folder)["start.html"]
-    assert page.count('id="plan"') == 1 and "attack.mitre.org/mitigations/M1032/" in page and "не з того, що ви можете втратити" in page
+    assert page.count('id="plan"') == 1 and "attack.mitre.org/mitigations/M1032/" in page and page.index("M1053") < page.index('id="plan-you"') < page.index("M1037")
 
 
 @pytest.mark.parametrize("change, why", [({"cost": "much"}, "a step needs"), ({"ways": ["teleport"]}, "teleport"), ({"attack": ["T1566"]}, "a step needs"), ({"name": {"en": "X"}}, "a step needs")])
@@ -196,3 +199,12 @@ def test_mistakes_in_a_step_are_explained(tmp_path, change, why):
     (tmp_path / "measures.yaml").write_text(yaml.safe_dump([{**knowledge.load_measures()[1], **change}], allow_unicode=True), "utf-8")
     with pytest.raises(SystemExit, match=why):
         knowledge.load_measures(tmp_path)
+
+
+def test_a_field_that_a_report_only_mentions_is_not_named_as_a_victim(full):
+    """A letter "from the bank" to state bodies is no news for banks."""
+    store, folder = full
+    rows = build.__globals__["site"].Site(store, topics.load(store), datetime(2026, 12, 27, tzinfo=timezone.utc), True, folder=folder)
+    rows.mine = [{"url": "https://x.example/a", "date": "2026-12-20", "title": "", "source": "S", "run": "", "groups": [], "sectors": ["state", "finance"], "victims": {"state": "It hit ministries."}}]
+    rows._covered(set(), [])
+    assert rows.speaks["https://x.example/a"][0] == {"state"}

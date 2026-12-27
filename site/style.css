@@ -90,7 +90,7 @@ footer{background:#111;color:#fff;margin-top:40px}footer .w{display:flex;flex-wr
 .turn{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin:30px 0 0}.turn .go{margin:0}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;margin:0 0 26px}.card{border:1px solid var(--line);padding:16px 18px}.card h3{font:700 19px/1.3 inherit;font-family:inherit;margin:0 0 6px}.card p{margin:0 0 8px}
 .why{display:inline-block;background:var(--hot);color:#111;font-weight:700;font-size:14px;padding:2px 8px;margin:0 8px 6px 0}
-ol.plan{list-style:none;padding:0;counter-reset:n}.plan .card{counter-increment:n}.plan h3::before{content:counter(n) ". "}.plan .card p{margin:0 0 9px}
+ol.plan{list-style:none;padding:0;counter-reset:n}.plan .card{counter-increment:n}#plan-you .plan{counter-reset:n 5}.plan h3::before{content:counter(n) ". "}.plan .card p{margin:0 0 9px}
 .known summary{cursor:pointer}.known p{margin:10px 0 0}.guide .known{margin-top:18px}
 .row{display:flex;flex-wrap:wrap;gap:6px 16px;border-top:1px solid var(--line);padding:10px 0}.row>b{flex:0 0 170px;padding-top:5px}.cells{flex:1 1 300px;display:flex;flex-wrap:wrap;gap:6px}
 .cell{border:0;padding:6px 10px;min-height:34px;font-size:14px;text-align:left;color:#111;background:#ffe9dc}.cell i{font-style:normal;font-weight:700;margin-left:4px}.cell[data-level="2"]{background:#ffc9a8}.cell[data-level="3"]{background:#ff9f68}.cell[data-level="4"]{background:#ff7a33}.cell[aria-expanded=true]{outline:3px solid var(--ink)}

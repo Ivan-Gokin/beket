@@ -85,12 +85,12 @@ class Guide:
         steps = "".join(f'<li><a href="#s{k}" data-step="{k}"><b>{k}</b> {self.t(f"step-{k}")}</a></li>' for k in (1, 2, 3, 4))
         turn = lambda k: '<p class="turn">' + (f'<a href="#s{k - 1}" data-step="{k - 1}">{self.t("back")}</a>' if k > 1 else "") + (f'<a class="go" href="#s{k + 1}" data-step="{k + 1}">{self.t("next")}: {self.t(f"step-{k + 1}")}</a>' if k < 4 else "") + "</p>"
         body = self.top(self.t("start-title"), self.t("start-intro"))
-        body += f'''<div class="w guide" id="guide" {self.badges()} data-nobody-words="{self.t("nobody-chosen")}">
+        body += f'''<div class="w guide" id="guide" {self.badges()} data-nobody-words="{self.t("nobody-chosen")}" data-quiet-days="365">
 <ol class="steps">{steps}</ol>
 <section id="s1" class="step"><h2>{self.t("ask-org")}</h2><p class="text">{self.t("ask-org-note")}</p><div class="boxes">{orgs}</div>
 <details class="fold"><summary>{self.t("ask-use")}</summary><p class="text">{self.t("ask-use-note")}</p><div class="boxes">{uses}</div></details>
 <p class="s">{self.t("stays-here")}</p>{turn(1)}</section>
-<section id="s2" class="step"><h2>{self.t("step-2")}</h2><p class="text sum" id="sum2" data-named="{self.t("sum-named")}" data-none="{self.t("sum-none")}" data-any="{self.t("sum-any")}" data-silent="{self.t("sum-silent")}"></p>
+<section id="s2" class="step"><h2>{self.t("step-2")}</h2><p class="text sum" id="sum2" data-named="{self.t("sum-named")}" data-none="{self.t("sum-none")}" data-any="{self.t("sum-any")}" data-hidden="{self.t("sum-hidden")}"></p>
 <table class="t"><thead><tr>{self.group_head()}</tr></thead><tbody data-rank="groups" data-most="6">
 {self.group_rows()}</tbody></table>{self.more()}{f'<p class="s">{self.starred()}</p>' if self.starred() else ""}{self.mark_legend(self.table)}{self.known()}{turn(2)}</section>
 <section id="s3" class="step"><h2>{self.t("step-3")}</h2>{self.plan() if self.page_ok("plan") else ""}{self._techniques_part()}{f'<details class="fold"{"" if self.heat or self.page_ok("plan") else " open"}><summary>{self.t("ways-plain")}</summary>{self._ways()}</details>' if self.page_ok("watch") else f'<p class="text">{self.t("watch-later")}</p>'}{self._tools_seen() if self.page_ok("tools") else ""}{self._flaws()}{turn(3)}</section>
@@ -101,17 +101,22 @@ class Guide:
         return self.shell("start", self.t("start-title"), body)
 
     def plan(self):
-        """The first steps, as cards. profile.js keeps the five that touch most of the reader's attackers."""
-        cards = ""
+        """The basics, which are the same for everyone, and a place for the steps that profile.js picks for the reader."""
+        cards = {True: "", False: ""}
         for m in self.base.measures:
             basis = [f'<a href="https://attack.mitre.org/mitigations/{a}/">ATT&amp;CK {a}</a>' for a in m["attack"]] + [f'<a href="{_url(x["url"])}">{_(x["by"])}</a>' for x in m.get("more") or []]
-            cards += f'''<li class="card" data-ways="{" ".join(m["ways"])}" data-cost="{m["cost"]}" data-counts="{"yes" if m.get("counts", True) else "no"}"{" data-always" if m.get("always") else ""}><h3>{_(m["name"][self.lang])}</h3><p class="s"><span class="tag">{self.t("cost-" + m["cost"])}</span> <span class="touch" data-form="{self.t("plan-touches")}"></span></p>
+            cards[bool(m.get("basic"))] += f'''<li class="card" data-ways="{" ".join(m["ways"])}" data-use="{" ".join(m.get("use") or [])}" data-counts="{"yes" if m.get("counts", True) else "no"}"><h3>{_(m["name"][self.lang])}</h3><p class="s"><span class="tag">{self.t("cost-" + m["cost"])}</span> <span class="touch"></span></p>
 <p class="how-to">{_(m["how"][self.lang])}</p><p class="see"><b>{self.t("plan-check")}</b> {_(m["check"][self.lang])}</p>{f'<p class="s">{self.t("plan-basis")}: {", ".join(basis)}</p>' if basis else ""}</li>
 '''
-        return f'''<h3 class="part">{self.t("plan-title")}</h3><p class="text">{self.t("plan-intro")}</p><p class="s" id="plan-sum" data-form="{self.t("plan-sum")}" hidden></p>
-<ol class="cards plan" id="plan" data-rest="{self.t("plan-rest")}">
-{cards}</ol><p><button type="button" class="link" id="plan-more" data-form="{self.t("plan-rest")}" hidden></button> <button type="button" class="link" id="plan-copy" data-done="{self.t("copied")}" hidden>{self.t("plan-copy")}</button></p>
+        names = {"ways": {w["key"]: w["name"][self.lang] for w in self.base.ways}, "use": {k: self.say(v) for k, v in self.needs.keys.items()}}
+        return f'''<h3 class="part">{self.t("plan-title")}</h3><p class="text">{self.t("plan-intro")}</p>
+<ol class="cards plan" id="plan" data-touches="{self.t("plan-touches")}">
+{cards[True]}</ol>
+<div id="plan-you" data-field="{self.t("plan-by-field")}" data-run="{self.t("plan-by-use")}" data-names="{_(json.dumps(names, ensure_ascii=False))}" hidden><h3 class="part">{self.t("plan-you")}</h3><p class="text" id="plan-none">{self.t("plan-you-none")}</p><ol class="cards plan"></ol></div>
+<p><button type="button" class="link" id="plan-copy" data-done="{self.t("copied")}" hidden>{self.t("plan-copy")}</button></p>
 <p class="note">{self.t("plan-limits")}</p>
+<details class="fold"><summary>{self.t("plan-rest")}</summary><ol class="cards plan" id="plan-rest">
+{cards[False]}</ol></details>
 '''
 
     def _techniques_part(self):
@@ -163,9 +168,9 @@ class Guide:
         since = (self.now - timedelta(days=365)).date().isoformat()        # an old report that names your field shouldn't stand above this week's
         out = f'<p><a class="go" href="{self.link(self.newest())}">{self.t("read-the-brief")}</a></p>' if self.briefs else ""
         for need in self.needs.girs:
-            rows = "".join(f'<li{self.tags(u, t)}>{self.day(d)} <a href="{_url(u)}">{_(self.title(t, u))}</a> <span class="s in">{_(self.by(s))}</span></li>\n' for d, s, t, u, gir in self.covered if gir == need["id"] and d >= since)
+            rows = "".join(f'<li{self.tags(u, t)}>{self.day(d)} <a href="{_url(u)}">{_(self.title(t, u))}</a> <span class="s in">{_(self.by(s))}</span></li>\n' for d, s, t, u, gir in self.covered if gir == need["id"] and d >= since and (gir != FLAWS or not self.needs.watched or self.needs.product(t)))
             if rows:
-                out += f'<h3 class="part">{need["id"]}: {_(self.say(need["name"]))}</h3><p class="text">{_(self.say(need["question"]))}</p><ul class="lines" data-rank data-most="5" data-mine>{rows}</ul>{self.more()}'
+                out += f'<h3 class="part">{need["id"]}: {_(self.say(need["name"]))}</h3><p class="text">{_(self.say(need["question"]))}</p><ul class="lines" data-rank data-most="5" data-mine data-only>{rows}</ul>'
         return out + f'<p class="text"><a href="{self.link("archive")}">{self.t("archive")}</a></p>'
 
     # ---------- the heat map ----------

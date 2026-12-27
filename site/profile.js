@@ -41,6 +41,7 @@
   // Long lists start short. The button after the list shows the rest.
   const limit = (box, wanted) => {
     const most = +box.dataset.most || Infinity, after = (box.closest('table') || box).nextElementSibling, button = after && after.querySelector('.more');
+    if ('only' in box.dataset) { wanted.forEach((e, n) => { e.hidden = n >= most; }); return; }        // the archive has the rest
     if (!button) return;
     const draw = () => {
       const open = box.dataset.open === 'yes';
@@ -66,14 +67,14 @@
   guide.classList.add('live');
   const boxes = [...guide.querySelectorAll('input[type=checkbox]')], cards = (kind) => [...guide.querySelectorAll(`[data-rank=${kind}] > *`)];
   boxes.forEach((b) => { b.checked = chosen[b.name].includes(b.value); });
-  const fits = (e) => weight(e) > 0 || !chosen.org.length;
+  const age = (e) => (Date.now() - Date.parse(e.dataset.seen)) / 864e5, quiet = (e) => age(e) > +guide.dataset.quietDays;        // long silent groups stay in the full landscape
+  const fits = (e) => !quiet(e) && (weight(e) > 0 || !chosen.org.length);
   const show = () => {
-    const groups = cards('groups'), named = groups.filter((e) => weight(e) === 2), anyone = groups.filter((e) => weight(e) === 1);
-    guide.querySelectorAll('[data-rank=groups]').forEach((box) => sort(box, weight));
+    const groups = cards('groups'), named = groups.filter((e) => fits(e) && weight(e) === 2), anyone = groups.filter((e) => fits(e) && weight(e) === 1);
+    guide.querySelectorAll('[data-rank=groups]').forEach((box) => sort(box, (e) => (quiet(e) ? 0 : 10) + weight(e) * 2 + (age(e) <= 183 ? 1 : 0)));
     groups.forEach((e) => { e.hidden = !fits(e); badge(e, chosen.org.length ? guide.dataset[weight(e) === 2 ? 'viaWords' : 'nobodyWords'] || '' : ''); });
-    const silent = groups.filter((e) => !words(e, 'via').length).length;        // left out here, so say so
-    const sum = document.getElementById('sum2'), fill = (t) => t.replace('{named}', named.length).replace('{any}', anyone.length);
-    sum.textContent = !chosen.org.length ? sum.dataset.any : fill(named.length ? sum.dataset.named : sum.dataset.none) + (silent ? ` ${sum.dataset.silent.replace('{n}', silent)}` : '');
+    const hidden = groups.filter((e) => !fits(e)).length, sum = document.getElementById('sum2'), fill = (t) => t.replace('{named}', named.length).replace('{any}', anyone.length);
+    sum.textContent = (!chosen.org.length ? sum.dataset.any : fill(named.length ? sum.dataset.named : sum.dataset.none)) + (hidden ? ` ${sum.dataset.hidden.replace('{n}', hidden)}` : '');
     const mine = groups.filter(fits), users = (way) => mine.filter((e) => words(e, 'ways').includes(way)).map((e) => e.dataset.name);
     const count = (e) => users(e.dataset.way).length + (meets(words(e, 'use'), chosen.use) ? 100 : 0);
     guide.querySelectorAll('[data-rank=ways]').forEach((box) => sort(box, count));
@@ -83,7 +84,7 @@
       p.textContent = p.dataset.form.replace('{names}', few(who));
       badge(e, meets(words(e, 'use'), chosen.use) ? guide.dataset.useWords : '');
     });
-    plan(mine);
+    plan(mine, named, groups.filter((e) => !quiet(e)));
     guide.querySelectorAll('#toolset > li').forEach((e) => {
       const who = e.dataset.groups.split('|').filter((n) => mine.some((g) => g.dataset.name === n)), p = e.querySelector('.who');
       e.hidden = !who.length;
@@ -96,37 +97,29 @@
     document.dispatchEvent(new CustomEvent('groups', { detail: mine.map((e) => e.dataset.name) }));
   };
   boxes.forEach((b) => b.addEventListener('change', () => { chosen[b.name] = boxes.filter((x) => x.name === b.name && x.checked).map((x) => x.value); keep(); show(); }));
-  // The plan: each time the step that touches most of what is still untouched, so that five steps don't repeat each other.
-  const plan = (mine) => {
-    const box = document.getElementById('plan'); if (!box) return;
-    const steps = [...box.children], left = new Set(), all = [];
-    if (!first.has(box)) first.set(box, steps);
-    mine.forEach((g) => words(g, 'ways').forEach((w) => { left.add(`${g.dataset.name}|${w}`); all.push([g.dataset.name, w]); }));
-    const total = left.size, rest = first.get(box).filter((e) => e.dataset.counts === 'yes'), others = first.get(box).filter((e) => e.dataset.counts !== 'yes'), order = [], touches = (e) => [...left].filter((x) => words(e, 'ways').includes(x.split('|')[1]));
-    const who = (e) => [...new Set(all.filter((x) => words(e, 'ways').includes(x[1])).map((x) => x[0]))];
-    while (rest.length) {
-      const score = (e) => touches(e).length + (e.dataset.cost === 'time' ? 0.5 : 0);
-      rest.sort((a, b) => score(b) - score(a) || who(b).length - who(a).length);
-      const best = rest.shift();
-      touches(best).forEach((x) => left.delete(x));
-      order.push([best, total - left.size]);
-    }
-    // Training and clean-up matter, but they touch nothing by themselves. One of them always closes the first five.
-    const always = others.filter((e) => 'always' in e.dataset && who(e).length), four = order.filter(([e]) => who(e).length).slice(0, 5 - always.length);
-    const reached = four.length ? four[four.length - 1][1] : 0, tail = order.filter((x) => !four.includes(x));
-    order.length = 0;
-    order.push(...four, ...always.map((e) => [e, reached]), ...tail, ...others.filter((e) => !always.includes(e)).map((e) => [e, reached]));
-    const useful = order.filter(([e]) => who(e).length), five = useful.slice(0, 5), open = box.dataset.open === 'yes';
-    box.append(...order.map(([e]) => e));
-    order.forEach(([e]) => { const n = five.findIndex(([x]) => x === e), t = e.querySelector('.touch'); e.hidden = !who(e).length || n < 0 && !open; t.textContent = t.dataset.form.replace('{n}', who(e).length).replace('{all}', mine.length); });
-    const sum = document.getElementById('plan-sum'), more = document.getElementById('plan-more'), copy = document.getElementById('plan-copy');
-    sum.hidden = !five.length;
-    sum.textContent = five.length ? sum.dataset.form.replace('{steps}', four.length).replace('{n}', reached).replace('{all}', total) : '';
-    more.hidden = open || useful.length <= 5; more.textContent = more.dataset.form.replace('{n}', useful.length - 5);
-    more.onclick = () => { box.dataset.open = 'yes'; plan(mine); };
-    copy.hidden = !five.length;
+  // The plan: the basics never change. After them come up to two steps, one for the reader's field and one for what they run, each with its reason.
+  const plan = (mine, named, everyone) => {
+    const basics = document.getElementById('plan'); if (!basics) return;
+    const box = document.getElementById('plan-you'), rest = document.getElementById('plan-rest'), list = box.querySelector('ol'), names = JSON.parse(box.dataset.names);
+    if (!first.has(rest)) first.set(rest, [...rest.children]);
+    const does = (e) => (g) => meets(words(g, 'ways'), words(e, 'ways')), share = (e, groups) => groups.length ? groups.filter(does(e)).length / groups.length : 0;
+    [...basics.children].forEach((e) => { const n = mine.filter(does(e)).length; e.querySelector('.touch').textContent = e.dataset.counts === 'yes' && n ? basics.dataset.touches.replace('{n}', n).replace('{all}', mine.length) : ''; });
+    const steps = first.get(rest), lift = (e) => share(e, named) - share(e, everyone);
+    const field = steps.filter((e) => e.dataset.counts === 'yes' && lift(e) > 0).sort((a, b) => lift(b) - lift(a)), run = steps.filter((e) => meets(words(e, 'use'), chosen.use));
+    const picked = [...new Set([...field.slice(0, 1), ...run, ...field.slice(1)])].slice(0, 2);
+    rest.append(...steps.filter((e) => !picked.includes(e)));
+    list.append(...picked);
+    steps.forEach((e) => {
+      const who = named.filter(does(e)), ways = words(e, 'ways').filter((w) => who.some((g) => words(g, 'ways').includes(w))), what = words(e, 'use').filter((u) => chosen.use.includes(u));
+      const why = [field.includes(e) ? box.dataset.field.replace('{names}', few(who.map((g) => g.dataset.name))).replace('{ways}', ways.map((w) => names.ways[w]).join(', ')) : '', what.length ? box.dataset.run.replace('{what}', what.map((u) => names.use[u]).join(', ')) : ''];
+      e.querySelector('.touch').textContent = picked.includes(e) ? why.filter(Boolean).join('. ') : '';
+    });
+    box.hidden = false;
+    document.getElementById('plan-none').hidden = picked.length > 0;
+    const copy = document.getElementById('plan-copy'), part = (e, n) => [`${n + 1}. ${e.querySelector('h3').textContent}`, e.querySelector('.how-to').textContent, e.querySelector('.see').textContent, ...[...e.querySelectorAll('a')].map((a) => a.href)].join('\n');
+    copy.hidden = false;
     copy.onclick = async () => {
-      const text = [document.querySelector('#s3 .part').textContent, ...five.map(([e], n) => [`${n + 1}. ${e.querySelector('h3').textContent}`, e.querySelector('.how-to').textContent, e.querySelector('.see').textContent, ...[...e.querySelectorAll('a')].map((a) => a.href)].join('\n')), location.href.split('#')[0]].join('\n\n');
+      const text = [document.querySelector('#s3 .part').textContent, ...[...basics.children, ...picked].map(part), location.href.split('#')[0]].join('\n\n');
       try { await navigator.clipboard.writeText(text); copy.textContent = copy.dataset.done; } catch { prompt('', text); }
     };
   };

@@ -156,12 +156,14 @@ class Site(guide.Guide):
         for r in self.mine:         # url: (types of organisation it speaks of, types its groups go after)
             own, via = self.speaks.setdefault(r["url"], (set(), set()))
             self.about[r["url"]] = sorted({*self.about.get(r["url"], ()), *(g for g in r["groups"] if g in hits)})
-            own.update(r.get("sectors") or knowledge.sectors_in(r["title"], ""))
+            own.update(r.get("victims") or (), *(r.get("victims_by") or {}).values())         # a field only mentioned in a report is no victim
             via.update(h for g in r["groups"] for h in hits.get(g, ()))
+        ours = set(self.speaks)             # for these only the victims count, as said above
         for r in csv.DictReader(io.StringIO((self.store.get("brief/links.csv") or b"").decode())):
             if r["brief"] in days:
                 out.setdefault(r["url"], (r["published"], _host(r["url"]), r["title"], r["url"], r["requirement"]))
-                self.speaks.setdefault(r["url"], (set(), set()))[0].update((r.get("sectors") or "").split() or knowledge.sectors_in(r["title"], ""))
+                if r["url"] not in ours:
+                    self.speaks.setdefault(r["url"], (set(), set()))[0].update((r.get("sectors") or "").split() or knowledge.sectors_in(r["title"], ""))
         return sorted(out.values(), key=lambda r: (r[0], r[2]), reverse=True)
 
     @staticmethod

@@ -35,7 +35,7 @@ def load_measures(folder=CONTENT):
     """[step], what a small organisation can do first."""
     steps, known = read("measures.yaml", folder, list), {w["key"] for w in load_ways(folder)}
     for m in steps:
-        if not isinstance(m, dict) or not {"key", "name", "how", "check", "ways", "cost", "attack"} <= set(m) or set(m) - {"key", "name", "how", "check", "ways", "cost", "attack", "more", "counts", "always"} or m["cost"] not in COSTS \
+        if not isinstance(m, dict) or not {"key", "name", "how", "check", "ways", "cost", "attack"} <= set(m) or set(m) - {"key", "name", "how", "check", "ways", "cost", "attack", "more", "counts", "basic", "use"} or m["cost"] not in COSTS \
                 or not all(_both(m[k]) for k in ("name", "how", "check")) or not m["ways"] or not all(re.fullmatch(r"M\d{4}", a) for a in m["attack"]) or not all(str(x.get("url", "")).startswith("https://") and x.get("by") for x in m.get("more") or []):
             raise SystemExit(f"measures.yaml: a step needs key, name, how and check in both languages, ways, cost (time or money) and attack, a list of ATT&CK mitigations: {m}")
         if unknown := set(m["ways"]) - known:

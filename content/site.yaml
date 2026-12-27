@@ -461,23 +461,23 @@ texts:
     en: "Goes after your field"
     uk: "Полює на вашу галузь"
   why-use:
-    en: "You run this"
-    uk: "Ви цим користуєтеся"
+    en: "A type of product you run"
+    uk: "Тип продукту, який у вас є"
   nobody-chosen:
     en: "Attacks anyone"
     uk: "Атакує всіх підряд"
   sum-named:
-    en: "Reports tie {named} groups to your field. {any} more attack anyone."
-    uk: "Звіти пов'язують із вашою галуззю груп: {named}. Ще {any} атакують усіх."
+    en: "Groups that reports tie to your field: {named}. Groups that attack anyone: {any}."
+    uk: "Груп, які звіти пов'язують із вашою галуззю: {named}. Груп, що атакують усіх: {any}."
   sum-none:
     en: "No report in our list ties a group to your field. {any} attack anyone, you included."
     uk: "Жоден звіт у нашому списку не пов'язує групу з вашою галуззю. Груп, що атакують усіх, зокрема й вас: {any}."
-  sum-silent:
-    en: "For {n} more groups no report says whom they choose. They are only in the full landscape."
-    uk: "Є ще групи, про чиїх жертв звіти нічого не кажуть: {n}. Вони лише в повному ландшафті."
+  sum-hidden:
+    en: "In the full landscape only: {n} more, because they choose other fields, have been quiet for over a year, or no report names their victims."
+    uk: "Лише в повному ландшафті: ще {n}, бо обирають інші галузі, понад рік мовчать або звіти не називають їхніх жертв."
   sum-any:
-    en: "You chose no field, so here are all the groups."
-    uk: "Ви не обрали галузі, тож тут усі групи."
+    en: "You chose no field, so here is every group seen in the last year."
+    uk: "Ви не обрали галузі, тож тут усі групи, помічені за останній рік."
   watch-later:
     en: "How to notice and find these attacks will appear here once a person has checked it."
     uk: "Як помітити й виявити ці атаки, з'явиться тут, щойно це перевірить людина."
@@ -734,11 +734,20 @@ texts:
     en: "A plan: where to start"
     uk: "План: з чого почати"
   plan-intro:
-    en: "Five steps against the groups from step 2. Most cost only time, and each check works without a monitoring system."
-    uk: "П'ять кроків проти груп із кроку 2. Більшість коштує лише часу, і кожну перевірку можна зробити без системи моніторингу."
-  plan-sum:
-    en: "The first {steps} make {n} of the {all} ways of your groups harder. What is left depends on people, so the last step is always here."
-    uk: "Перші кроки ({steps}) ускладнюють {n} із {all} способів, якими діють ваші групи. Решта залежить від людей, тому останній крок тут завжди."
+    en: "Five basics that suit any small organisation. Each has a check that works without a monitoring system."
+    uk: "П'ять основних кроків, які підходять будь-якій малій організації. Кожен має перевірку, для якої не потрібна система моніторингу."
+  plan-you:
+    en: "And for you"
+    uk: "А це для вас"
+  plan-by-field:
+    en: "Groups tied to your field: {names}. They use: {ways}"
+    uk: "Групи, пов'язані з вашою галуззю: {names}. Їхні способи: {ways}"
+  plan-by-use:
+    en: "You run: {what}"
+    uk: "У вас є: {what}"
+  plan-you-none:
+    en: "Choose your field and what you run in step 1, and up to two steps will be added here."
+    uk: "Оберіть у кроці 1 галузь і те, що у вас є, і сюди додасться до двох кроків."
   plan-touches:
     en: "makes it harder for {n} of your {all} groups"
     uk: "ускладнює роботу груп: {n} із {all}"
@@ -749,8 +758,8 @@ texts:
     en: "Rests on"
     uk: "Спирається на"
   plan-rest:
-    en: "Show {n} more steps"
-    uk: "Показати ще кроків: {n}"
+    en: "Other steps"
+    uk: "Інші кроки"
   plan-copy:
     en: "Copy the plan as text"
     uk: "Скопіювати план текстом"
@@ -761,8 +770,8 @@ texts:
     en: "Usually needs money"
     uk: "Зазвичай потрібні гроші"
   plan-limits:
-    en: "This order comes from who attacks you, not from what you stand to lose. “Harder” doesn’t mean impossible. For risks, budgets and requirements, weigh it against your own systems and duties."
-    uk: "Цей порядок випливає з того, хто вас атакує, а не з того, що ви можете втратити. «Ускладнює» не означає «унеможливлює». Для ризиків, бюджету й вимог зважте його щодо власних систем і обов'язків."
+    en: "The basics are the same for everyone: four follow CISA’s advice to small businesses, the fifth is against the most common way in here, a file in an email. “Harder” doesn’t mean impossible. The site doesn’t know what you could lose, so weigh the plan against your own systems, budget and duties."
+    uk: "Основні кроки однакові для всіх: чотири спираються на поради CISA малому бізнесу, п'ятий - проти найчастішого тут способу проникнення, файлу в листі. «Ускладнює» не означає «унеможливлює». Сайт не знає, що ви можете втратити, тож зважте план щодо власних систем, бюджету й обов'язків."
   heat-fold:
     en: "For an analyst: techniques by ATT&amp;CK, with reports"
     uk: "Для аналітика: техніки за ATT&amp;CK, зі звітами"
