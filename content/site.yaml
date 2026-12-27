@@ -439,9 +439,6 @@ texts:
   sum-any:
     en: "You chose no field, so here are all the groups."
     uk: "Ви не обрали галузі, тож тут усі групи."
-  groups-more:
-    en: "Who is behind them, their tools and dates:"
-    uk: "Хто за ними стоїть, їхні інструменти й дати:"
   watch-later:
     en: "How to notice and find these attacks will appear here once a person has checked it."
     uk: "Як помітити й виявити ці атаки, з'явиться тут, щойно це перевірить людина."
@@ -485,8 +482,8 @@ texts:
     en: "Flaws in what you run come first. The whole brief:"
     uk: "Спершу ті, що в продуктах, якими ви користуєтеся. Увесь огляд:"
   reports-note:
-    en: "First come reports that name your field, then reports on groups that go after it."
-    uk: "Спершу звіти, де названо вашу галузь, далі звіти про групи, що на неї полюють."
+    en: "Public reports of the last 12 months, by intelligence requirement. In each, those that name your field come first, then those on groups that go after it."
+    uk: "Відкриті звіти за останні 12 місяців, за вимогами до розвідки (GIR). У кожній спершу ті, де названо вашу галузь, далі ті, що про групи, які на неї полюють."
   copy-link:
     en: "Copy a link with my choice"
     uk: "Скопіювати посилання з моїм вибором"
@@ -631,6 +628,63 @@ texts:
   campaigns-note:
     en: "The program puts a campaign together from reports on one group that are close in time or name the same tool. The dates are those of the attacks as reported, so a campaign may have begun earlier or still be going on."
     uk: "Кампанію складає програма зі звітів про одну групу, близьких у часі або з тим самим інструментом. Дати - це дати атак за звітами, тож кампанія могла початися раніше або ще триває."
+  base-techniques:
+    en: "Techniques"
+    uk: "Техніки"
+  ways-plain:
+    en: "In plain words: what to notice and check"
+    uk: "Простими словами: що помітити й перевірити"
+  techniques-title:
+    en: "How they attack"
+    uk: "Як вони атакують"
+  techniques-intro:
+    en: "MITRE ATT&amp;CK techniques of each group, with the report behind every one."
+    uk: "Техніки MITRE ATT&amp;CK кожної групи, і за кожною - звіт, на який вона спирається."
+  heat-note:
+    en: "How these groups get in and what they do next, by ATT&amp;CK. Press a technique to see who used it, when, and in which report."
+    uk: "Як ці групи проникають і що роблять далі, за ATT&amp;CK. Натисніть техніку, щоб побачити, хто, коли і за яким звітом нею користувався."
+  heat-whose:
+    en: "Whose techniques"
+    uk: "Чиї техніки"
+  heat-all:
+    en: "All groups together"
+    uk: "Усі групи разом"
+  heat-layer:
+    en: "Download for ATT&amp;CK Navigator"
+    uk: "Завантажити для ATT&amp;CK Navigator"
+  heat-many:
+    en: "The number and the shade show how many groups used a technique."
+    uk: "Число й колір показують, скільки груп користувалися технікою."
+  heat-one:
+    en: "The number and the shade show how many reports name a technique."
+    uk: "Число й колір показують, у скількох звітах є ця техніка."
+  heat-stated:
+    en: "(the report names the technique itself)"
+    uk: "(техніку названо в самому звіті)"
+  heat-hunt:
+    en: "How to hunt for it, at ATT&amp;CK"
+    uk: "Як це шукати, на сайті ATT&amp;CK"
+  heat-empty:
+    en: "No report on these groups has been matched to techniques yet. That says nothing about how they attack."
+    uk: "Жоден звіт про ці групи ще не зіставлено з техніками. Це нічого не говорить про те, як вони атакують."
+  heat-csv:
+    en: "The whole history as a table, CSV"
+    uk: "Уся історія таблицею, CSV"
+  known:
+    en: "<b>These are known knowns:</b> only what someone noticed, described and published. The list is not exhaustive, but you can use it for threat modelling."
+    uk: "<b>Це відоме відоме:</b> лише те, що хтось помітив, описав і опублікував. Перелік не вичерпний, але ним можна користуватися для моделювання загроз."
+  known-gaps:
+    en: "<b>Known unknowns:</b> groups we know by name, but nobody has described how they get in. They stand here with a gap."
+    uk: "<b>Відоме невідоме:</b> групи, які ми знаємо за назвою, але ніхто не описав, як вони проникають. Тут вони стоять із прогалиною."
+  known-others:
+    en: "<b>Unknown knowns:</b> what others know and we don’t show. Closed reports, response teams, and your own logs and incidents."
+    uk: "<b>Невідоме відоме:</b> те, що знають інші, але чого тут немає. Закриті звіти, команди реагування, а також ваші власні журнали й інциденти."
+  known-nobody:
+    en: "<b>Unknown unknowns:</b> what nobody has noticed yet. An empty place means that there is no public report, not that nobody attacks this way."
+    uk: "<b>Невідоме невідоме:</b> те, чого ще ніхто не помітив. Порожнє місце означає, що немає відкритого звіту, а не що так не атакують."
+  known-use:
+    en: "<b>For a threat model,</b> start from this list, add your own incidents and what is particular about your systems, and don’t rule out a technique because it is missing. Techniques were matched by word rules, so open the report before you rely on one."
+    uk: "<b>Для моделі загроз</b> почніть із цього переліку, додайте власні інциденти й особливості своїх систем і не відкидайте техніку лише тому, що її тут немає. Техніки зіставлено за правилами пошуку слів, тож відкрийте звіт, перш ніж на них спиратися."
 
 # The forms of a counted word: for English one and many, for Ukrainian one, a few and many
 counted:

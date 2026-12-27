@@ -9,12 +9,15 @@
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(chosen)); } catch { /* the same */ } };
   if (asked.has('org') || asked.has('use')) keep();
 
+  // The page may be older than today, so "this week" is worked out here.
+  document.querySelectorAll('.tag[data-day]').forEach((t) => { t.hidden = (Date.now() - Date.parse(t.dataset.day)) / 864e5 > +(t.dataset.days || 7) + 1; });
   const guide = document.getElementById('guide'), words = (e, k) => (e.dataset[k] || '').split(' ').filter(Boolean);
   const meets = (list, mine) => list.some((x) => mine.includes(x));
   // 3: the report names your type, or a product you run. 2: it is about a group that goes after your type. 1: about a group that attacks anyone.
   const weight = (e) => meets(words(e, 'own'), chosen.org) || meets(words(e, 'use'), chosen.use) ? 3 : meets(words(e, 'via'), chosen.org) ? 2 : words(e, 'via').includes('any') && chosen.org.length ? 1 : 0;
   const reason = (e) => meets(words(e, 'own'), chosen.org) ? 'ownWords' : meets(words(e, 'use'), chosen.use) ? 'useWords' : meets(words(e, 'via'), chosen.org) ? 'viaWords' : '';
-  const badge = (e, text) => {
+  const badge = (row, text) => {
+    const e = row.querySelector('th') || row;        // in a table the mark stands in the first cell
     let b = e.querySelector(':scope > .why');
     if (!text) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement('span'); b.className = 'why'; e.prepend(b); }
@@ -37,7 +40,7 @@
   });
   // Long lists start short. The button after the list shows the rest.
   const limit = (box, wanted) => {
-    const most = +box.dataset.most || Infinity, button = box.nextElementSibling && box.nextElementSibling.querySelector('.more');
+    const most = +box.dataset.most || Infinity, after = (box.closest('table') || box).nextElementSibling, button = after && after.querySelector('.more');
     if (!button) return;
     const draw = () => {
       const open = box.dataset.open === 'yes';
@@ -61,7 +64,7 @@
 
   // ---------- the guide ----------
   guide.classList.add('live');
-  const boxes = [...guide.querySelectorAll('input[type=checkbox]')], cards = (kind) => [...guide.querySelectorAll(`[data-rank=${kind}] > .card`)];
+  const boxes = [...guide.querySelectorAll('input[type=checkbox]')], cards = (kind) => [...guide.querySelectorAll(`[data-rank=${kind}] > *`)];
   boxes.forEach((b) => { b.checked = chosen[b.name].includes(b.value); });
   const fits = (e) => weight(e) > 0 || !chosen.org.length;
   const show = () => {
@@ -84,10 +87,11 @@
       e.hidden = !who.length;
       p.textContent = p.dataset.form.replace('{names}', few(who));
     });
-    guide.querySelectorAll('.cards[data-rank]').forEach((box) => limit(box, [...box.children].filter((e) => box.dataset.rank === 'groups' ? fits(e) : users(e.dataset.way).length)));
+    guide.querySelectorAll('[data-rank=groups],[data-rank=ways]').forEach((box) => limit(box, [...box.children].filter((e) => box.dataset.rank === 'groups' ? fits(e) : users(e.dataset.way).length)));
     const uses = guide.querySelector('#s1 details');
     if (uses && chosen.use.length) uses.open = true;
     lists();
+    document.dispatchEvent(new CustomEvent('groups', { detail: mine.map((e) => e.dataset.name) }));
   };
   boxes.forEach((b) => b.addEventListener('change', () => { chosen[b.name] = boxes.filter((x) => x.name === b.name && x.checked).map((x) => x.value); keep(); show(); }));
   const go = (move) => {

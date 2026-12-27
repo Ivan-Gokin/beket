@@ -100,10 +100,10 @@ def test_nothing_unapproved_gets_to_the_guide(full):
     pages = build(store, folder)
     assert not {"names.html", "tools.html", "watch.html"} & set(pages) and "start.html" in pages
     start = pages["start.html"]
-    assert "UAC-0050" in start and "Sandworm" not in start and "Remcos" not in start and yaml.safe_load((folder / "ways.yaml").read_text("utf-8"))[0]["signs"]["uk"] not in start
+    assert "UAC-0050" in start and "Sandworm" not in start and 'id="toolset"' not in start and yaml.safe_load((folder / "ways.yaml").read_text("utf-8"))[0]["signs"]["uk"] not in start
     (folder / "my_site.yaml").write_text("pages: {watch: 2026-12-27, tools: 2026-12-27}", "utf-8")
     pages = build(store, folder)
-    assert "names.html" not in pages and "Remcos" in pages["start.html"] and "Sandworm" not in pages["start.html"] + pages["tools.html"]
+    assert "names.html" not in pages and 'id="toolset"' in pages["start.html"] and "Sandworm" not in pages["start.html"] + pages["tools.html"]
     assert "UAC-0050" in pages["tools.html"] and pages["watch.html"].count("<tr data-family") == 2
 
 
@@ -115,7 +115,7 @@ def test_other_peoples_words_stay_text(full):
 def test_the_guide_in_both_languages(full):
     pages = build(*full, True)
     uk, en = pages["start.html"], pages["en/start.html"]
-    assert uk.count('class="card') == en.count('class="card') > 40 and uk.count('type="checkbox"') == en.count('type="checkbox"') > 18
+    assert uk.count('class="card') == en.count('class="card') > 15 and uk.count("<tr data-name") == en.count("<tr data-name") > 20 and uk.count('type="checkbox"') == en.count('type="checkbox"') > 18
     assert not re.search(r"[\u0400-\u04ff]", re.sub(r'<ul class="lines" data-rank.*?</ul>|УКР', "", en, flags=re.S))       # titles of reports stay as they are
     assert 'class="tabs' in pages["names.html"] and 'class="tabs' not in uk
 

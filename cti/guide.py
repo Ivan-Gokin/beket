@@ -2,11 +2,12 @@
 
 Everything stands in the page as plain text. site/profile.js sorts it for the organisation the reader chose, in the reader's browser; nothing is sent anywhere."""
 import html
+import json
 import re
 from datetime import timedelta
 from urllib.parse import urlsplit
 
-from . import topics
+from . import topics, ttps
 from .landscape import _fold
 
 FLAWS = "GIR-2"
@@ -28,6 +29,10 @@ class Guide:
             for tool in r["tools"] if len(r["groups"]) == 1 and r["groups"][0] in shown else ():
                 if _fold(tool) in names:
                     self.users.setdefault(names[_fold(tool)], {})[r["groups"][0]] = r["url"]
+        self.attack, self.heat = ttps.Attack(folder), []
+        if self.page_ok("watch"):       # the stored history, with what is known today
+            self.heat = [r for r in ttps.merged(ttps.saved(self.store), ttps.evidence(self.rows, self.attack), {r["url"] for r in self.rows if r.get("ttps")}) if r["group"] in shown and r["technique"] in self.attack.techniques]
+        self.heated = {r["group"] for r in self.heat}
         self.campaigns = [c for c in self.land.campaigns(self.mine) if c["group"] in shown and c["seen"] >= (self.now - timedelta(days=365)).date().isoformat()]
         if unknown := {w for g in self.table for w in g["ways"]} - {w["key"] for w in self.base.ways}:
             raise SystemExit(f"landscape.yaml: {', '.join(sorted(unknown))} is not in ways.yaml")
@@ -41,11 +46,11 @@ class Guide:
 
     def shelf(self):
         """The pages of the knowledge base that have something to show."""
-        there = {"names": self.directory, "tools": self.page_ok("tools"), "watch": self.rules, "links": self.links, "reports": self.reports}
+        there = {"techniques": self.heat, "names": self.directory, "tools": self.page_ok("tools"), "watch": self.rules, "links": self.links, "reports": self.reports}
         return [page for page, content in there.items() if content]
 
     def guide_pages(self):
-        return {"start": self.start() if self.table else "", "campaigns": self.campaign_page() if self.campaigns else "", "names": self.names_page() if self.directory else "", "tools": self.tools_page() if self.page_ok("tools") else "",
+        return {"start": self.start() if self.table else "", "campaigns": self.campaign_page() if self.campaigns else "", "techniques": self.techniques_page() if self.heat else "", "names": self.names_page() if self.directory else "", "tools": self.tools_page() if self.page_ok("tools") else "",
                 "watch": self.watch_page() if self.rules else ""}
 
     # ---------- marks that profile.js sorts by ----------
@@ -74,18 +79,11 @@ class Guide:
     # ---------- the guide ----------
 
     def start(self):
-        names = {g["group"]: _(self.name(g["group"])) for g in self.table}
         box = lambda group, key, text: f'<label><input type="checkbox" name="{group}" value="{key}"> {_(text)}</label>'
         orgs = "".join(box("org", k, self.say(v)) for k, v in self.land.sectors.items() if k != "any")
         uses = "".join(box("use", key, self.say(name)) for key, name in self.needs.keys.items())
         steps = "".join(f'<li><a href="#s{k}" data-step="{k}"><b>{k}</b> {self.t(f"step-{k}")}</a></li>' for k in (1, 2, 3, 4))
         turn = lambda k: '<p class="turn">' + (f'<a href="#s{k - 1}" data-step="{k - 1}">{self.t("back")}</a>' if k > 1 else "") + (f'<a class="go" href="#s{k + 1}" data-step="{k + 1}">{self.t("next")}: {self.t(f"step-{k + 1}")}</a>' if k < 4 else "") + "</p>"
-        groups = ""
-        for g in sorted(self.table, key=lambda g: (g["most_active"], g["last"]), reverse=True):
-            groups += f'''<article class="card" data-name="{names[g['group']]}" data-via="{' '.join(g['hits'])}" data-ways="{' '.join(g['ways'])}">
-<h3>{"★ " if g["most_active"] else ""}{names[g["group"]]}</h3><p>{_(self.say(g["path"])) or self.t('not-described-yet')}</p>
-<p class="s">{self.t('last-report')}: <a href="{_url(g['last_url'])}">{self.day(g['last'])}</a></p></article>
-'''
         body = self.top(self.t("start-title"), self.t("start-intro"))
         body += f'''<div class="w guide" id="guide" {self.badges()} data-nobody-words="{self.t("nobody-chosen")}">
 <ol class="steps">{steps}</ol>
@@ -93,9 +91,9 @@ class Guide:
 <details class="fold"><summary>{self.t("ask-use")}</summary><p class="text">{self.t("ask-use-note")}</p><div class="boxes">{uses}</div></details>
 <p class="s">{self.t("stays-here")}</p>{turn(1)}</section>
 <section id="s2" class="step"><h2>{self.t("step-2")}</h2><p class="text sum" id="sum2" data-named="{self.t("sum-named")}" data-none="{self.t("sum-none")}" data-any="{self.t("sum-any")}"></p>
-<div class="cards" data-rank="groups" data-most="6">
-{groups}</div>{self.more()}<p class="text">{self.t("groups-more")} <a href="{self.link("groups")}">{self.t("threat-landscape")}</a></p>{turn(2)}</section>
-<section id="s3" class="step"><h2>{self.t("step-3")}</h2>{self._ways() if self.page_ok("watch") else f'<p class="text">{self.t("watch-later")}</p>'}{self._tools_seen() if self.page_ok("tools") else ""}{self._flaws()}{turn(3)}</section>
+<table class="t"><thead><tr>{self.group_head()}</tr></thead><tbody data-rank="groups" data-most="6">
+{self.group_rows()}</tbody></table>{self.more()}{self.known()}{turn(2)}</section>
+<section id="s3" class="step"><h2>{self.t("step-3")}</h2>{self.heatmap() + self.known() if self.heat else ""}{f'<details class="fold"{"" if self.heat else " open"}><summary>{self.t("ways-plain")}</summary>{self._ways()}</details>' if self.page_ok("watch") else f'<p class="text">{self.t("watch-later")}</p>'}{self._tools_seen() if self.page_ok("tools") else ""}{self._flaws()}{turn(3)}</section>
 <section id="s4" class="step"><h2>{self.t("step-4")}</h2><p class="text">{self.t("reports-note")}</p>{self._reports()}
 <p class="text"><button type="button" class="link" id="copy" data-done="{self.t("copied")}" hidden>{self.t("copy-link")}</button></p>{turn(4)}</section>
 </div>
@@ -142,9 +140,43 @@ class Guide:
 
     def _reports(self):
         since = (self.now - timedelta(days=365)).date().isoformat()        # an old report that names your field shouldn't stand above this week's
-        rows = "".join(f'<li{self.tags(u)}>{self.day(d)} <a href="{_url(u)}">{_(self.title(t, u))}</a> <span class="s in">{_(self.by(s))}</span></li>\n' for d, s, t, u, _g in self.covered if d >= since)
-        brief = f'<p><a class="go" href="{self.link(self.newest())}">{self.t("read-the-brief")}</a></p>' if self.briefs else ""
-        return f'{brief}<ul class="lines" data-rank data-most="10" data-mine>{rows}</ul>{self.more()}<p class="text"><a href="{self.link("archive")}">{self.t("archive")}</a></p>'
+        out = f'<p><a class="go" href="{self.link(self.newest())}">{self.t("read-the-brief")}</a></p>' if self.briefs else ""
+        for need in self.needs.girs:
+            rows = "".join(f'<li{self.tags(u, t)}>{self.day(d)} <a href="{_url(u)}">{_(self.title(t, u))}</a> <span class="s in">{_(self.by(s))}</span></li>\n' for d, s, t, u, gir in self.covered if gir == need["id"] and d >= since)
+            if rows:
+                out += f'<h3 class="part">{need["id"]}: {_(self.say(need["name"]))}</h3><p class="text">{_(self.say(need["question"]))}</p><ul class="lines" data-rank data-most="5" data-mine>{rows}</ul>{self.more()}'
+        return out + f'<p class="text"><a href="{self.link("archive")}">{self.t("archive")}</a></p>'
+
+    # ---------- the heat map ----------
+
+    def known(self):
+        """What such a list can and can't tell."""
+        return f'<details class="note known"><summary>{self.t("known")}</summary>{"".join(f"<p>{self.t(k)}</p>" for k in ("known-gaps", "known-others", "known-nobody", "known-use"))}</details>'
+
+    def heatmap(self):
+        """Tactics are the rows, because fifteen columns fit no screen. heat.js counts the cells again for the groups chosen."""
+        names, rows = sorted({self.name(r["group"]) for r in self.heat}, key=str.casefold), ""
+        at = {n: k for k, n in enumerate(names)}
+        by = {}
+        for r in self.heat:
+            by.setdefault(r["technique"], set()).add(r["group"])
+        for tactic, name in self.attack.tactics.items():
+            mine = sorted((t for t in by if self.attack.tactic(t) == tactic), key=lambda t: (-len(by[t]), t))
+            cells = "".join(f'<button type="button" class="cell" data-t="{t}" data-name="{_(self.attack.name(t))}" data-hunt="{self.base.techniques.hunt.get(t, "")}" data-level="{min(4, len(by[t]))}" aria-expanded="false"><span>{_(self.attack.name(t))}</span> <i>{len(by[t])}</i></button>' for t in mine)
+            rows += f'<div class="row"><b>{_(name[self.lang])}</b><div class="cells">{cells}</div></div>\n' if cells else ""
+        proof = {"version": self.attack.version, "groups": names, "rows": [[at[self.name(r["group"])], r["technique"], r["seen"], r["url"], self.say(r["title"]) or self.by(r["source"]), r["words"]] for r in self.heat]}
+        option = "".join(f'<option value="{k}">{_(n)}</option>' for k, n in enumerate(names))
+        return f'''<p class="text">{self.t("heat-note")}</p><div class="tools heat-tools"><label for="who">{self.t("heat-whose")}<select id="who"><option value="all">{self.t("heat-all")}</option>{option}</select></label><button type="button" class="link" id="layer">{self.t("heat-layer")}</button></div>
+<p class="s" id="heat-form">{self.t("heat-many")}</p>
+<div id="heat" data-one="{self.t("heat-one")}" data-many="{self.t("heat-many")}" data-about="{re.sub("<[^>]+>", "", self.t("known"))}">
+{rows}</div><div id="proof" class="note" data-stated="{self.t("heat-stated")}" data-hunt="{self.t("heat-hunt")}" hidden></div><p id="heat-empty" class="text" hidden>{self.t("heat-empty")}</p>
+<script type="application/json" id="evidence">{json.dumps(proof, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")}</script>
+'''
+
+    def techniques_page(self):
+        up = "../" if self.lang == "en" else ""
+        body = self.top(self.t("techniques-title"), self.t("techniques-intro")) + f'<section class="w">{self.heatmap()}{self.known()}<p class="s"><a href="{up}data/techniques.csv">{self.t("heat-csv")}</a></p></section>\n'
+        return self.shell("techniques", self.t("techniques-title"), body)
 
     # ---------- campaigns ----------
 
@@ -163,12 +195,12 @@ class Guide:
             own = sorted({s for r in c["reports"] for s in r.get("sectors") or []})
             sources = "".join(f'<li>{self.day(r["date"])} <a href="{_url(r["url"])}">{_(self.say(r["title"]) or self.by(self.source(r)))}</a></li>' for r in c["reports"])
             cards += f'''<li class="card"{f' data-own="{" ".join(own)}"' if own else ""} data-via="{" ".join(g["hits"])}"><h3>{_(self.name(c["group"]))}</h3>
-<p class="s">{when}{f' <span class="tag on" data-day="{c["seen"]}">{self.t("campaign-now")}</span>' if c["seen"] >= month else ""}</p><p>{_(_cap(what))}</p>
+<p class="s">{when}{f' <span class="tag on" data-day="{c["seen"]}" data-days="30">{self.t("campaign-now")}</span>' if c["seen"] >= month else ""}</p><p>{_(_cap(what))}</p>
 <details><summary>{self.t("details")}</summary><p class="s"><b>{self.t("goes-after")}:</b> {_(whom) or self.t("not-known")}</p>{f'<p class="s"><b>{self.t("how-it-gets-in")}:</b> {_(how)}</p>' if how else ""}{f'<p class="s"><b>{self.t("base-tools")}:</b> {", ".join(map(linked, tools))}</p>' if tools else ""}
 <ul class="s">{sources}</ul><p class="s"><a href="{self.link("groups")}?find={_(self.name(c["group"]))}">{self.t("names-here")}</a></p></details></li>
 '''
         body = self.top(self.t("campaigns-title"), self.t("campaigns-intro")) + f'''<section class="w">{self.for_you("for-you-campaigns")}<ul class="cards" data-rank data-most="12">
-{cards}</ul>{self.more()}<p class="s text">{self.t("campaigns-note")}</p></section>
+{cards}</ul>{self.more()}<p class="s text">{self.t("campaigns-note")}</p>{self.known()}</section>
 '''
         return self.shell("campaigns", self.t("campaigns-title"), body)
 

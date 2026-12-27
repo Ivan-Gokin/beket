@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from . import girs, knowledge, landscape, parse, relations, reports, team, topics
+from . import girs, knowledge, landscape, parse, relations, reports, team, topics, ttps
 from .content import PLACE
 from .extract import extract
 from .fetch import FetchError, Response, fetch, host_allowed
@@ -333,10 +333,12 @@ def _build(store, state, active, feeds, fresh, articles, get_epss, ignore, run_i
         for number, group in rules.aliases_to_check(text):
             state.setdefault("aliases", {}).setdefault(number, {"group": group, "url": url, "run": run_id})
 
+    techniques = team.Techniques()
+
     def attack(url, title, text, when, source_id):
         if not host_allowed(url, PLACE.hosts) and (seen := land.read(title, text, False)):        # the national team has its own table
             attacks.append({"id": parse.item_id(url), "date": (when or now).date().isoformat(), "source": source_id, "url": url, "title": title,
-                            "groups": seen[0], "tools": seen[1], "run": run_id, "possible": linked.possible(text), "sectors": knowledge.sectors_in(title, text)})
+                            "groups": seen[0], "tools": seen[1], "run": run_id, "possible": linked.possible(text), "sectors": knowledge.sectors_in(title, text), "ttps": ttps.of_text(title, text, techniques) if len(seen[0]) == 1 else {}})
 
     for r in added:
         text = reports.text_of(r)

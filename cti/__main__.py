@@ -9,7 +9,7 @@ from pathlib import Path
 
 import httpx
 
-from . import brief, cleanup, deliver, girs, knowledge, landscape, language, parse, pipeline, relations, reports, site, sources as catalog, team, topics
+from . import brief, cleanup, deliver, girs, knowledge, landscape, language, parse, pipeline, relations, reports, site, sources as catalog, team, topics, ttps
 from .content import PLACE
 from .fetch import FetchError, fetch, make_client
 from .sources import load_config
@@ -110,6 +110,7 @@ def write_landscape(store, now):
     store.put(landscape.TABLE, land.sheet(attacks, now).encode())
     store.put(landscape.LIST, land.compact(attacks, now).encode())
     store.put(relations.TABLE, links.sheet().encode())
+    ttps.update(store, attacks, ttps.Attack(), now.date().isoformat())
     described = [{**r, "techniques": f["techniques"], "groups": (f["read"] or ([],))[0], "people": f["people"], "cves": f["cves"]}
                  for r in reports_ for f in [team.facts(r, land, techniques, links)]]
     return land, attacks, links, described
@@ -172,6 +173,9 @@ def cmd_config(args):
     team.Techniques()
     site.settings()
     site.load_texts()
+    known = ttps.Attack().techniques
+    if unknown := {t for r in landscape.load_config()[0] for t in r["ttps"]} - set(known):
+        raise SystemExit(f"landscape.yaml: {', '.join(sorted(unknown))} is not in attack.yaml")
     print(f"The content is fine: {len(load_config()[0])} sources in use")
 
 

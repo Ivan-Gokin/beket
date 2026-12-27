@@ -45,7 +45,7 @@ def load_config(folder=CONTENT):
         for r in data.get("reports") or []:
             if not isinstance(r, dict) or not {"date", "source", "url", "groups"} <= set(r) or not isinstance(r["date"], date) or not isinstance(r.get("until", r["date"]), date) or not str(r["url"]).startswith("https://"):
                 raise SystemExit(f"{name}: a report needs a date, source, https url and groups; until is a date too: {r}")
-            reports.append({"id": item_id(r["url"]), "date": r["date"].isoformat(), "source": r["source"], "url": r["url"], "title": r.get("title", ""),
+            reports.append({"id": item_id(r["url"]), "date": r["date"].isoformat(), "source": r["source"], "url": r["url"], "title": r.get("title", ""), "ttps": {t: "" for t in r.get("ttps") or []},
                             "groups": r["groups"] or [], "tools": r.get("tools") or [], "run": "", "until": r.get("until", r["date"]).isoformat(), "new": r.get("new", "")})
         for g in data.get("groups") or []:
             if not isinstance(g, dict) or not g.get("name") or g.get("aim", "unclear") not in AIMS:
@@ -155,7 +155,7 @@ class Landscape:
         merged = {r["id"]: r for r in self.start}
         for r in [*saved(store), *team]:
             known = merged.get(r["id"])
-            merged[r["id"]] = {**known, "tools": [*known["tools"], *r["tools"]]} if known else r
+            merged[r["id"]] = {**known, "tools": [*known["tools"], *r["tools"]], "ttps": {**(known.get("ttps") or {}), **(r.get("ttps") or {})}, "sectors": r.get("sectors") or []} if known else r
         out = []
         for r in merged.values():
             groups = {name for g in r["groups"] for name in (self.rules.groups_in(g) or {g: 0})}

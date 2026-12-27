@@ -328,14 +328,23 @@ It starts from the reader, in four steps:
 
 1. **Who you are:** the field, and what the organisation runs.
 2. **Who attacks you:** groups that reports tie to that field, then those that attack anyone.
-3. **What to watch for:** the ways in of those groups, their common tools, how to find both, and exploited flaws in what the reader runs.
-4. **Reports for you:** reports of the last 12 months, sorted. First come those that name the field, then those on groups that go after it. The weekly brief is sorted the same way.
+3. **What to watch for:** a heat map of the techniques of those groups, the same in plain words, their common tools, and exploited flaws in what the reader runs.
+4. **Reports for you:** reports of the last 12 months, by requirement (GIR). In each, first come those that name the field, then those on groups that go after it. The weekly brief is sorted the same way.
 
 The answers stay in the reader's browser. "Copy a link with my choice" puts them into the address, so a colleague can open the same view.
 
 **Campaigns** need no upkeep. The program puts them together from the reports of the last 12 months on approved groups: attacks of one group within 45 days of each other, or within 180 days if the reports name the same tool. A report on three or more groups adds to a campaign but never starts one. The three numbers are at the top of `cti/landscape.py`.
 
-**The knowledge base** has five parts: names of all groups, common tools, detection rules, links between groups, and CERT-UA's reports.
+**Techniques** are kept as a history in `landscape/techniques.csv` in the data: one row for a group, a technique and a report, with the date of the attacks, the words it rests on, the address of the report, and the day it was recorded. Rows are never dropped. While a report is still known, a better rule corrects its rows.
+
+- Techniques come from the numbers a report states itself, and from the word rules in `content/ttps.yaml`. A report on several groups counts for none of them, because it doesn't say who did what.
+- To add some by hand, give a report in `content/my_landscape.yaml` a list: `ttps: [T1566.001, T1204.002]`.
+- The heat map downloads as a layer for ATT&CK Navigator.
+- Names and tactics are in `content/attack.yaml`, from ATT&CK 20.2.
+
+**What the lists can't tell** stands on every page that shows them: these are known knowns, only what someone noticed, described and published. The list is not exhaustive. It can start a threat model, but a missing technique proves nothing.
+
+**The knowledge base** has six parts: techniques, names of all groups, common tools, detection rules, links between groups, and CERT-UA's reports.
 
 | Part | Where it comes from |
 | --- | --- |
@@ -393,6 +402,7 @@ Each run loads the `data` branch and saves it at the end. If you add a report wh
 | `brief/links.csv` | Every report a brief ever linked to: date, requirement, source, title and address |
 | `brief/<run>.*.md` | Every brief in both languages, and its check list |
 | `landscape/`, `cert_ua/` | Who attacks Ukraine, and CERT-UA's reports, see above |
+| `landscape/techniques.csv` | The history of techniques: group, technique, date, words, report. Kept forever |
 | `reference/groups.json`, `reference/rules.json` | The last good copies of the group names, and of the links to detection rules |
 | `state/state.json` | What has been seen, and feed health |
 

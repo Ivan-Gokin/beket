@@ -19,6 +19,7 @@ from .fetch import FetchError, fetch
 from .girs import CVE, PEOPLE
 from .knowledge import sectors_in
 from .landscape import INDICATORS, _cell
+from .ttps import of_line
 
 KEY, TABLE = f"{PLACE.folder}/reports.jsonl", f"{PLACE.folder}/reports.csv"
 BIGGEST = 60_000_000            # screenshots are embedded in the page
@@ -217,5 +218,5 @@ def for_landscape(rows, land, links, techniques):
         if seen := known["read"]:
             out.append({"id": parse.item_id(r["url"]), "date": r["date"], "source": PLACE.team, "url": r["url"], "title": r["title"],
                         "groups": seen[0], "tools": seen[1], "run": r["run"],
-                        "possible": known["possible"], "sectors": known.get("sectors") or []})
+                        "possible": known["possible"], "sectors": known.get("sectors") or [], "ttps": of_line(known["line"])})
     return out

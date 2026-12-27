@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 
 import yaml
 
-from . import girs, guide, knowledge, landscape, language, relations, team
+from . import girs, guide, knowledge, landscape, language, relations, team, ttps
 from .content import CONTENT, ENGINE, PLACE, read
 from .guide import _, _cap, _host, _many, _url
 
@@ -248,6 +248,7 @@ class Site(guide.Guide):
 <footer><div class="w"><span>{self.t('public-sources-only')} {self.t('newest-report')}: {self.day(newest)}</span>
 <a href="{self.link('index')}#how">{self.t('how-link')}</a>{archive}
 <a href="{up}data/groups.csv">{self.t('groups-csv')}</a><a href="{up}data/links.csv">{self.t('links-csv')}</a><a href="{up}data/landscape.json">JSON</a><a href="feed.xml">RSS</a></div></footer>
+<script src="{up}heat.js"></script>
 <script src="{up}profile.js"></script>
 <script src="{up}app.js"></script>
 </body>
@@ -307,8 +308,9 @@ class Site(guide.Guide):
 '''
         return self.shell("index", self.set["name"][self.lang], body, hot=True)
 
-    def groups(self):
-        here, rows = [g["family"] for g in self.table], ""
+    def group_rows(self):
+        """One table row a group, for the landscape and for the guide."""
+        rows = ""
         for g in self.table:
             nums = [n for n in g["numbers"] if n != g["group"]]
             fresh = g["fresh"][0] if g["fresh"] else None
@@ -319,27 +321,34 @@ class Site(guide.Guide):
             goal = _cap(", ".join(self.say(x) for x in g["goal"].split(", "))) if g["goal"] else self.t('not-known')
             tags = (f'<span class="tag on" data-day="{g["seen"]}">{self.t('active-this-week')}</span>' if g["week"] else "") + (f'<span class="tag" data-day="{fresh["date"]}">{self.t('new-ttp')}</span>' if g["new_ttp"] else "")
             new = f'<span class="s"><b>{self.t('new')}:</b> <a href="{_url(fresh["url"])}">{_(self.say(fresh["what"]))}</a></span>' if fresh and g["new_ttp"] else ""
-            rows += f'''<tr data-name="{_(self.name(g['group']))}" data-family="{g['family']}" data-hits="{' '.join(g['hits'])}" data-seen="{g['seen']}" data-also="{_(' '.join(sorted(self.also.get(g['group'], []))))}">
+            rows += f'''<tr data-name="{_(self.name(g['group']))}" data-family="{g['family']}" data-hits="{' '.join(g['hits'])}" data-via="{' '.join(g['hits'])}" data-ways="{' '.join(g['ways'])}" data-seen="{g['seen']}" data-also="{_(' '.join(sorted(self.also.get(g['group'], []))))}">
 <th scope="row"><b>{"★ " if g["most_active"] else ""}{_(self.name(g["group"]))}</b><span class="s">{_(', '.join(nums))}</span>{tags}</th>
-<td data-l="{self.t('how-it-gets-in')}">{_(self.say(g["path"])) or self.t('not-described-yet')}{new}{f'<details><summary>{self.t('tools')}: {len(g["tools"])}</summary>{tools}</details>' if tools else ""}</td>
+<td data-l="{self.t('how-it-gets-in')}">{_(self.say(g["path"])) or self.t('not-described-yet')}{new}{f'<details><summary>{self.t('tools')}: {len(g["tools"])}</summary>{tools}</details>' if tools else ""}{f'<a class="s" href="{self.link("techniques")}?who={_(self.name(g["group"]))}">{self.t("base-techniques")}</a>' if g["group"] in self.heated else ""}</td>
 <td data-l="{self.t('goes-after')}"><b class="own" hidden>{self.t('names-your-type')}</b>{_(', '.join(self.say(self.land.sectors[h]) for h in g["hits"]))}{self.t('probably') if g["probably"] else ""}<span class="s">{self.t('wants')}: {_(goal)}</span></td>
 <td data-l="{self.t('who-is-behind-it')}">{who}</td>
 <td data-l="{self.t('last-report')}"><a href="{_url(g['last_url'])}">{self.day(g['last'])}</a><span class="s">{_(self.by(self.source(last)))}{f'; {self.t('attacks-until')} {self.day(g["seen"])}' if g["seen"] != g["last"] else ""}</span>{f'<span class="warn">{_(self.say(g["warn"]))}</span>' if g["warn"] else ""}</td></tr>
 '''
+        return rows
+
+    def group_head(self):
+        return ''.join(f'<th scope="col" style="width:{w}">{t}</th>' for w, t in (("19%", self.t('group')), ("34%", self.t('how-it-gets-in')), ("20%", self.t('goes-after')), ("14%", self.t('who-is-behind-it')), ("13%", self.t('last-report'))))
+
+    def groups(self):
+        here, rows = [g["family"] for g in self.table], self.group_rows()
         option = lambda k, t: f'<option value="{k}">{_(t)}</option>'
         orgs = option("all", self.t('all-groups')) + option("any", self.t('typical-organisation')) + "".join(option(k, self.say(v)) for k, v in self.land.sectors.items() if k != "any")
         fams = option("all", self.t('anyone')) + "".join(option(k, f"{self.say(v)} ({here.count(k)})") for k, v in self.land.clusters.families.items() if k in here)
         when = "".join(f'<button type="button" data-days="{d}" aria-pressed="{str(d > 9999).lower()}">{t} <span></span></button>' for d, t in ((99999, self.t('any-time')), (7, self.t('last-week')), (30, self.t('last-30-days'))))
         reset = lambda t: f'<button type="button" class="link reset">{t}</button>'
         body = self.top(self.t('threat-landscape'), self.t('landscape-intro'))
-        body += f'''<section class="w">{self.made()}<div class="tools"><label for="org">{self.t('your-organisation')}<select id="org">{orgs}</select></label>
+        body += f'''<section class="w">{self.made()}{self.known()}<div class="tools"><label for="org">{self.t('your-organisation')}<select id="org">{orgs}</select></label>
 <label for="by">{self.t('who-is-behind-it')}<select id="by">{fams}</select></label>
 <div class="when" role="group" aria-label="{self.t('when-it-was-last-seen')}">{when}</div>
 <label for="find">{self.t('find-group')}<input id="find" type="search" placeholder="{self.example("groups")}"></label>
 <span class="count" id="count" aria-live="polite" data-form="{self.t('n-of-all-groups')}"></span></div>
 <p class="text" id="typical" hidden>{self.t('typical-note')}</p>
 <p class="text" id="chosen" hidden>{self.t('chosen-note')}</p>
-<table class="t" id="list"><thead><tr>{''.join(f'<th scope="col" style="width:{w}">{t}</th>' for w, t in (("19%", self.t('group')), ("34%", self.t('how-it-gets-in')), ("20%", self.t('goes-after')), ("14%", self.t('who-is-behind-it')), ("13%", self.t('last-report'))))}</tr></thead>
+<table class="t" id="list"><thead><tr>{self.group_head()}</tr></thead>
 <tbody>
 {rows}</tbody></table>
 <p class="text" id="quiet" hidden>{self.t('quiet-period')} {reset(self.t('show-all-groups'))}</p>
@@ -429,6 +438,8 @@ class Site(guide.Guide):
         released = not self.preview
         out["data/groups.csv"] = self.land.sheet(self.rows, self.now, released)
         out["data/links.csv"] = self._link_sheet()
+        if self.heat:
+            out["data/techniques.csv"] = ttps.sheet(self.heat)
         out["data/landscape.json"] = self.land.compact(self.rows, self.now, released, older=self.older, elsewhere=self.elsewhere)
         out[".nojekyll"] = ""
         out["robots.txt"] = "User-agent: *\n" + ("Disallow: /\n" if self.preview else "Allow: /\n")

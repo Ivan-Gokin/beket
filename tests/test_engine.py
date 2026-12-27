@@ -30,7 +30,7 @@ def test_every_text_is_there_in_both_languages_and_used():
     source = "".join((content.ENGINE / "cti" / f"{n}.py").read_text("utf-8") for n in ("site", "guide"))
     used = set(re.findall(r"self\.t\([\"']([\w-]+)[\"'][,)]", source)) | {"aim-" + a for a in site.AIMS} | {"sure-" + s for s in ("high", "medium", "low")} \
         | {"link " + k for k in relations.KINDS if k != "none"} | {"name", "language", "site-readme", "for-you-brief", "for-you-campaigns", "stage-in", "stage-after"} \
-        | {f"step-{k}" for k in (1, 2, 3, 4)} | {"base-" + p for p in ("names", "tools", "watch", "links", "reports")} | {"level-" + x for x in knowledge.LEVELS}
+        | {f"step-{k}" for k in (1, 2, 3, 4)} | {"base-" + p for p in ("names", "tools", "watch", "links", "reports", "techniques")} | {"known-gaps", "known-others", "known-nobody", "known-use"} | {"level-" + x for x in knowledge.LEVELS}
     assert used == set(texts)
     same = {"new-ttp", "base-reports"} & set(texts)
     for key, text in texts.items():
@@ -71,6 +71,7 @@ team: {name: CERT-FD, about: Its own API, language: en, hosts: [cert.fd.example]
 """)
     shared = content.CONTENT
     put("rules.yaml", re.sub(r"Ukrain", "Freedoni", (shared / "rules.yaml").read_text("utf-8")))
+    put("attack.yaml", (shared / "attack.yaml").read_text("utf-8"))
     put("ttps.yaml", (shared / "ttps.yaml").read_text("utf-8"))
     put("girs.yaml", """- {id: GIR-1, name: Attacks here, question: "Who attacks us?", parts: [{id: EEI-1.1, question: "Which groups?", answer: groups}]}
 - {id: GIR-2, name: Flaws, question: "What to patch?", parts: [{id: EEI-2.1, question: "Exploited?", answer: kev}]}
