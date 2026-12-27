@@ -153,3 +153,16 @@
 "What to update first, and where to add protection until then.": "Що оновити насамперед і де до того додати захист."
 "What to detect or harden before it gets here.": "Що навчитися виявляти або посилити, перш ніж це дійде сюди."
 "mentions a public exploit": "згадано публічний експлойт"
+"ESET found GIFTEDCROOK in Gorbag's attacks and says CERT-UA attributes it to UAC-0226. ESET doesn't call them one group": "ESET знайшла GIFTEDCROOK в атаках Gorbag і зазначає, що CERT-UA приписує його UAC-0226. Однією групою ESET їх не називає"
+
+# Who is behind a cluster
+"Russian military intelligence (GRU)": "Воєнна розвідка РФ (ГРУ)"
+"FSB": "ФСБ"
+"Russian foreign intelligence (SVR)": "Зовнішня розвідка РФ (СЗР)"
+"Belarus": "Білорусь"
+"Security bodies in occupied Luhansk": "Окупаційні органи безпеки Луганщини"
+"Mercenaries": "Найманці"
+"Crime, sometimes with espionage": "Кіберзлочинність, часом зі шпигунством"
+"Groups that act in public": "Публічні групи"
+"Other states": "Інші держави"
+"Nobody named": "Нікого не названо"

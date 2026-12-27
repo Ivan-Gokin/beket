@@ -20,6 +20,7 @@ A new copy collects nothing until you switch it on. Updates won't touch your own
 - `config/my_groups.yaml`: group names you want to add or correct
 - `config/my_landscape.yaml`: your corrections to who attacks Ukraine
 - `config/my_relations.yaml`: your own links between groups
+- `config/my_clusters.yaml`: your corrections to CERT-UA's clusters
 - `config/my_girs.yaml`: your wording of the requirements, and your products
 - `config/my_uk.yaml`: your own Ukrainian wording
 - `config/my_settings.yaml`: how long data is kept, and the language of the brief you receive
@@ -184,6 +185,14 @@ A filter for banks shows the groups with `finance` first, then those with `any`.
 **New TTP** appears for a week when a group does something it wasn't known for. The pipeline sets it by itself when a report names a tool that the group never used before. You can write it yourself with `new:` on a report.
 
 `landscape/landscape.json` holds all of this in one small file (about 30 KB), rebuilt on every run. The site and anyone who reuses the data read that file.
+
+### Clusters
+
+`config/clusters.yaml` holds 71 UAC numbers in 62 clusters, from the owner's handbook. It does three things:
+
+- **Sorts the groups by who is behind them:** the GRU, the FSB, crime and so on, with how sure the sources are. The older clusters that no report in the list covers appear there too.
+- **Teaches the pipeline the names of their tools,** so it finds them in vendor reports.
+- **Points at possible links.** If a report on one group, or on nobody in particular, names a tool known from a single other cluster, the pair goes on your private check list. Tools that anyone can get never count. A match is a hint, not proof, so nothing is linked until you add it to `config/my_relations.yaml`. To stop a pair from coming back, reject it there with `link: none`.
 
 ### Approve before you release
 

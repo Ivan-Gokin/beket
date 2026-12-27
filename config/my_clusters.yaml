@@ -1,0 +1,4 @@
+# Your own corrections to CERT-UA's clusters. The original repo never changes this file, and it can stay empty.
+# Name the first number and give only what changes. "reviewed" is the day you approved it:
+# clusters:
+#   - {uac: [UAC-0063], sure: high, reviewed: 2026-12-27}

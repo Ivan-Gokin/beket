@@ -89,7 +89,7 @@ def write_landscape(store, now):
     if reports_:
         store.put(certua.TABLE, certua.sheet(reports_, land, techniques).encode())
     attacks = land.rows(store, certua.for_landscape(reports_, land, links))
-    store.put(landscape.PAGE, (land.page(attacks, now, brief.escape) + links.page(attacks, brief.escape)).encode())
+    store.put(landscape.PAGE, (land.page(attacks, now, brief.escape, links.known) + links.page(attacks, brief.escape)).encode())
     store.put(landscape.TABLE, land.sheet(attacks, now).encode())
     store.put(landscape.LIST, land.compact(attacks, now).encode())
     store.put(relations.TABLE, links.sheet().encode())

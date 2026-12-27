@@ -28,6 +28,8 @@
 - {from: Turla, link: uses tools of, to: "Storm-1837 (Flying Yeti)", sure: medium, by: Microsoft, date: 2024-12-11, note: "January 2024. Microsoft calls it likely, from timing, and didn't see it directly", url: *ms}
 - {from: Gamaredon Group, link: passes access to, to: "InvisiMole (Storm-0593)", by: ESET, date: 2020-06, note: "ESET: in February 2020 Gamaredon's downloader brought in InvisiMole on a few victims' machines. Microsoft: access to 34 Ukrainian devices appears to have been handed over in June and July 2023. ESET treats InvisiMole as a separate espionage group, Microsoft as criminals", url: "https://web-assets.esetstatic.com/blog/2020/06/ESET_InvisiMole.pdf"}
 
+- {from: Gorbag, link: uses tools of, to: UAC-0226, by: ESET, date: 2026-11-03, note: "ESET found GIFTEDCROOK in Gorbag's attacks and says CERT-UA attributes it to UAC-0226. ESET doesn't call them one group", url: "https://www.eset.com/blog/en/research/gorbag-orcs-border-harvesting-intelligence-ukraine/"}
+
 # Probably close, not proven to be one group
 - {from: UAC-0063, link: overlaps with, to: APT28, sure: medium, by: CERT-UA, date: 2024-07, url: "https://cert.gov.ua/article/6280129"}
 - {from: UAC-0215, link: overlaps with, to: APT29, by: Microsoft, date: 2024-10-29, note: "Microsoft says its APT29 campaign overlaps with what CERT-UA calls UAC-0215", url: "https://www.microsoft.com/en-us/security/blog/2024/10/29/midnight-blizzard-conducts-large-scale-spear-phishing-campaign-using-rdp-files/"}

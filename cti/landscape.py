@@ -12,7 +12,7 @@ from datetime import date, datetime, timedelta
 
 import yaml
 
-from . import language
+from . import clusters, language
 from .parse import item_id
 from .sources import CONFIG
 from .topics import OPENING, REPEATED
@@ -42,6 +42,7 @@ WEBDAV WEBSOCKET MQTT PYTHON NODE.JS JAVA PDF.EXE PDF.ZIP CLICKFIX URGENT WARNIN
 def load_config(folder=CONFIG):
     """(starting reports, judgements, tool names, groups to leave out, CERT-UA's own ranking, threats not seen here yet, types of organisation)"""
     reports, groups, tools, hide, ranking, elsewhere, sectors = [], {}, {}, set(), [], {}, {}
+    families = clusters.load(folder)[0] or {"none": "Nobody named"}
     for name in ("landscape.yaml", "my_landscape.yaml"):
         path = folder / name
         try:
@@ -63,6 +64,8 @@ def load_config(folder=CONFIG):
                 raise SystemExit(f"{name}: the address of who says so must start with https://: {g}")
             if unknown := set(g.get("hits") or []) - set(sectors):
                 raise SystemExit(f"{name}: {g['name']} goes after {', '.join(sorted(map(str, unknown)))}, which is not under sectors")
+            if g.get("family", "none") not in families:
+                raise SystemExit(f"{name}: the family of {g['name']} must be one of {', '.join(families)}")
             groups[g["name"].casefold()] = {**groups.get(g["name"].casefold(), {}), **g}
         for t in data.get("tools") or []:
             if isinstance(t, str):
@@ -96,6 +99,9 @@ class Landscape:
         self.rules = rules
         self.start, self.judged, self.tools, self.hide, self.ranking, self.elsewhere, self.sectors = load_config(folder)
         self.uk = language.load("uk", folder)
+        self.clusters = clusters.Clusters(rules, folder)
+        for tool in self.clusters.names:
+            self.tools.setdefault(_fold(tool), tool)
         names = sorted({n for n in self.tools.values()} | {t for r in self.start for t in r["tools"]}, key=len, reverse=True)
         self.known = re.compile(r"(?<![\w.])(?:" + "|".join(f"{re.escape(n)}|{re.escape(n.upper())}" for n in names) + r")(?!\w)") if names else None
 
@@ -184,6 +190,7 @@ class Landscape:
             judged = self.judged.get(group.casefold(), {})
             cited = judged if judged.get("url") else {}        # who is behind a group is shown only with a public source
             out.append({"group": group, "numbers": sorted(set(numbers.get(group, [])) - {group}), "country": self.rules.countries.get(group) or "",
+                        "family": judged.get("family") or self.clusters.family.get(group, "none"),
                         "service": cited.get("service", ""), "sure": cited.get("sure", ""), "words": cited.get("words", ""), "by": cited.get("by", ""), "url": cited.get("url", ""),
                         "aim": judged.get("aim", "unclear"), "probably": bool(judged.get("probably")), "goal": judged.get("goal", ""), "note": judged.get("note", ""), "reviewed": str(judged.get("reviewed", "")),
                         "status": "active" if age <= ACTIVE else "quiet" if age <= QUIET else "dormant", "most_active": group in ranked,
@@ -207,13 +214,18 @@ class Landscape:
             if released and not g["reviewed"]:
                 continue
             path = {"path": g["path"], "path_uk": self.uk(g["path"])} if g["path"] else {}
-            entry = {"name": g["group"], "uac": g["numbers"], "who": g["service"], "sure": g["words"] or g["sure"], "by": g["by"], "url": g["url"], "aim": g["aim"], "probably": g["probably"], "goal": g["goal"],
+            entry = {"name": g["group"], "uac": g["numbers"], "family": g["family"], "who": g["service"], "sure": g["words"] or g["sure"], "by": g["by"], "url": g["url"], "aim": g["aim"], "probably": g["probably"], "goal": g["goal"],
                      "hits": g["hits"], **path, "top": g["most_active"], "seen": g["seen"], "new": [[f["date"], f["what"], f["url"]] for f in g["fresh"]], "tools": g["tools"],
                      "reports": [[r["date"], r["url"], r["source"]] for r in reversed(rows) if g["group"] in r["groups"]], "reviewed": g["reviewed"]}
             groups.append({k: v for k, v in entry.items() if v})
-        out = {"made": now.date().isoformat(), "sectors": {k: [v, self.uk(v)] for k, v in self.sectors.items()}, "groups": groups,
+        out = {"made": now.date().isoformat(), "sectors": {k: [v, self.uk(v)] for k, v in self.sectors.items()}, "families": {k: [v, self.uk(v)] for k, v in self.clusters.families.items()}, "groups": groups,
+               "older": [[c["uac"], c["name"], c["uk"], c["family"], c["sure"], c["seen"], c["url"]] for c in self.older(rows, now, released)],
                "not_here_yet": [[e["name"], e["what"], e["date"].isoformat(), e["url"]] for e in self.not_here_yet(rows)]}
         return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
+
+    def older(self, rows, now, released=False):
+        """Known clusters that no report in this list covers."""
+        return [c for c in self.clusters.without_reports(self.table(rows, now)) if c["reviewed"] or not released]
 
     def news(self, rows, last_run):
         """Groups and tools that first appeared after the last brief. The group is empty if nobody was named."""
@@ -232,7 +244,7 @@ class Landscape:
         seen = {n.casefold() for r in rows for n in (*r["groups"], *r["tools"])} | set(self.hide)
         return sorted((e for e in self.elsewhere if e["name"].casefold() not in seen), key=lambda e: e["date"], reverse=True)
 
-    def page(self, rows, now, escape):
+    def page(self, rows, now, escape, known=()):
         table = self.table(rows, now)
         out = [f"# Who attacks Ukraine, {now:%d %B %Y}", "",
                f"{len(table)} groups from {len({r['url'] for r in rows})} public reports since {rows[0]['date'] if rows else 'today'}. Drafted by fixed rules; check a line against its report before you rely on it.", "",
@@ -241,6 +253,16 @@ class Landscape:
         out += [f"- **{escape(g['group'])}**{', new way of attacking' if g['new_ttp'] else ''}: {escape(g['path'])} (seen until {g['seen']}, [report]({g['last_url']}))" for g in table if g["week"]] or ["No report describes an attack from these days. That doesn't mean there were none."]
         for r in self.ranking[-1:]:
             out += ["", f"**Most active, {escape(r['period'])}, on CERT-UA data:** {escape(', '.join(r['most_active']))} ([{escape(r['source'])}]({r['url']})). They are marked ★ below."]
+        older = self.older(rows, now)
+        out += ["", "## By who is behind them", "", "Groups in bold have a report in this list. The others are older clusters of CERT-UA, with the last attack anyone described.", "", "| Behind it | Groups |", "| --- | --- |"]
+        for key, name in self.clusters.families.items():
+            here = [f"**{escape(g['group'])}**" for g in table if g["family"] == key]
+            here += [f"[{', '.join(c['uac'])}]({c['url']}) {escape(c['name'])}" + (f", {c['seen']}" if c["seen"] else "") for c in older if c["family"] == key]
+            if here:
+                out.append(f"| {escape(name)} | {'; '.join(here)} |")
+        if hints := self.clusters.hints(rows, known):
+            out += ["", "### Tools that point to another cluster", "", "Each tool is known from one cluster only. That is a hint, not proof: tools get copied, sold and stolen. Record or reject the pair in `config/my_relations.yaml`.", ""]
+            out += [f"- {escape(a or 'A report without a group')} and {escape(b)}: {escape(', '.join(tools))} ([{escape(r['source'])}, {r['date']}]({r['url']}))" for a, b, tools, r in hints]
         for aim, heading in (("targeted", "Picks its victims"), ("both", "Targeted and mass"), ("mass", "Attacks anyone in Ukraine"), ("unclear", "Not judged yet")):
             part = [g for g in table if g["aim"] == aim]
             if not part:
@@ -274,11 +296,11 @@ class Landscape:
     def sheet(self, rows, now, released=False):
         buf = io.StringIO()
         write = csv.writer(buf, lineterminator="\n")
-        write.writerow(["group", "uac", "country", "attributed_to", "how_sure", "attributed_by", "attribution_url", "aim", "goal", "status", "active_this_week", "new_ttp", "path", "path_uk", "goes_after", "most_active", "seen_until", "first_report", "last_report", "reports_12_months", "tools", "last_url", "note", "reviewed"])
+        write.writerow(["group", "uac", "family", "country", "attributed_to", "how_sure", "attributed_by", "attribution_url", "aim", "goal", "status", "active_this_week", "new_ttp", "path", "path_uk", "goes_after", "most_active", "seen_until", "first_report", "last_report", "reports_12_months", "tools", "last_url", "note", "reviewed"])
         for g in self.table(rows, now):
             if released and not g["reviewed"]:
                 continue
-            write.writerow([_cell(v) for v in (g["group"], "; ".join(g["numbers"]), g["country"], g["service"], g["words"] or g["sure"], g["by"], g["url"], g["aim"] + (", probably" if g["probably"] else ""), g["goal"], g["status"], "yes" if g["week"] else "", "yes" if g["new_ttp"] else "", g["path"], self.uk(g["path"]), "; ".join(g["hits"]), "yes" if g["most_active"] else "", g["seen"], g["first"], g["last"],
+            write.writerow([_cell(v) for v in (g["group"], "; ".join(g["numbers"]), g["family"], g["country"], g["service"], g["words"] or g["sure"], g["by"], g["url"], g["aim"] + (", probably" if g["probably"] else ""), g["goal"], g["status"], "yes" if g["week"] else "", "yes" if g["new_ttp"] else "", g["path"], self.uk(g["path"]), "; ".join(g["hits"]), "yes" if g["most_active"] else "", g["seen"], g["first"], g["last"],
                                                g["year"], "; ".join(g["tools"]), g["last_url"], g["note"], g["reviewed"])])
         return "\ufeff" + buf.getvalue()
 

@@ -186,6 +186,9 @@ def to_check(store, state, sources, run_id, needs, attackers=None, attacks=(), l
                                             for n in attackers.news(attacks, last) if n["new"] and not n["judged"]]))
     if last and links:
         out.append(("Possible links between groups", links.news(attacks, last)[:REVIEW_LIMIT]))
+    if last and attackers and links:
+        out.append(("Tools that point to another cluster", [(f"{a or 'No group named'} and {b}: {', '.join(tools)}", r["url"])
+                                                             for a, b, tools, r in attackers.clusters.hints(attacks, links.known) if r["run"] > last][:REVIEW_LIMIT]))
     month = [i for i in read_tables(store, "items", f"{now - timedelta(days=30):%Y%m%dT%H%M%SZ}") if i.get("gir") is not None]
     if month and last:
         out.append(("Requirements without reports", [(f"{g['id']}: nothing for 30 days. Is it quiet, or is a source missing?", None)

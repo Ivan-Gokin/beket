@@ -1,0 +1,83 @@
+# CERT-UA's clusters, sorted by who is behind them. Taken from the owner's handbook of UAC clusters (December 2026), which rests on public reports.
+# Drafted with AI and not reviewed yet. Corrections go into my_clusters.yaml, in the same form: an entry with the same first number replaces the shared one.
+#   uac     its numbers; several mean that CERT-UA or SSSCIP treats them as one group
+#   family  who is behind it, one of the keys under families. "sure" is how firmly the sources say so: high, medium or low
+#   seen    the last known attack, as exact as the sources are
+#   tools   names that public reports tie to this cluster alone. If another report names one, the pipeline points at the pair. A match is a hint, not proof
+#   public  tools that anyone can get, or names too common to tell anything. They never count as a hint
+#   url     one public source; the handbook has the rest
+families:
+  gru: Russian military intelligence (GRU)
+  fsb: FSB
+  svr: Russian foreign intelligence (SVR)
+  belarus: Belarus
+  luhansk: Security bodies in occupied Luhansk
+  russia: Russia, service unknown
+  hire: Mercenaries
+  crime: Crime, sometimes with espionage
+  public: Groups that act in public
+  other: Other states
+  none: Nobody named
+clusters:
+  - {uac: [UAC-0001, UAC-0028], name: APT28, family: gru, sure: high, seen: "2026-10", tools: [BEARDSHELL, CredoMap, HOOKEDGE, LAMEHUG, MiniDoor, NotDoor, PixyNetLoader, SLIMAGENT], public: [COVENANT], url: "https://cert.gov.ua/article/40102"}
+  - {uac: [UAC-0063], name: "HATVIBE, CHERRYSPY", family: gru, sure: medium, seen: "2025-01", tools: [CHERRYSPY, DownEx, HATVIBE, LOGPIE, STILLARCH], url: "https://cert.gov.ua/article/4697016"}
+  - {uac: [UAC-0002], name: Sandworm, family: gru, sure: high, seen: "2026-08", url: "https://www.microsoft.com/en-us/security/blog/2025/02/12/the-badpilot-campaign-seashell-blizzard-subgroup-conducts-multiyear-global-access-operation/"}
+  - {uac: [UAC-0082], name: "Industroyer2, Ukrinform", uk: "Industroyer2, Укрінформ", family: gru, sure: high, seen: "2023-01", tools: [ARGUEPATCH, AWFULSHRED, BidSwipe, CADDYWIPER, INDUSTROYER2, ORCSHRED, SOLOSHRED, POWERGAP, ZeroWipe], url: "https://cert.gov.ua/article/39518"}
+  - {uac: [UAC-0113], name: DarkCrystal RAT against media and telecom, uk: DarkCrystal RAT проти медіа й телекому, family: gru, sure: medium, seen: "2022-09", tools: [CrescentImp], public: [Colibri Loader, DarkCrystal RAT, Warzone RAT], url: "https://cert.gov.ua/article/160530"}
+  - {uac: [UAC-0125], name: Fake Army+ sites, uk: Фальшиві сайти Армія+, family: gru, sure: high, seen: "2024-12", url: "https://cert.gov.ua/article/6281701"}
+  - {uac: [UAC-0133], name: Sabotage at about 20 energy and water utilities, uk: Диверсія проти близько 20 об'єктів енергетики й водопостачання, family: gru, sure: high, seen: "2024-03", tools: [BIASBOAT, GOSSIPFLOW, LOADGRIP, QUEUESEED], public: [CHISEL], url: "https://cert.gov.ua/article/6278706"}
+  - {uac: [UAC-0145], name: "Trojanized software, fake job interviews", uk: "Троянізовані програми, фальшиві співбесіди", family: gru, sure: high, seen: "2026-08", tools: [COWARDDUCK, FLUIDLEECH, FREAKYPOLL, GHETTOVIBE, KALAMBUR, SUMBUR, TAMBUR, LOADLOOP, PinkyAgent, SCOUTCURL, SopraVPN], public: [DarkCrystal RAT, DWAgent], url: "https://cert.gov.ua/article/4279195"}
+  - {uac: [UAC-0165], name: Destructive attacks on state bodies and providers, uk: Руйнівні атаки на держоргани й провайдерів, family: gru, sure: medium, seen: "2026-03", tools: [POEMGATE, RoarBat], public: [POSEIDON, WHITECAT, Weevely], url: "https://cert.gov.ua/article/4501891"}
+  - {uac: [UAC-0212], name: Suppliers of industrial control systems, uk: Постачальники АСУ ТП, family: gru, sure: high, seen: "2025-02", tools: [CROOKBAG, SECONDBEST, EMPIREPAST], public: [PEAKLIGHT, RSYNC, SPARK], url: "https://cert.gov.ua/article/6282517"}
+  - {uac: [UAC-0056], name: "Ember Bear, Saint Bear", family: gru, sure: medium, seen: "2024", tools: [GraphSteel, GrimPlant, OutSteel, SaintBot, WhisperGate], public: [Cobalt Strike], url: "https://www.cyber.gov.au/about-us/view-all-content/alerts-and-advisories/russian-military-cyber-actors-target-us-and-global-critical-infrastructure"}
+  - {uac: [UAC-0100, UAC-0106], name: XakNet, family: gru, sure: low, seen: "2023", url: "https://malpedia.caad.fkie.fraunhofer.de/actor/uac-0100"}
+  - {uac: [UAC-0003, UAC-0024, UAC-0144], name: Turla, family: fsb, sure: high, seen: "2025-06", tools: [CAPIBAR, KAZUAR, KazuarV2, Tavdig], url: "https://cert.gov.ua/article/5213167"}
+  - {uac: [UAC-0010], name: Gamaredon, family: fsb, sure: high, seen: "2026-05", tools: [GamaWiper, GammaDrop, GammaLoad, GammaPhish, GammaSteel, GammaWorm, LitterDrifter, "Ptero*"], url: "https://cert.gov.ua/article/5160737"}
+  - {uac: [UAC-0036], name: "Callisto, Star Blizzard", family: fsb, sure: medium, url: "https://cip.gov.ua/services/cm/api/attachment/download?id=69131"}
+  - {uac: [UAC-0029, UAC-0004], name: APT29, family: svr, sure: high, seen: "2023-10", url: "https://www.rnbo.gov.ua/en/Diialnist/6708.html"}
+  - {uac: [UAC-0215], name: Mass mailing of RDP files, uk: Масова розсилка RDP-файлів, family: svr, sure: medium, seen: "2024-10", url: "https://www.microsoft.com/en-us/security/blog/2024/10/29/midnight-blizzard-conducts-large-scale-spear-phishing-campaign-using-rdp-files/"}
+  - {uac: [UAC-0057, UAC-0051], name: "Ghostwriter, UNC1151", family: belarus, sure: high, seen: "2026-05", tools: [OYSTERFRESH, OYSTERSHUCK, OYSTERBLUES, PicassoLoader], public: [Cobalt Strike, MicroBackdoor, njRAT], url: "https://cert.gov.ua/article/37626"}
+  - {uac: [UAC-0020], name: Vermin, family: luhansk, sure: high, seen: "2024-08", tools: [FIRMACHAGENT, IDCLIPNET, SPECTR, VERMONSTER], public: [SyncThing], url: "https://cert.gov.ua/article/37815"}
+  - {uac: [UAC-0035], name: InvisiMole, family: russia, sure: medium, seen: "2022-03", tools: [LoadEdge, RC2CL, RC2FM, TunnelMole], url: "https://cert.gov.ua/article/37829"}
+  - {uac: [UAC-0114], name: Winter Vivern, family: russia, sure: low, seen: "2023-02", tools: [APERETIF], url: "https://cert.gov.ua/article/3761023"}
+  - {uac: [UAC-0185], name: UNC4221, family: russia, sure: medium, seen: "2024-12", public: [MESHAGENT, PINPOINT, ULTRAVNC], url: "https://cloud.google.com/blog/topics/threat-intelligence/russia-targeting-signal-messenger"}
+  - {uac: [UAC-0190], name: "Void Blizzard, Laundry Bear", family: russia, sure: medium, seen: "2026-01", tools: [PLUGGYAPE], url: "https://cert.gov.ua/article/6286942"}
+  - {uac: [UAC-0195], name: Takeover of messenger accounts, uk: Захоплення акаунтів месенджерів, family: russia, sure: low, seen: "2024-05", url: "https://cloud.google.com/blog/topics/threat-intelligence/russia-targeting-signal-messenger"}
+  - {uac: [UAC-0184], name: "IDAT Loader, Hive0156", family: russia, sure: medium, seen: "2025", public: [IDAT Loader, Remcos, XWorm], url: "https://cert.gov.ua/article/6276988"}
+  - {uac: [UAC-0194], name: "SparkRAT, CVE-2024-43451", family: russia, sure: low, seen: "2024-11", public: [SparkRAT], url: "https://www.clearskysec.com/0d-vulnerability-exploited-in-the_wild/"}
+  - {uac: [UAC-0245], name: CABINETRAT, family: russia, sure: low, seen: "2025-10", tools: [CABINETRAT], public: [Remcos], url: "https://cert.gov.ua/article/6285549"}
+  - {uac: [UAC-0050, UAC-0096], name: Fire Cells Group, family: hire, sure: medium, seen: "2026-02", public: [LiteManager, Remcos, Remote Utilities, RMS], url: "https://cert.gov.ua/article/3863542"}
+  - {uac: [UAC-0132, UAC-0168], name: RomCom, family: crime, sure: medium, seen: "2022-12", tools: [MAGICSPELL], public: [RomCom RAT], url: "https://www.microsoft.com/en-us/security/blog/2023/07/11/storm-0978-attacks-reveal-financial-and-espionage-motives/"}
+  - {uac: [UAC-0142], name: Attacks on DELTA users, uk: Атаки на користувачів DELTA, family: crime, sure: low, seen: "2022-12", tools: [FateGrab, StealDeal], public: [RomCom RAT], url: "https://cert.gov.ua/article/3349703"}
+  - {uac: [UAC-0006], name: "SmokeLoader, accountants", uk: "SmokeLoader, бухгалтери", family: crime, sure: high, seen: "2024-05", public: [SmokeLoader], url: "https://cert.gov.ua/article/4555802"}
+  - {uac: [UAC-0098], name: Former Conti members, uk: Колишні учасники Conti, family: crime, sure: medium, seen: "2022-08", tools: [AnchorMail], public: [Cobalt Strike, IcedID], url: "https://blog.google/threat-analysis-group/initial-access-broker-repurposing-techniques-in-targeted-attacks-against-ukraine/"}
+  - {uac: [UAC-0173], name: Black notaries, uk: Чорні нотаріуси, family: crime, sure: high, seen: "2026-06", public: [AsyncRAT, DarkCrystal RAT, XWorm], url: "https://cert.gov.ua/article/5628441"}
+  - {uac: [UAC-0277], name: LUNEXSTEALER, family: crime, sure: low, seen: "2026-09", tools: [LUNARAXE, LUNEXSTEALER, NAIVEMESS], url: "https://cert.gov.ua/article/6319983"}
+  - {uac: [UAC-0118], name: FRwL (From Russia with Love), family: public, sure: low, seen: "2022", tools: [Somnia], url: "https://cert.gov.ua/article/2724253"}
+  - {uac: [UAC-0252], name: PalachPro, family: public, sure: medium, seen: "2026-02", tools: [DEAFTICK, SHADOWSNIFF], public: [SALATSTEALER], url: "https://cert.gov.ua/article/6287707"}
+  - {uac: [UAC-0255], name: Cyber Serp, uk: Кибер Серп, family: public, sure: medium, seen: "2026-03", tools: [AGEWHEEZE], url: "https://cert.gov.ua/article/6288047"}
+  - {uac: [UAC-0026], name: "Scarab, HeaderTip", family: other, sure: medium, seen: "2022-03", tools: [HeaderTip], url: "https://www.sentinelone.com/labs/chinese-threat-actor-scarab-targeting-ukraine/"}
+  - {uac: [UAC-0041], name: Mass mailings of malware, uk: Масові розсилки шкідливих програм, family: none, seen: "2022", url: "https://cert.gov.ua/article/37688"}
+  - {uac: [UAC-0088], name: DoubleZero, family: none, seen: "2022-03", tools: [DoubleZero], url: "https://cert.gov.ua/article/38088"}
+  - {uac: [UAC-0094], name: Phishing for Telegram accounts, uk: Фішинг Telegram, family: none, seen: "2022", url: "https://malpedia.caad.fkie.fraunhofer.de/actor/uac-0094"}
+  - {uac: [UAC-0099], name: "LONEPAGE, MATCHBOIL", family: none, seen: "2026-10", tools: [ASHVEIN, BURNYBEAR, CLOGFLAG, DRAGSTARE, LONEPAGE, LUNCHPOKE, MATCHBOIL, MATCHWOK, THUMBCHOP], url: "https://cert.gov.ua/article/4818341"}
+  - {uac: [UAC-0102], name: Phishing for UKR.NET accounts, uk: Фішинг UKR.NET, family: none, seen: "2024", url: "https://cert.gov.ua/article/4928679"}
+  - {uac: [UAC-0140], name: DolphinCape, family: none, seen: "2022-12", tools: [DolphinCape], url: "https://cert.gov.ua/article/3192088"}
+  - {uac: [UAC-0154], name: MerlinAgent, family: none, seen: "2023-09", public: [MerlinAgent], url: "https://cert.gov.ua/article/5391805"}
+  - {uac: [UAC-0170], name: Phishing for Roundcube accounts, uk: Фішинг Roundcube, family: none, seen: "2023-08", url: "https://cert.gov.ua/article/5455833"}
+  - {uac: [UAC-0027], name: "DirtyMoe, PurpleFox", family: none, seen: "2024-02", public: [DirtyMoe], url: "https://cert.gov.ua/article/6277422"}
+  - {uac: [UAC-0149], name: COOKBOX, family: none, seen: "2024-04", tools: [COOKBOX], url: "https://cert.gov.ua/article/6277849"}
+  - {uac: [UAC-0180], name: "GLUEEGG, DROPCLUE", family: none, seen: "2024-07", tools: [ACROBAIT, DROPCLUE, GLUEEGG, ROSEBLOOM, ROSETHORN], public: [ATERA], url: "https://cert.gov.ua/article/6280099"}
+  - {uac: [UAC-0188], name: SuperOps RMM, family: none, seen: "2024-05", public: [SuperOps RMM], url: "https://cert.gov.ua/article/6279419"}
+  - {uac: [UAC-0198], name: ANONVNC, family: none, seen: "2024-08", tools: [ANONVNC], url: "https://cert.gov.ua/article/6280345"}
+  - {uac: [UAC-0200], name: DarkCrystal RAT over Signal, uk: DarkCrystal RAT через Signal, family: none, seen: "2025-03", public: [DarkCrystal RAT, DarkTortilla], url: "https://cert.gov.ua/article/6279561"}
+  - {uac: [UAC-0210], name: "Fake Ochi app, GRISELDA", uk: "Фальшивий застосунок Очі, GRISELDA", family: none, seen: "2024-09", url: "https://cert.gov.ua/article/6280563"}
+  - {uac: [UAC-0218], name: HOMESTEEL, family: none, seen: "2024-10", tools: [HOMESTEEL], url: "https://cert.gov.ua/article/6281095"}
+  - {uac: [UAC-0219], name: WRECKSTEEL, family: none, seen: "2025-03", tools: [WRECKSTEEL], url: "https://cert.gov.ua/article/6282902"}
+  - {uac: [UAC-0226], name: GIFTEDCROOK, family: none, seen: "2025-06", tools: [GIFTEDCROOK], url: "https://cert.gov.ua/article/6282946"}
+  - {uac: [UAC-0227], name: SVG and ClickFix mailings, uk: Розсилки SVG і ClickFix, family: none, seen: "2025", public: [Amatera Stealer, Strela Stealer], url: "https://malpedia.caad.fkie.fraunhofer.de/actor/uac-0227"}
+  - {uac: [UAC-0239], name: Mailings in the name of the Security Service, uk: Розсилки від імені СБУ, family: none, seen: "2025-10", tools: [FILEMESS], public: [OrcaC2], url: "https://cert.gov.ua/article/6285731"}
+  - {uac: [UAC-0241], name: GAMYBEAR, family: none, seen: "2025-11", tools: [GAMYBEAR], public: [LaZagne, RESOCKS], url: "https://cert.gov.ua/article/6286219"}
+  - {uac: [UAC-0244, UAC-0247], name: AGINGFLY, family: none, seen: "2026-04", tools: [AGINGFLY, CHROMELEVATOR, RAVENSHELL, SILENTLOOP, ZAPIXDESK], public: [CHISEL, LIGOLO-NG, XMRIG], url: "https://cert.gov.ua/article/6288271"}
+  - {uac: [UAC-0246], name: "XenoRAT, posing as the tax office and banks", uk: XenoRAT від імені податкової та банків, family: none, seen: "2026-09", public: [XenoRAT], url: "https://highload.tech/uk/fejkovi-sajty-brygad-zsu-ta-zastosunky-pro-tryvogu-derzhspetszv-yazku-poperedzhaye-pro-novi-zagrozy/"}
+  - {uac: [UAC-0263], name: Fake Android apps, uk: Фальшиві застосунки для Android, family: none, seen: "2026-06", public: [BTMOB RAT], url: "https://highload.tech/uk/fejkovi-sajty-brygad-zsu-ta-zastosunky-pro-tryvogu-derzhspetszv-yazku-poperedzhaye-pro-novi-zagrozy/"}

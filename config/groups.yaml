@@ -18,6 +18,7 @@
 - {name: UAC-0184, also: [Storm-2049, Hive0156]}
 - {name: UAC-0185, also: [UNC4221]}
 - {name: UAC-0063, also: [TAG-110]}
+- {name: XakNet, also: [XakNet Team, UAC-0100, UAC-0106]}
 - {name: GREYVIBE}
 - {name: COBA campaign}
 - {name: Azalea campaign}                                         # the malware itself is sold to several operators, so it is no alias
