@@ -212,8 +212,8 @@ class Site(guide.Guide):
         there = lambda lang: ("../" if self.lang == "en" else "en/") + self.link(page) if lang == other else self.link(page)
         shelf = [(p, self.t("base-" + p)) for p in self.shelf()]
         base = shelf[0][0] if shelf else ""
-        menu = [("start", self.t("menu-start"), self.table), ("groups", self.t('threat-landscape'), self.table), (base, self.t("menu-base"), shelf),
-                (self.newest(), self.t('weekly-brief'), self.briefs), ("archive", self.t('archive'), self.covered)]
+        menu = [("start", self.t("menu-start"), self.table), ("campaigns", self.t("campaigns-title"), self.campaigns), ("groups", self.t('threat-landscape'), self.table), (base, self.t("menu-base"), shelf),
+                (self.newest(), self.t('weekly-brief'), self.briefs)]
         on = lambda p: ' aria-current="page"' if p == page or p.startswith("brief-") and page.startswith("brief-") or p == base and page in dict(shelf) else ""
         tabs = "".join(f'<a href="{self.link(p)}"{" aria-current=page" if p == page else ""}>{t}</a>' for p, t in shelf) if page in dict(shelf) and len(shelf) > 1 else ""
         nav = "".join(f'<a href="{self.link(p)}"{on(p)}>{t}</a>\n' for p, t, there_is in menu if there_is)
@@ -224,6 +224,7 @@ class Site(guide.Guide):
         newest = max((r["date"] for r in self.mine), default="")
         header = f'''<div class="bar"><header><div class="w"><a class="brand" href="{self.link('index')}">{site}</a>
 <nav aria-label="{self.t('main-menu')}">{nav}</nav><span class="lang">{lang}</span></div></header></div>'''
+        archive = f' <a href="{self.link("archive")}">{self.t("archive")}</a>' if self.covered else ""
         look = f'\n<link rel="stylesheet" href="{up}look/look.css">' if (self.look / "look.css").is_file() else ""
         icon = f'<link rel="icon" href="{up}look/icon.svg">' if (self.look / "icon.svg").is_file() else ICON
         return f'''<!doctype html>
@@ -245,7 +246,7 @@ class Site(guide.Guide):
 <main id="main">
 {f'<nav class="tabs w" aria-label="{self.t("menu-base")}">{tabs}</nav>' if tabs else ""}{body}</main>
 <footer><div class="w"><span>{self.t('public-sources-only')} {self.t('newest-report')}: {self.day(newest)}</span>
-<a href="{self.link('index')}#how">{self.t('how-link')}</a>
+<a href="{self.link('index')}#how">{self.t('how-link')}</a>{archive}
 <a href="{up}data/groups.csv">{self.t('groups-csv')}</a><a href="{up}data/links.csv">{self.t('links-csv')}</a><a href="{up}data/landscape.json">JSON</a><a href="feed.xml">RSS</a></div></footer>
 <script src="{up}profile.js"></script>
 <script src="{up}app.js"></script>
@@ -274,7 +275,7 @@ class Site(guide.Guide):
         ticks = [(y, m) for y in range(self.now.year - 2, self.now.year + 1) for m in (1, 7) if 0 <= at(y, m) < 97]
         lanes, bars = "", "".join(f'<span class="tick" style="left:{at(y, m):.1f}%"></span>' for y, m in ticks)
         count = lambda g: sum(g["group"] in r["groups"] and r["date"] >= since for r in self.rows)
-        for g in sorted((g for g in self.table if count(g)), key=lambda g: (count(g), g["last"]), reverse=True)[:20]:
+        for g in sorted((g for g in self.table if count(g)), key=lambda g: (count(g), g["last"]), reverse=True)[:10]:
             last, marks = [], ""
             for r in reversed([r for r in self.rows if g["group"] in r["groups"] and r["date"] >= since]):
                 x = at(*map(int, r["date"].split("-")))
@@ -288,7 +289,7 @@ class Site(guide.Guide):
         axis = "".join(f'<span style="left:{at(y, m):.1f}%">{y if m == 1 else self.t('july')}</span>' for y, m in ticks)
         title = self.t("chart-title", n=n, groups=self.counted(n, "groups"), m=reports, reports=self.counted(reports, "reports"))
         body = f'''<div class="w top"><h1>{self.t("home-title")}</h1><div><p>{self.t("home-intro")}</p><a class="go" href="{self.link("start")}">{self.t("home-go")}</a></div></div>
-<ol class="w path">{"".join(f"<li><b>{self.t(f'step-{k}')}</b>{self.t(f'step-{k}-about')}</li>" for k in (1, 2, 3, 4))}</ol>''' if self.table else self.top(self.set["name"][self.lang], self.t("description"))
+<ol class="w path">{"".join(f"<li><b>{self.t(f'step-{k}')}</b></li>" for k in (1, 2, 3, 4))}</ol>''' if self.table else self.top(self.set["name"][self.lang], self.t("description"))
         star = next(iter(self.land.ranking[-1:]), None)
         marked = f'<span style="display:block">★ {self.t('most-active')}, <a href="{_url(star["url"])}">{_(self.say(star["period"]))}, {_(self.by(star["source"]))}</a></span>' if star and any(g["most_active"] for g in self.table) else ""
         body += f'''<section class="w chart"><h2>{title}</h2><p class="text">{self.t('chart-intro')}</p><div class="legend">{legend}{marked}</div>

@@ -20,6 +20,7 @@ from .topics import OPENING, REPEATED
 
 KEY, PAGE, TABLE, LIST = "landscape/reports.json", "landscape/landscape.md", "landscape/groups.csv", "landscape/landscape.json"
 AIMS = {"targeted": "Picks its victims", "mass": "Attacks anyone", "both": "Both", "unclear": "Not judged yet"}
+NEAR, FAR, OVERVIEW = 45, 180, 3         # days between attacks of one campaign, the same with a shared tool, and groups in an overview
 ACTIVE, QUIET, WEEK = timedelta(days=183), timedelta(days=548), timedelta(days=7)
 
 NOISE, AT_HOME, INDICATORS = WORDS("not_an_attack"), WORDS("attack_here"), WORDS("indicators")
@@ -160,7 +161,7 @@ class Landscape:
             groups = {name for g in r["groups"] for name in (self.rules.groups_in(g) or {g: 0})}
             groups = [g for g in groups if not self.left_out(g)]
             if groups or not r["groups"]:
-                out.append({**r, "groups": sorted(groups), "tools": sorted({_fold(self.name_of(t)): self.name_of(t) for t in r["tools"]}.values(), key=str.casefold)})
+                out.append({**r, "groups": sorted(groups), "tools": sorted({_fold(self.name_of(t)): self.name_of(t) for t in r["tools"] if t.upper() not in NOT_TOOLS and not t.startswith("CVE-")}.values(), key=str.casefold)})
         return sorted(out, key=lambda r: (r["date"], r["id"]))
 
     def table(self, rows, now):
@@ -222,6 +223,28 @@ class Landscape:
     def older(self, rows, now, released=False):
         """Known clusters that no report in this list covers."""
         return [c for c in self.clusters.without_reports(self.table(rows, now)) if c["reviewed"] or not released]
+
+    def campaigns(self, rows):
+        """[{group, start, seen, reports, tools}], the latest first. Reports on one group belong together if the attacks were close in time, or share a tool within half a year.
+        An overview of many groups adds to a campaign but never starts one."""
+        spread, out = Counter(), []
+        for url, groups in {(r["url"], g) for r in rows for g in r["groups"]}:
+            spread[url] += 1
+        for group in sorted({g for r in rows if len(r["groups"]) == 1 for g in r["groups"]}):
+            mine, found = sorted((r for r in rows if r["groups"] == [group]), key=_seen), []
+            for r in (r for r in mine if spread[r["url"]] < OVERVIEW):
+                gap = _days(found[-1]["seen"], _seen(r)) if found else None
+                if found and (gap <= NEAR or gap <= FAR and set(r["tools"]) & found[-1]["tools"]):
+                    found[-1]["seen"], found[-1]["tools"] = _seen(r), found[-1]["tools"] | set(r["tools"])
+                    found[-1]["reports"].append(r)
+                else:
+                    found.append({"group": group, "start": _seen(r), "seen": _seen(r), "tools": set(r["tools"]), "reports": [r]})
+            for r in (r for r in mine if spread[r["url"]] >= OVERVIEW):
+                if near := next((c for c in found if _days(c["seen"], _seen(r)) <= NEAR and _days(_seen(r), c["start"]) <= NEAR), None):
+                    near["reports"].append(r)
+                    near["seen"], near["start"] = max(near["seen"], _seen(r)), min(near["start"], _seen(r))
+            out += [{**c, "tools": sorted(c["tools"], key=str.casefold), "reports": sorted(c["reports"], key=lambda r: r["date"], reverse=True)} for c in found]
+        return sorted(out, key=lambda c: (c["seen"], c["group"]), reverse=True)
 
     def news(self, rows, last_run):
         """Groups and tools that first appeared after the last brief. The group is empty if nobody was named."""
@@ -299,6 +322,10 @@ class Landscape:
             write.writerow([_cell(v) for v in (g["group"], "; ".join(g["numbers"]), g["family"], g["country"], g["service"], g["words"] or g["sure"], g["by"], g["url"], g["aim"] + (", probably" if g["probably"] else ""), g["goal"], g["status"], "yes" if g["week"] else "", "yes" if g["new_ttp"] else "", g["path"], self.uk(g["path"]), "; ".join(g["hits"]), "yes" if g["most_active"] else "", g["seen"], g["first"], g["last"],
                                                g["year"], "; ".join(g["tools"]), g["last_url"], g["note"], g["reviewed"])])
         return "\ufeff" + buf.getvalue()
+
+
+def _days(a, b):
+    return (date.fromisoformat(b) - date.fromisoformat(a)).days
 
 
 def _seen(r):

@@ -228,3 +228,15 @@
 "Phishing installs this legitimate remote-access tool, then ScreenConnect as a second way in": "Фішинг встановлює цей легітимний засіб віддаленого доступу, а потім ScreenConnect як другий шлях"
 "Ransomware that enters through SharePoint; hit a water utility and a telecom operator": "Програма-вимагач, що проникає через SharePoint; уразила водоканал і оператора зв'язку"
 "Takes over one account through self-service password reset, then the cloud servers": "Захоплює один акаунт через самостійне скидання пароля, а потім хмарні сервери"
+
+# Our own short descriptions of reports in landscape.yaml, used where a report has no title of its own
+"iOS exploit kit on Ukrainian news and government sites": "Набір експлойтів для iOS на українських новинних і державних сайтах"
+"Campaign against MDaemon mail servers in Ukraine": "Кампанія проти поштових серверів MDaemon в Україні"
+"The people behind GitPower left a test account on GitHub": "Автори GitPower залишили на GitHub тестовий обліковий запис"
+"Email to a local authority in Kherson region": "Лист до органу місцевої влади на Херсонщині"
+"The autumn campaign against state bodies and defence design bureaus": "Осіння кампанія проти держорганів і оборонних конструкторських бюро"
+"Fake military funding letter to regional authorities": "Фальшивий лист про військове фінансування до обласної влади"
+"Fake modelling and dating site for Windows and Android": "Фальшивий сайт модельної агенції та знайомств для Windows і Android"
+"UAC-0099 handed its access to Sandworm": "UAC-0099 передала свій доступ Sandworm"
+"Emails in the name of DTEK to state bodies": "Листи нібито від ДТЕК до держорганів"
+"SmokeLoader against customers of PrivatBank": "SmokeLoader проти клієнтів ПриватБанку"

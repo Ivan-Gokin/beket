@@ -333,6 +333,8 @@ It starts from the reader, in four steps:
 
 The answers stay in the reader's browser. "Copy a link with my choice" puts them into the address, so a colleague can open the same view.
 
+**Campaigns** need no upkeep. The program puts them together from the reports of the last 12 months on approved groups: attacks of one group within 45 days of each other, or within 180 days if the reports name the same tool. A report on three or more groups adds to a campaign but never starts one. The three numbers are at the top of `cti/landscape.py`.
+
 **The knowledge base** has five parts: names of all groups, common tools, detection rules, links between groups, and CERT-UA's reports.
 
 | Part | Where it comes from |

@@ -29,8 +29,8 @@ def test_every_text_is_there_in_both_languages_and_used():
     texts = site.load_texts()["texts"]
     source = "".join((content.ENGINE / "cti" / f"{n}.py").read_text("utf-8") for n in ("site", "guide"))
     used = set(re.findall(r"self\.t\([\"']([\w-]+)[\"'][,)]", source)) | {"aim-" + a for a in site.AIMS} | {"sure-" + s for s in ("high", "medium", "low")} \
-        | {"link " + k for k in relations.KINDS if k != "none"} | {"name", "language", "site-readme", "for-you-brief", "stage-in", "stage-after"} \
-        | {f"step-{k}{end}" for k in (1, 2, 3, 4) for end in ("", "-about")} | {"base-" + p for p in ("names", "tools", "watch", "links", "reports")} | {"level-" + x for x in knowledge.LEVELS}
+        | {"link " + k for k in relations.KINDS if k != "none"} | {"name", "language", "site-readme", "for-you-brief", "for-you-campaigns", "stage-in", "stage-after"} \
+        | {f"step-{k}" for k in (1, 2, 3, 4)} | {"base-" + p for p in ("names", "tools", "watch", "links", "reports")} | {"level-" + x for x in knowledge.LEVELS}
     assert used == set(texts)
     same = {"new-ttp", "base-reports"} & set(texts)
     for key, text in texts.items():

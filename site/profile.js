@@ -29,12 +29,30 @@
   const label = document.querySelector('[data-own-words]'), any = chosen.org.length + chosen.use.length > 0;
   const lists = () => document.querySelectorAll('ul[data-rank]').forEach((box) => {
     sort(box, weight);
-    [...box.children].forEach((e, n) => { badge(e, label && reason(e) ? label.dataset[reason(e)] : ''); if (box.dataset.most) e.hidden = n >= +box.dataset.most; });
+    [...box.children].forEach((e) => badge(e, label && reason(e) ? label.dataset[reason(e)] : ''));
+    // Reports for you: the rest of the news would only be in the way, and the archive has it.
+    const all = [...box.children], mine = 'mine' in box.dataset ? all.filter((e) => weight(e) > 0) : [];
+    all.forEach((e) => { e.hidden = mine.length > 0 && !mine.includes(e); });
+    limit(box, mine.length ? mine : all);
   });
+  // Long lists start short. The button after the list shows the rest.
+  const limit = (box, wanted) => {
+    const most = +box.dataset.most || Infinity, button = box.nextElementSibling && box.nextElementSibling.querySelector('.more');
+    if (!button) return;
+    const draw = () => {
+      const open = box.dataset.open === 'yes';
+      wanted.forEach((e, n) => { e.hidden = !open && n >= most; });
+      button.hidden = open || wanted.length <= most;
+      button.textContent = button.dataset.form.replace('{n}', wanted.length - most);
+    };
+    button.onclick = () => { box.dataset.open = 'yes'; draw(); };
+    draw();
+  };
+  const few = (names) => names.slice(0, 3).join(', ') + (names.length > 3 ? ` +${names.length - 3}` : '');
 
   if (!guide) {
-    if (!any) return;
     lists();
+    if (!any) return;
     document.querySelectorAll('.mine').forEach((e) => { e.hidden = false; });
     const org = document.getElementById('org');        // the landscape takes one type
     if (org && chosen.org.length === 1 && [...org.options].some((o) => o.value === chosen.org[0])) org.value = chosen.org[0];
@@ -58,14 +76,17 @@
     cards('ways').forEach((e) => {
       const who = users(e.dataset.way), p = e.querySelector('.who');
       e.hidden = !who.length;
-      p.textContent = p.dataset.form.replace('{names}', who.join(', '));
+      p.textContent = p.dataset.form.replace('{names}', few(who));
       badge(e, meets(words(e, 'use'), chosen.use) ? guide.dataset.useWords : '');
     });
     guide.querySelectorAll('#toolset > li').forEach((e) => {
       const who = e.dataset.groups.split('|').filter((n) => mine.some((g) => g.dataset.name === n)), p = e.querySelector('.who');
       e.hidden = !who.length;
-      p.textContent = p.dataset.form.replace('{names}', who.join(', '));
+      p.textContent = p.dataset.form.replace('{names}', few(who));
     });
+    guide.querySelectorAll('.cards[data-rank]').forEach((box) => limit(box, [...box.children].filter((e) => box.dataset.rank === 'groups' ? fits(e) : users(e.dataset.way).length)));
+    const uses = guide.querySelector('#s1 details');
+    if (uses && chosen.use.length) uses.open = true;
     lists();
   };
   boxes.forEach((b) => b.addEventListener('change', () => { chosen[b.name] = boxes.filter((x) => x.name === b.name && x.checked).map((x) => x.value); keep(); show(); }));

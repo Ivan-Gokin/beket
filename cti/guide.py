@@ -9,7 +9,6 @@ from urllib.parse import urlsplit
 from . import topics
 from .landscape import _fold
 
-MOST = 60           # reports on the last step
 FLAWS = "GIR-2"
 
 
@@ -29,6 +28,7 @@ class Guide:
             for tool in r["tools"] if len(r["groups"]) == 1 and r["groups"][0] in shown else ():
                 if _fold(tool) in names:
                     self.users.setdefault(names[_fold(tool)], {})[r["groups"][0]] = r["url"]
+        self.campaigns = [c for c in self.land.campaigns(self.mine) if c["group"] in shown and c["seen"] >= (self.now - timedelta(days=365)).date().isoformat()]
         if unknown := {w for g in self.table for w in g["ways"]} - {w["key"] for w in self.base.ways}:
             raise SystemExit(f"landscape.yaml: {', '.join(sorted(unknown))} is not in ways.yaml")
         more = [(g, []) for g in shown] + [(self.land.clusters.group[c["numbers"][0]], c["numbers"]) for c in self.land.clusters.all]
@@ -45,7 +45,7 @@ class Guide:
         return [page for page, content in there.items() if content]
 
     def guide_pages(self):
-        return {"start": self.start() if self.table else "", "names": self.names_page() if self.directory else "", "tools": self.tools_page() if self.page_ok("tools") else "",
+        return {"start": self.start() if self.table else "", "campaigns": self.campaign_page() if self.campaigns else "", "names": self.names_page() if self.directory else "", "tools": self.tools_page() if self.page_ok("tools") else "",
                 "watch": self.watch_page() if self.rules else ""}
 
     # ---------- marks that profile.js sorts by ----------
@@ -59,11 +59,14 @@ class Guide:
     def title(self, title, url):
         """A report's title, or whom it is about."""
         groups = self.about.get(url)
-        return title or (self.t("report-on", names=", ".join(map(self.name, groups))) if groups else _host(url))
+        return self.say(title) or (self.t("report-on", names=", ".join(map(self.name, groups))) if groups else _host(url))
 
     def for_you(self, key):
         """A line that appears once the reader has chosen an organisation."""
         return f'<p class="note mine" {self.badges()} hidden>{self.t(key)} <a href="{self.link("start")}">{self.t("change")}</a></p>\n' if self.table else ""
+
+    def more(self):
+        return f'<p><button type="button" class="link more" data-form="{self.t("more")}" hidden></button></p>'
 
     def badges(self):
         return f'data-own-words="{self.t("why-own")}" data-via-words="{self.t("why-via")}" data-use-words="{self.t("why-use")}"'
@@ -87,11 +90,11 @@ class Guide:
         body += f'''<div class="w guide" id="guide" {self.badges()} data-nobody-words="{self.t("nobody-chosen")}">
 <ol class="steps">{steps}</ol>
 <section id="s1" class="step"><h2>{self.t("ask-org")}</h2><p class="text">{self.t("ask-org-note")}</p><div class="boxes">{orgs}</div>
-<h2>{self.t("ask-use")}</h2><p class="text">{self.t("ask-use-note")}</p><div class="boxes">{uses}</div>
-<p class="note">{self.t("stays-here")}</p>{turn(1)}</section>
+<details class="fold"><summary>{self.t("ask-use")}</summary><p class="text">{self.t("ask-use-note")}</p><div class="boxes">{uses}</div></details>
+<p class="s">{self.t("stays-here")}</p>{turn(1)}</section>
 <section id="s2" class="step"><h2>{self.t("step-2")}</h2><p class="text sum" id="sum2" data-named="{self.t("sum-named")}" data-none="{self.t("sum-none")}" data-any="{self.t("sum-any")}"></p>
-<div class="cards" data-rank="groups">
-{groups}</div><p class="text">{self.t("groups-more")} <a href="{self.link("groups")}">{self.t("threat-landscape")}</a></p>{turn(2)}</section>
+<div class="cards" data-rank="groups" data-most="6">
+{groups}</div>{self.more()}<p class="text">{self.t("groups-more")} <a href="{self.link("groups")}">{self.t("threat-landscape")}</a></p>{turn(2)}</section>
 <section id="s3" class="step"><h2>{self.t("step-3")}</h2>{self._ways() if self.page_ok("watch") else f'<p class="text">{self.t("watch-later")}</p>'}{self._tools_seen() if self.page_ok("tools") else ""}{self._flaws()}{turn(3)}</section>
 <section id="s4" class="step"><h2>{self.t("step-4")}</h2><p class="text">{self.t("reports-note")}</p>{self._reports()}
 <p class="text"><button type="button" class="link" id="copy" data-done="{self.t("copied")}" hidden>{self.t("copy-link")}</button></p>{turn(4)}</section>
@@ -112,11 +115,11 @@ class Guide:
                 who = [g for g in self.table if w["key"] in g["ways"]]
                 rules = sum(bool(set(ttps) & set(w["ttps"])) for _r, _t, ttps in self.rules)
                 cards += f'''<article class="card way" data-way="{w['key']}"{f' data-use="{w["use"]}"' if w.get("use") else ""}>
-<h3>{_(w["name"][self.lang])}</h3><p class="s who" data-form="{self.t("done-by")}">{self.t("done-by").replace("{names}", ", ".join(_(self.name(g["group"])) for g in who)) if who else self.t("done-by-nobody")}</p>
-<p><b>{self.t("signs")}</b> {_(w["signs"][self.lang])}</p><p><b>{self.t("check")}</b> {_(w["check"][self.lang])}</p>
-{f'<p class="s"><b>{self.t("hunt")}</b> {self._techniques(w["ttps"])}</p>' if w["ttps"] else ""}{f'<p class="s"><a href="{self.link("watch")}?way={w["key"]}">{self.t("rules-for-way")}: {rules}</a></p>' if rules else ""}</article>
+<h3>{_(w["name"][self.lang])}</h3><p class="s who" data-form="{self.t("done-by")}">{self.t("done-by").replace("{names}", _few([self.name(g["group"]) for g in who])) if who else self.t("done-by-nobody")}</p>
+<p>{_(w["signs"][self.lang])}</p><details><summary>{self.t("check")}</summary><p>{_(w["check"][self.lang])}</p>
+{f'<p class="s"><b>{self.t("hunt")}</b> {self._techniques(w["ttps"])}</p>' if w["ttps"] else ""}{f'<p class="s"><a href="{self.link("watch")}?way={w["key"]}">{self.t("rules-for-way")}: {rules}</a></p>' if rules else ""}</details></article>
 '''
-            out += f'<h3 class="part">{self.t("stage-" + stage)}</h3><div class="cards" data-rank="ways">\n{cards}</div>\n'
+            out += f'<h3 class="part">{self.t("stage-" + stage)}</h3><div class="cards" data-rank="ways" data-most="{6 if stage == "in" else 3}">\n{cards}</div>{self.more()}\n'
         return out
 
     def _tools_seen(self):
@@ -125,8 +128,8 @@ class Guide:
             who = self.users[t["name"]]
             rules = len(self.base.by_tool[t["name"]]) if self.rules else 0
             more = f' <a href="{self.link("watch")}?find={_(t["name"])}">{self.t("rules-for-way")}: {rules}</a>' if rules else ""
-            rows += f'<li data-groups="{_("|".join(self.name(g) for g in who))}"><b>{_(t["name"])}</b>: {_(t["what"][self.lang])} <span class="s in who" data-form="{self.t("done-by")}">{self.t("done-by").replace("{names}", ", ".join(_(self.name(g)) for g in who))}</span>{more}</li>\n'
-        return f'<h3 class="part">{self.t("tools-seen")}</h3><p class="text">{self.t("tools-seen-note")} <a href="{self.link("tools")}">{self.t("base-tools")}</a></p><ul class="lines" id="toolset">{rows}</ul>\n' if rows else ""
+            rows += f'<li data-groups="{_("|".join(self.name(g) for g in who))}"><b>{_(t["name"])}</b>: {_(t["what"][self.lang])} <span class="s in who" data-form="{self.t("done-by")}">{self.t("done-by").replace("{names}", _few([self.name(g) for g in who]))}</span>{more}</li>\n'
+        return f'<details class="fold"><summary>{self.t("tools-seen")}</summary><p class="text">{self.t("tools-seen-note")} <a href="{self.link("tools")}">{self.t("base-tools")}</a></p><ul class="lines" id="toolset">{rows}</ul></details>\n' if rows else ""
 
     def _flaws(self):
         """Exploited flaws from the newest approved brief, sorted by the products the reader runs."""
@@ -135,13 +138,39 @@ class Guide:
         sections = self.briefs[max(self.briefs)][self.lang][1]
         lines = [(t, u) for heading, _i, parts in sections if heading.startswith(FLAWS) for _q, items in parts for t, u in items if u]
         rows = "".join(f'<li{self.tags(u, t)}><a href="{_url(u)}">{_(t)}</a></li>' for t, u in dict(lines).items())
-        return f'<h3 class="part">{self.t("flaws")}</h3><p class="text">{self.t("flaws-note")} <a href="{self.link(self.newest())}">{self.t("weekly-brief")}</a></p><ul class="lines" data-rank data-most="12">{rows}</ul>\n' if rows else ""
+        return f'<details class="fold"><summary>{self.t("flaws")}</summary><p class="text">{self.t("flaws-note")} <a href="{self.link(self.newest())}">{self.t("weekly-brief")}</a></p><ul class="lines" data-rank data-most="10">{rows}</ul>{self.more()}</details>\n' if rows else ""
 
     def _reports(self):
         since = (self.now - timedelta(days=365)).date().isoformat()        # an old report that names your field shouldn't stand above this week's
         rows = "".join(f'<li{self.tags(u)}>{self.day(d)} <a href="{_url(u)}">{_(self.title(t, u))}</a> <span class="s in">{_(self.by(s))}</span></li>\n' for d, s, t, u, _g in self.covered if d >= since)
         brief = f'<p><a class="go" href="{self.link(self.newest())}">{self.t("read-the-brief")}</a></p>' if self.briefs else ""
-        return f'{brief}<ul class="lines" data-rank data-most="{MOST // 2}">{rows}</ul><p class="text"><a href="{self.link("archive")}">{self.t("archive")}</a></p>'
+        return f'{brief}<ul class="lines" data-rank data-most="10" data-mine>{rows}</ul>{self.more()}<p class="text"><a href="{self.link("archive")}">{self.t("archive")}</a></p>'
+
+    # ---------- campaigns ----------
+
+    def campaign_page(self):
+        """One card a campaign. It is put together from the reports, so nobody has to keep it up to date."""
+        here, ways, cards = {g["group"]: g for g in self.table}, {w["key"]: w for w in self.base.ways}, ""
+        month = (self.now - timedelta(days=30)).date().isoformat()
+        for c in self.campaigns:
+            g, newest = here[c["group"]], c["reports"][0]
+            what = next((self.say(r["new"]) for r in c["reports"] if r.get("new")), "") or next((self.say(r["title"]) for r in c["reports"] if r["title"]), "") or self.say(g["path"])
+            when = self.day(c["seen"]) if c["start"] == c["seen"] else f"{self.day(c['start'])} - {self.day(c['seen'])}"
+            whom = ", ".join(self.say(self.land.sectors[h]) for h in g["hits"][:3]) + (f" +{len(g['hits']) - 3}" if len(g["hits"]) > 3 else "")
+            how = ", ".join(ways[w]["name"][self.lang] for w in g["ways"] if ways[w]["stage"] == "in")
+            tools = [t for t in c["tools"] if t.split(".")[0] == t or t.split(".")[0] not in c["tools"]]
+            linked = lambda t: f'<a href="{self.link("watch")}?find={_(t)}">{_(t)}</a>' if self.rules and self.base.by_tool.get(t) else _(t)
+            own = sorted({s for r in c["reports"] for s in r.get("sectors") or []})
+            sources = "".join(f'<li>{self.day(r["date"])} <a href="{_url(r["url"])}">{_(self.say(r["title"]) or self.by(self.source(r)))}</a></li>' for r in c["reports"])
+            cards += f'''<li class="card"{f' data-own="{" ".join(own)}"' if own else ""} data-via="{" ".join(g["hits"])}"><h3>{_(self.name(c["group"]))}</h3>
+<p class="s">{when}{f' <span class="tag on" data-day="{c["seen"]}">{self.t("campaign-now")}</span>' if c["seen"] >= month else ""}</p><p>{_(_cap(what))}</p>
+<details><summary>{self.t("details")}</summary><p class="s"><b>{self.t("goes-after")}:</b> {_(whom) or self.t("not-known")}</p>{f'<p class="s"><b>{self.t("how-it-gets-in")}:</b> {_(how)}</p>' if how else ""}{f'<p class="s"><b>{self.t("base-tools")}:</b> {", ".join(map(linked, tools))}</p>' if tools else ""}
+<ul class="s">{sources}</ul><p class="s"><a href="{self.link("groups")}?find={_(self.name(c["group"]))}">{self.t("names-here")}</a></p></details></li>
+'''
+        body = self.top(self.t("campaigns-title"), self.t("campaigns-intro")) + f'''<section class="w">{self.for_you("for-you-campaigns")}<ul class="cards" data-rank data-most="12">
+{cards}</ul>{self.more()}<p class="s text">{self.t("campaigns-note")}</p></section>
+'''
+        return self.shell("campaigns", self.t("campaigns-title"), body)
 
     # ---------- the knowledge base ----------
 
@@ -196,6 +225,10 @@ class Guide:
 {rows}</tbody></table><p id="none" hidden>{self.t("nothing-here-matches")}</p></section>
 '''
         return self.shell("watch", self.t("watch-title"), body)
+
+
+def _few(names, most=3):
+    return _(", ".join(names[:most]) + (f" +{len(names) - most}" if len(names) > most else ""))
 
 
 def _(text):
