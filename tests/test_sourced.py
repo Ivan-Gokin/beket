@@ -1,0 +1,73 @@
+"""Victims are what a report says, never what we think."""
+import json
+from datetime import datetime, timezone
+
+import httpx
+import pytest
+
+from cti import landscape, sourced, team, topics
+from cti.fetch import make_client
+from cti.store import LocalStore
+
+NOW = datetime(2026, 12, 27, tzinfo=timezone.utc)
+
+
+@pytest.mark.parametrize("text, want", [
+    ("The group targeted Ukrainian hospitals and local authorities in March.", {"health", "local"}),
+    ("Здійснено кібератаки у відношенні державних органів та підприємств оборонно-промислового комплексу.", {"state", "arms"}),
+    ("The emails impersonated a ministry and attacked nobody else.", set()),                                    # the ministry is the mask
+    ("Листи нібито від міністерства надіслано бухгалтерам.", set()),                                            # unclear who is who, so nothing is claimed
+    ("We recommend that hospitals protect themselves against such attacks.", set()),
+    ("Hospitals are important. The malware steals files.", set()),                                              # no sentence says that they were hit
+    ("The report was prepared together with banks against fraud.", set()),
+])
+def test_only_a_sentence_that_names_the_target_counts(text, want):
+    assert set(sourced.victims_in("", text)) == want
+
+
+def test_the_words_stay_with_the_claim():
+    long = "In a campaign that lasted for many months and used a great number of different servers in several countries of the region, the operators compromised two regional hospitals, one after another, and then moved on to other places nobody has listed."
+    words = sourced.victims_in("", long)["health"]
+    assert "hospitals" in words and len(words) <= sourced.SHOWN + 10 and words.startswith("... ")
+    assert '"' not in sourced.victims_in("", 'They hit "a hospital" twice.')["health"]
+
+
+def test_a_report_on_many_groups_needs_the_name(tmp_path):
+    land = landscape.Landscape(topics.Rules([], *topics.load_rules()))
+    land.start = [{"url": "https://x.example/half-year", "groups": [g]} for g in ("Sandworm", "UAC-0050")] + [{"url": "https://y.example/gone", "groups": ["Turla"]}, {"url": "https://cert.gov.ua/article/1", "groups": ["Turla"]}]
+    page = "<html><title>Half a year</title><article>" + "<p>Sandworm attacked energy companies. UAC-0050 attacked banks. Someone attacked hospitals.</p>" + "<p>filler words here</p>" * 40 + "</article></html>"
+    asked = []
+
+    def web(request):
+        asked.append(request.url.host)
+        return httpx.Response(200, text=page) if request.url.host == "x.example" else httpx.Response(404)
+    store = LocalStore(tmp_path)
+    with make_client(httpx.MockTransport(web)) as client:
+        go = lambda: sourced.read(store, client, land, team.Techniques(), ["cert.gov.ua"], lambda s: None)
+        go()
+        known = sourced.saved(store)["https://x.example/half-year"]
+        assert {g: set(v) for g, v in known["victims"].items()} == {"Sandworm": {"critical"}, "UAC-0050": {"finance"}} and known["ttps"] == {}
+        assert "filler" not in store.get(sourced.KEY).decode() and "cert.gov.ua" not in asked
+        for _ in range(4):
+            go()
+    assert asked.count("x.example") == 1                       # read once
+    assert sourced.saved(store)["https://y.example/gone"] == {"failed": sourced.TRIES}
+
+
+def test_a_tick_without_a_report_is_not_shown(tmp_path):
+    """landscape.yaml may hold a draft of the fields. Without a sentence in a report it stays a draft."""
+    store = LocalStore(tmp_path)
+    land = landscape.Landscape(topics.Rules([], *topics.load_rules()))
+    group = lambda: next(g for g in land.table(land.rows(store), NOW) if g["group"] == "GitPower campaign")
+    assert land.judged["gitpower campaign"]["hits"] and group()["hits"] == [] == list(group()["victims"])
+    url = group()["last_url"]
+    store.put(sourced.KEY, json.dumps({"version": sourced.VERSION, "reports": {url: {"groups": ["GitPower campaign"], "victims": {"GitPower campaign": {"state": "They attacked ministries"}}, "sectors": [], "ttps": {}}}}).encode())
+    assert group()["hits"] == ["state"] and group()["victims"]["state"] == {"url": url, "source": group()["victims"]["state"]["source"], "date": group()["last"], "words": "They attacked ministries"}
+
+
+def test_a_person_can_add_a_field_with_its_report(tmp_path):
+    (tmp_path / "landscape.yaml").write_text("sectors: {any: Everyone, health: Healthcare}\ngroups: [{name: X, hits: [any]}]\nreports: [{date: 2026-12-01, source: V, url: 'https://v.example/1', groups: [X], hits: [health]}]")
+    (tmp_path / "tools.yaml").write_text("kinds: {}\ntools: []")
+    land = landscape.Landscape(topics.Rules([], [], []), tmp_path)
+    [g] = land.table(land.rows(LocalStore(tmp_path / "d")), NOW)
+    assert g["hits"] == ["any", "health"] and g["victims"]["health"]["url"] == "https://v.example/1"

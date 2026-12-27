@@ -12,7 +12,7 @@ from datetime import date, datetime, timedelta
 
 import yaml
 
-from . import clusters, language
+from . import clusters, language, sourced
 from .content import CONTENT, PLACE, WORDS
 from .knowledge import load_tools
 from .parse import item_id
@@ -45,7 +45,7 @@ def load_config(folder=CONTENT):
         for r in data.get("reports") or []:
             if not isinstance(r, dict) or not {"date", "source", "url", "groups"} <= set(r) or not isinstance(r["date"], date) or not isinstance(r.get("until", r["date"]), date) or not str(r["url"]).startswith("https://"):
                 raise SystemExit(f"{name}: a report needs a date, source, https url and groups; until is a date too: {r}")
-            reports.append({"id": item_id(r["url"]), "date": r["date"].isoformat(), "source": r["source"], "url": r["url"], "title": r.get("title", ""), "ttps": {t: "" for t in r.get("ttps") or []},
+            reports.append({"id": item_id(r["url"]), "date": r["date"].isoformat(), "source": r["source"], "url": r["url"], "title": r.get("title", ""), "ttps": {t: "" for t in r.get("ttps") or []}, "victims": {k: "" for k in r.get("hits") or []},
                             "groups": r["groups"] or [], "tools": r.get("tools") or [], "run": "", "until": r.get("until", r["date"]).isoformat(), "new": r.get("new", "")})
         for g in data.get("groups") or []:
             if not isinstance(g, dict) or not g.get("name") or g.get("aim", "unclear") not in AIMS:
@@ -155,9 +155,9 @@ class Landscape:
         merged = {r["id"]: r for r in self.start}
         for r in [*saved(store), *team]:
             known = merged.get(r["id"])
-            merged[r["id"]] = {**known, "tools": [*known["tools"], *r["tools"]], "ttps": {**(known.get("ttps") or {}), **(r.get("ttps") or {})}, "sectors": r.get("sectors") or []} if known else r
+            merged[r["id"]] = {**known, "tools": [*known["tools"], *r["tools"]], "ttps": {**(known.get("ttps") or {}), **(r.get("ttps") or {})}, "sectors": r.get("sectors") or [], "victims": {**(r.get("victims") or {}), **(known.get("victims") or {})}} if known else r
         out = []
-        for r in merged.values():
+        for r in sourced.add_to(merged.values(), store) if store else merged.values():
             groups = {name for g in r["groups"] for name in (self.rules.groups_in(g) or {g: 0})}
             groups = [g for g in groups if not self.left_out(g)]
             if groups or not r["groups"]:
@@ -183,6 +183,10 @@ class Landscape:
                     if len(r["groups"]) == 1:       # a report on several groups doesn't say who used what
                         tools[t] = r["date"]
             seen = max(map(_seen, mine))
+            said = {}               # a field: the newest report that names it as a target. "any" is no field, it only says that the group doesn't choose
+            for r in mine:
+                for k, words in ((r.get("victims") or {}) if len(r["groups"]) == 1 else {}).items():
+                    said[k] = {"url": r["url"], "source": r["source"], "date": r["date"], "words": words}
             age = now.date() - date.fromisoformat(seen)
             judged = self.judged.get(group.casefold(), {})
             cited = judged if judged.get("url") else {}        # who is behind a group is shown only with a public source
@@ -191,7 +195,7 @@ class Landscape:
                         "service": cited.get("service", ""), "sure": cited.get("sure", ""), "words": cited.get("words", ""), "by": cited.get("by", ""), "url": cited.get("url", ""),
                         "aim": judged.get("aim", "unclear"), "probably": bool(judged.get("probably")), "goal": judged.get("goal", ""), "note": judged.get("note", ""), "warn": judged.get("warn", ""), "reviewed": str(judged.get("reviewed", "")),
                         "status": "active" if age <= ACTIVE else "quiet" if age <= QUIET else "dormant", "most_active": group in ranked,
-                        "path": judged.get("path", ""), "ways": judged.get("ways") or [], "hits": judged.get("hits") or [], "seen": seen, "fresh": fresh[::-1],
+                        "path": judged.get("path", ""), "ways": judged.get("ways") or [], "hits": [k for k in self.sectors if k in said or k == "any" and k in (judged.get("hits") or [])], "victims": said, "seen": seen, "fresh": fresh[::-1],
                         "week": age <= WEEK, "new_ttp": any(now.date() - date.fromisoformat(f["date"]) <= WEEK for f in fresh),
                         "first": mine[0]["date"], "last": mine[-1]["date"], "last_url": mine[-1]["url"],
                         "year": sum(now.date() - date.fromisoformat(r["date"]) <= timedelta(days=365) for r in mine),

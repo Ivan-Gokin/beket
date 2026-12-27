@@ -21,7 +21,7 @@ def build(tmp_path, public=True):
 def test_the_shape_that_others_rely_on(tmp_path):
     out, store = build(tmp_path)
     assert out["schema"] == 1 and set(out) == {"schema", "made", "country", "sectors", "groups", "reports"}
-    assert set(out["groups"][0]) == {"name", "clusters", "also", "attribution", "aim", "sectors", "ways", "first", "seen", "reviewed"}
+    assert set(out["groups"][0]) == {"name", "clusters", "also", "attribution", "aim", "sectors", "victims", "ways", "first", "seen", "reviewed"}
     assert set(out["reports"][0]) == {"url", "date", "seen", "title", "source", "official", "numbers", "groups", "sectors", "tools", "techniques", "cves"}
     assert len({r["url"] for r in out["reports"]}) == len(out["reports"]) and all(r["url"].startswith("https://") for r in out["reports"])
     assert {g for r in out["reports"] for g in r["groups"]} == {g["name"] for g in out["groups"]}          # every reference resolves

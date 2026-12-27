@@ -19,13 +19,14 @@ from .fetch import FetchError, fetch
 from .girs import CVE, PEOPLE
 from .knowledge import sectors_in
 from .landscape import INDICATORS, _cell
+from .sourced import victims_in
 from .ttps import of_line
 
 KEY, TABLE = f"{PLACE.folder}/reports.jsonl", f"{PLACE.folder}/reports.csv"
 BIGGEST = 60_000_000            # screenshots are embedded in the page
 PER_RUN, PAGES_PER_RUN, PAUSE = 15, 10, 2
 RECENT = timedelta(days=14)
-FACTS = 2                       # goes up when facts() stores something new
+FACTS = 3                       # goes up when facts() stores something new
 CELL = 32_000                   # a spreadsheet cell holds 32,767 characters
 
 STATED = re.compile(r"\bT1\d{3}(?:\.\d{3})?\b")
@@ -98,7 +99,7 @@ def facts(r, land, techniques, links):
     line, seen = describe(r, land, techniques), land.read(r["title"], r["text"], True)
     return {"line": {k: v for k, v in line.items() if k != "report_text"}, "read": seen, "techniques": {n: techniques.names[n] for n in techniques.mapped(whole)},
             "people": bool(PEOPLE.search(r["text"])), "cves": list(dict.fromkeys(CVE.findall(r["text"]))), "possible": links.possible(INDICATORS.split(r["text"])[0]),
-            "sectors": sectors_in(r["title"], r["text"])}
+            "sectors": sectors_in(r["title"], r["text"]), "victims": victims_in(r["title"], INDICATORS.split(r["text"])[0])}
 
 
 def digest(r, land, techniques, links):
@@ -136,7 +137,7 @@ def read_archive(store, state, client, sleep, run_id, now, digest=None):
     at = state.setdefault(PLACE.folder, {"page": 0, "done": False, "missed": []})
     if at.get("facts") != FACTS:        # the program wants to know more than it once stored: read the archive again, bit by bit
         at.update(page=0, done=False, facts=FACTS)
-    have, new = {r["id"] for r in saved(store) if "text" in r or "sectors" in r["facts"]}, []
+    have, new = {r["id"] for r in saved(store) if "text" in r or "victims" in r["facts"]}, []
     try:
         for turn in range(1 if at["done"] else PAGES_PER_RUN):
             page = at["page"] if turn else 0        # always look at the newest first
@@ -218,5 +219,5 @@ def for_landscape(rows, land, links, techniques):
         if seen := known["read"]:
             out.append({"id": parse.item_id(r["url"]), "date": r["date"], "source": PLACE.team, "url": r["url"], "title": r["title"],
                         "groups": seen[0], "tools": seen[1], "run": r["run"],
-                        "possible": known["possible"], "sectors": known.get("sectors") or [], "ttps": of_line(known["line"])})
+                        "possible": known["possible"], "sectors": known.get("sectors") or [], "ttps": of_line(known["line"]), "victims": known.get("victims") or {}})
     return out

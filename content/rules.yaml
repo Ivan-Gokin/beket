@@ -242,3 +242,10 @@ sectors:
   it: ['software (?:developer|compan|vendor|supply)\w*', 'developers\b', 'managed service provider\w*', '\bMSPs?\b', 'IT (?:compan|provider|service)\w*', 'open[- ]source maintainer\w*', 'розробник\w*', 'ІТ-(?:компан|послуг)\w*']
   civil: ['journalists?\b', 'media (?:outlet|organi[sz]ation|compan)\w*', '\bNGOs?\b', 'non-?profits?\b', 'think tanks?', 'activists?\b', 'human rights', 'журналіст\w*', 'громадськ\w+ організац\w*', 'засоб\w+ масової інформації', '\bЗМІ\b']
   industry: ['manufactur(?:er|ers|ing)\b', 'logistics', 'transport(?:ation)?\b', 'railway\w*', 'airlines?\b', 'airports?\b', 'shipping compan\w+', 'agricultur\w*', 'автомобільн\w+', 'логісти\w*', 'транспорт\w*', 'виробництв\w*', 'аграрн\w*', 'залізниц\w*']
+
+# Who the victims are. A field counts for a group only if a sentence of a report names it together with one of these words...
+victim: ['target\w*', 'attack(?:ed|ing)\b', 'attacks? (?:on|against)', '\bagainst\b', 'victims?\b', 'aimed at', 'compromis\w+', 'infect\w+', 'breach\w*', 'focus\w* on', 'spied on', 'hit(?:s|ting)?\b', 'struck', 'sent to', 'атак\w*', 'проти\b', 'у відношенні', 'стосовно', 'спрямован\w*', 'жертв\w*', 'уражен\w*', 'об.єкт\w* (?:атак|зацікавлен)\w*', 'надісла\w*', 'розсила\w*', 'адресован\w*']
+# ... and without one of these, because then the field may be a mask of the attacker and not the victim
+disguise: ['pos(?:e|es|ed|ing) as', 'impersonat\w*', 'disguis\w*', 'masquerad\w*', 'in the name of', 'on behalf of', 'pretend\w*', 'purport\w*', 'spoof\w*', '\bfake\b', '\blur(?:e|es|ed|ing)\b', 'decoy', 'themed?\b', 'від імені', 'під виглядом', 'нібито', 'начебто', 'маску\w*', 'імітац\w*', 'імітує\w*', 'підробл\w*', 'фальшив\w*', 'фейков\w*', 'тематик\w*', 'приманк\w*', 'скомпрометован\w+ (?:облікових?|поштов)\w*']
+# Words that are no victims at all: they come up in every advisory
+not_victims: ['recommend\w*', 'should\b', 'mitigat\w*', 'рекоменд\w*', 'просимо', 'звертайтеся', 'повідом(?:те|ити|ляйте)\w*', 'взаємоді\w*', 'співпрац\w*', 'за сприяння', 'спільно з', 'cooperat\w*', 'together with', 'notified']

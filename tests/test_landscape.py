@@ -99,12 +99,14 @@ def test_every_group_says_how_it_gets_in_and_whom_it_goes_after(land, store):
     uk = landscape.language.load("uk")
     for g in land.table(land.rows(store), NOW):
         assert g["path"] and len(g["path"]) <= 140 and uk(g["path"]) != g["path"], g["group"]
-        assert g["hits"] and ("any" in g["hits"]) == (g["aim"] in ("mass", "both")), g["group"]       # "attacks anyone" and "goes after everyone" must agree
+        assert ("any" in g["hits"]) == (g["aim"] in ("mass", "both")), g["group"]       # "attacks anyone" and "goes after everyone" must agree
     assert all(uk(name) != name for name in land.sectors.values())
 
 
 def test_a_bank_sees_what_can_hit_a_bank(land, store):
-    table = land.table(land.rows(store), NOW)
+    said = {"UAC-0050", "UAC-0006"}
+    rows = [{**r, "victims": {"finance": "They attacked banks"}} if set(r["groups"]) <= said and r["groups"] else r for r in land.rows(store)]
+    table = land.table(rows, NOW)
     shown, hidden = ([g["group"] for g in part] for part in land.for_sector(table, "finance"))
     assert {"UAC-0050", "UAC-0277"} <= set(shown) and {"Turla", "UAC-0200"} <= set(hidden) and len(shown) + len(hidden) == len(table)
     assert max(shown.index(n) for n in ("UAC-0050", "UAC-0006")) < shown.index("UAC-0277")        # those that name banks come first

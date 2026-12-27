@@ -324,11 +324,16 @@ class Site(guide.Guide):
             rows += f'''<tr data-name="{_(self.name(g['group']))}" data-family="{g['family']}" data-hits="{' '.join(g['hits'])}" data-via="{' '.join(g['hits'])}" data-ways="{' '.join(g['ways'])}" data-seen="{g['seen']}" data-also="{_(' '.join(sorted(self.also.get(g['group'], []))))}">
 <th scope="row"><b>{"★ " if g["most_active"] else ""}{_(self.name(g["group"]))}</b><span class="s">{_(', '.join(nums))}</span>{tags}</th>
 <td data-l="{self.t('how-it-gets-in')}">{_(self.say(g["path"])) or self.t('not-described-yet')}{new}{f'<details><summary>{self.t('tools')}: {len(g["tools"])}</summary>{tools}</details>' if tools else ""}{f'<a class="s" href="{self.link("techniques")}?who={_(self.name(g["group"]))}">{self.t("base-techniques")}</a>' if g["group"] in self.heated else ""}</td>
-<td data-l="{self.t('goes-after')}"><b class="own" hidden>{self.t('names-your-type')}</b>{_(', '.join(self.say(self.land.sectors[h]) for h in g["hits"]))}{self.t('probably') if g["probably"] else ""}<span class="s">{self.t('wants')}: {_(goal)}</span></td>
+<td data-l="{self.t('goes-after')}"><b class="own" hidden>{self.t('names-your-type')}</b>{self.whom(g)}<span class="s">{self.t('wants')}: {_(goal)}</span></td>
 <td data-l="{self.t('who-is-behind-it')}">{who}</td>
 <td data-l="{self.t('last-report')}"><a href="{_url(g['last_url'])}">{self.day(g['last'])}</a><span class="s">{_(self.by(self.source(last)))}{f'; {self.t('attacks-until')} {self.day(g["seen"])}' if g["seen"] != g["last"] else ""}</span>{f'<span class="warn">{_(self.say(g["warn"]))}</span>' if g["warn"] else ""}</td></tr>
 '''
         return rows
+
+    def whom(self, g):
+        """The fields that reports name as targets, each with its report."""
+        fields = [_(self.say(self.land.sectors[h])) if h == "any" else f'<a href="{_url(g["victims"][h]["url"])}" title="{_(g["victims"][h]["words"])}">{_(self.say(self.land.sectors[h]))}</a>' for h in g["hits"]]
+        return ", ".join(fields) or self.t("no-victims")
 
     def group_head(self):
         return ''.join(f'<th scope="col" style="width:{w}">{t}</th>' for w, t in (("19%", self.t('group')), ("34%", self.t('how-it-gets-in')), ("20%", self.t('goes-after')), ("14%", self.t('who-is-behind-it')), ("13%", self.t('last-report'))))

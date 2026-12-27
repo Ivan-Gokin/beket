@@ -29,7 +29,7 @@ def build(land, rows, described, directory, now):
         ids = [g["group"], *g["numbers"]]
         who = {"who": g["service"], "sure": g["words"] or g["sure"], "by": g["by"], "url": g["url"]} if g["service"] else None
         groups.append({"name": g["group"], "clusters": sorted({n for n in ids if PLACE.number.fullmatch(n)}), "also": [n for n in names.get(g["group"], ()) if not PLACE.number.fullmatch(n)],
-                       "attribution": who, "aim": g["aim"], "sectors": g["hits"], "ways": g["ways"], "first": g["first"], "seen": g["seen"], "reviewed": g["reviewed"]})
+                       "attribution": who, "aim": g["aim"], "sectors": g["hits"], "victims": {k: v["url"] for k, v in g["victims"].items()}, "ways": g["ways"], "first": g["first"], "seen": g["seen"], "reviewed": g["reviewed"]})
     return {"schema": SCHEMA, "made": now.date().isoformat(), "country": PLACE.code, "sectors": land.sectors,
             "groups": sorted(groups, key=lambda g: g["name"].casefold()), "reports": sorted(reports.values(), key=lambda r: (r["date"], r["url"]), reverse=True)}
 

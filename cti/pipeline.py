@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from . import girs, knowledge, landscape, parse, relations, reports, team, topics, ttps
+from . import girs, knowledge, landscape, parse, relations, reports, sourced, team, topics, ttps
 from .content import PLACE
 from .extract import extract
 from .fetch import FetchError, Response, fetch, host_allowed
@@ -227,6 +227,7 @@ def run(store, client, sources, ignore, now=None, sleep=time.sleep):
         rules = topics.load(store)
         land, techniques, links = landscape.Landscape(rules), team.Techniques(), relations.Links(rules)
         team.read_archive(store, state, client, sleep, run_id, now, (lambda r: team.digest(r, land, techniques, links)) if store.public else None)
+        sourced.read(store, client, land, techniques, PLACE.hosts, sleep)
     _health(state, active, feeds, failures, now)
     save_state(store, state)
     for key in waiting:         # only now, so a crash above loses nothing
@@ -338,7 +339,7 @@ def _build(store, state, active, feeds, fresh, articles, get_epss, ignore, run_i
     def attack(url, title, text, when, source_id):
         if not host_allowed(url, PLACE.hosts) and (seen := land.read(title, text, False)):        # the national team has its own table
             attacks.append({"id": parse.item_id(url), "date": (when or now).date().isoformat(), "source": source_id, "url": url, "title": title,
-                            "groups": seen[0], "tools": seen[1], "run": run_id, "possible": linked.possible(text), "sectors": knowledge.sectors_in(title, text), "ttps": ttps.of_text(title, text, techniques) if len(seen[0]) == 1 else {}})
+                            "groups": seen[0], "tools": seen[1], "run": run_id, "possible": linked.possible(text), "sectors": knowledge.sectors_in(title, text), "ttps": ttps.of_text(title, text, techniques) if len(seen[0]) == 1 else {}, "victims": sourced.victims_in(title, text) if len(seen[0]) == 1 else {}})
 
     for r in added:
         text = reports.text_of(r)
