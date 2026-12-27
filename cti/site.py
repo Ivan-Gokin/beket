@@ -118,6 +118,13 @@ class Site(guide.Guide):
         self.table = [g for g in self.land.table(self.rows, now) if ok(g)]
         names = {g["group"] for g in self.table}
         self.links = [r for r in links.shown if ok(r)]
+        self.kin = {}                                       # group: [(words before the other group, the other group, link)]
+        for r in sorted(self.links, key=lambda r: relations.KINDS.index(r["link"])):
+            a, b = links.group(r["from"]), links.group(r["to"])
+            if a != b and r["link"] not in relations.SAME:
+                self.kin.setdefault(a, []).append((f'link {r["link"]}', r["to"], r))
+                self.kin.setdefault(b, []).append((f'back {r["link"]}', r["from"], r))
+        self.same = {r["from"]: r for r in self.links if r["link"] in relations.SAME}       # a number that belongs to a group
         self.elsewhere = [e for e in self.land.not_here_yet(self.rows) if ok(e)]
         self.older = self.land.older(self.rows, now) if self.page_ok("older") else [c for c in self.land.older(self.rows, now) if c["reviewed"]]
         self.reports = [team.describe(r, self.land, techniques) for r in reversed(raw)] if self.page_ok("reports") else []
@@ -283,7 +290,7 @@ class Site(guide.Guide):
                 lane = next((n for n, v in enumerate(last) if v - x >= 7), len(last))
                 last[lane:lane + 1] = [x]
                 label = _(f"{self.name(g['group'])}, {self.day(r['date'])}: {self.by(self.source(r))}")
-                marks += f'<a class="mark" href="{_url(r["url"])}" title="{label}" aria-label="{label}" style="left:{x:.2f}%;top:{lane * 26}px"><span class="{g["aim"]}"></span></a>'
+                marks += f'<a class="adm" href="{_url(r["url"])}" title="{label}" aria-label="{label}" style="left:{x:.2f}%;top:{lane * 26}px"><span class="{g["aim"]}"></span></a>'
             lanes += f'<div class="lane"><b>{"★ " if g["most_active"] else ""}{_(self.name(g["group"]))}</b><div style="height:{len(last) * 26 + 4}px">{bars}{marks}</div></div>\n'
         n, reports = len(self.table), len({r["url"] for r in self.mine})
         legend = "".join(f'<span><i class="key {k}" aria-hidden="true"></i>{self.t("aim-" + k)}</span>' for k in AIMS)
@@ -307,6 +314,20 @@ class Site(guide.Guide):
 '''
         return self.shell("index", self.set["name"][self.lang], body, hot=True)
 
+    def mark(self, r):
+        """[B2] after a relationship: the letter rates the source, the number the claim. It opens the source."""
+        scale = self.t("mark-means", letter=self.t(f'letter-{r["rating"][0].lower()}'), number=self.t(f'number-{r["rating"][1]}'))
+        return f'<a class="adm" href="{_url(r["url"])}" title="{_(scale)}. {_(self.by(r["by"]))}, {_(self.day(r["date"]))}">[{r["rating"]}]</a>'
+
+    def relatives(self, group):
+        """What links this group to others, each with its mark."""
+        lines = [f'{self.t(words)} {_(self.name(other))} {self.mark(r)}' for words, other, r in self.kin.get(group, [])]
+        return _cap("; ".join(lines))
+
+    def mark_legend(self, groups):
+        shown = any(self.kin.get(g["group"]) or set(g["numbers"]) & set(self.same) for g in groups)
+        return f'<p class="s">{self.t("mark-legend")} <a href="{self.link("links")}">{self.t("mark-scale")}</a></p>' if shown else ""
+
     def starred(self):
         """What the star means, with its source."""
         star = next(iter(self.land.ranking[-1:]), None)
@@ -326,8 +347,8 @@ class Site(guide.Guide):
             tags = (f'<span class="tag on" data-day="{g["seen"]}">{self.t('active-this-week')}</span>' if g["week"] else "") + (f'<span class="tag" data-day="{fresh["date"]}">{self.t('new-ttp')}</span>' if g["new_ttp"] else "")
             new = f'<span class="s"><b>{self.t('new')}:</b> <a href="{_url(fresh["url"])}">{_(self.say(fresh["what"]))}</a></span>' if fresh and g["new_ttp"] else ""
             rows += f'''<tr data-name="{_(self.name(g['group']))}" data-family="{g['family']}" data-hits="{' '.join(g['hits'])}" data-via="{' '.join(g['hits'])}" data-ways="{' '.join(g['ways'])}" data-seen="{g['seen']}" data-also="{_(' '.join(sorted(self.also.get(g['group'], []))))}">
-<th scope="row"><b>{"★ " if g["most_active"] else ""}{_(self.name(g["group"]))}</b><span class="s">{_(', '.join(nums))}</span>{tags}</th>
-<td data-l="{self.t('how-it-gets-in')}">{_(self.say(g["path"])) or self.t('not-described-yet')}{new}{f'<details><summary>{self.t('tools')}: {len(g["tools"])}</summary>{tools}</details>' if tools else ""}{f'<a class="s" href="{self.link("techniques")}?who={_(self.name(g["group"]))}">{self.t("base-techniques")}</a>' if g["group"] in self.heated else ""}</td>
+<th scope="row"><b>{"★ " if g["most_active"] else ""}{_(self.name(g["group"]))}</b><span class="s">{", ".join(_(n) + (" " + self.mark(self.same[n]) if n in self.same else "") for n in nums)}</span>{tags}</th>
+<td data-l="{self.t('how-it-gets-in')}">{_(self.say(g["path"])) or self.t('not-described-yet')}{f'<span class="s">{self.relatives(g["group"])}</span>' if g["group"] in self.kin else ""}{new}{f'<details><summary>{self.t('tools')}: {len(g["tools"])}</summary>{tools}</details>' if tools else ""}{f'<a class="s" href="{self.link("techniques")}?who={_(self.name(g["group"]))}">{self.t("base-techniques")}</a>' if g["group"] in self.heated else ""}</td>
 <td data-l="{self.t('goes-after')}"><b class="own" hidden>{self.t('names-your-type')}</b>{self.whom(g)}<span class="s">{self.t('wants')}: {_(goal)}</span></td>
 <td data-l="{self.t('who-is-behind-it')}">{who}</td>
 <td data-l="{self.t('last-report')}"><a href="{_url(g['last_url'])}">{self.day(g['last'])}</a><span class="s">{_(self.by(self.source(last)))}{f'; {self.t('attacks-until')} {self.day(g["seen"])}' if g["seen"] != g["last"] else ""}</span>{f'<span class="warn">{_(self.say(g["warn"]))}</span>' if g["warn"] else ""}</td></tr>
@@ -357,7 +378,7 @@ class Site(guide.Guide):
 <span class="count" id="count" aria-live="polite" data-form="{self.t('n-of-all-groups')}"></span></div>
 <p class="text" id="typical" hidden>{self.t('typical-note')}</p>
 <p class="text" id="chosen" hidden>{self.t('chosen-note')}</p>
-{f'<p class="s">{self.starred()}</p>' if self.starred() else ""}<table class="t" id="list"><thead><tr>{self.group_head()}</tr></thead>
+{f'<p class="s">{self.starred()}</p>' if self.starred() else ""}{self.mark_legend(self.table)}<table class="t" id="list"><thead><tr>{self.group_head()}</tr></thead>
 <tbody>
 {rows}</tbody></table>
 <p class="text" id="quiet" hidden>{self.t('quiet-period')} {reset(self.t('show-all-groups'))}</p>
@@ -381,10 +402,9 @@ class Site(guide.Guide):
             note = f'<span class="s">{_(self.say(r["note"]))}</span>' if r["note"] else ""
             second = f' <a href="{_url(r["confirmed"])}">{self.t('confirmed-here')}</a>' if r["confirmed"] else ""
             rows += f'<tr><th scope="row"><b>{_(self.name(r["from"]))}</b> {self.t("link " + r["link"])} <b>{_(self.name(r["to"]))}</b></th><td data-l="{self.t('rating')}"><span class="rate">{r["rating"]}</span></td><td><a href="{_url(r["url"])}">{_(self.by(r["by"]))}, {self.day(r["date"])}</a>{second}{note}</td></tr>\n'
-        letters = (("A", self.t('letter-a')), ("B", self.t('letter-b')),
-                   ("C", self.t('letter-c')), ("F", self.t('letter-f')))
-        numbers = (("1", self.t('number-1')), ("2", self.t('number-2')),
-                   ("3", self.t('number-3')), ("4", self.t('number-4')))
+        used = "ABCF1234" + "".join(r["rating"] for r in self.links)         # the rare marks are explained only if a link has one
+        letters = [(k, self.t(f"letter-{k.lower()}")) for k in "ABCDEF" if k in used]
+        numbers = [(k, self.t(f"number-{k}")) for k in "123456" if k in used]
         scale = lambda title, items: f'<div><h3>{title}</h3>' + "".join(f"<p><b>{k}</b> {v}</p>" for k, v in items) + "</div>"
         body = self.top(self.t('who-works-with-whom'), self.t('links-intro'))
         body += f'''<section class="w">{self.made()}<table class="t"><thead><tr><th scope="col" style="width:40%">{self.t('link-column')}</th><th scope="col" style="width:10%">{self.t('rating')}</th><th scope="col">{self.t('source-and-comment')}</th></tr></thead><tbody>

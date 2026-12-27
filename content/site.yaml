@@ -220,6 +220,12 @@ texts:
   letter-c:
     en: "Fairly reliable: read in the press, not in the original"
     uk: "Досить надійне: прочитано в пресі, а не в оригіналі"
+  letter-d:
+    en: "Not usually reliable"
+    uk: "Зазвичай ненадійне"
+  letter-e:
+    en: "Unreliable"
+    uk: "Ненадійне"
   letter-f:
     en: "Can’t be judged yet"
     uk: "Ще не можна оцінити"
@@ -235,6 +241,12 @@ texts:
   number-4:
     en: "Doubtful: low confidence"
     uk: "Сумнівно: низька впевненість"
+  number-5:
+    en: "Improbable: other reports contradict it"
+    uk: "Малоймовірно: інші звіти цьому суперечать"
+  number-6:
+    en: "Can’t be judged yet"
+    uk: "Ще не можна оцінити"
   who-works-with-whom:
     en: "Who works with whom"
     uk: "Хто з ким працює"
@@ -343,6 +355,33 @@ texts:
   link uses tools of:
     en: "uses tools of"
     uk: "бере інструменти"
+  back passes access to:
+    en: "gets access from"
+    uk: "отримує доступ від"
+  back works with:
+    en: "works with"
+    uk: "працює з"
+  back uses tools of:
+    en: "its tools are used by"
+    uk: "її інструменти бере"
+  back overlaps with:
+    en: "overlaps with"
+    uk: "перетинається з"
+  back resembles:
+    en: "resembles"
+    uk: "схожа на"
+  campaign-links:
+    en: "Links to other groups"
+    uk: "Зв'язки з іншими групами"
+  mark-means:
+    en: "{letter}: source. {number}: claim"
+    uk: "{letter}: джерело. {number}: твердження"
+  mark-legend:
+    en: "A mark such as [B2] stands by every relationship between groups. The letter rates the source, the number rates the claim. Press it to open the source."
+    uk: "Позначка на кшталт [B2] стоїть біля кожного зв'язку між групами. Літера оцінює джерело, цифра - твердження. Натисніть її, щоб відкрити джерело."
+  mark-scale:
+    en: "All links and the scale"
+    uk: "Усі зв'язки і шкала"
   link part of:
     en: "part of"
     uk: "частина"

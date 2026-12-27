@@ -29,8 +29,8 @@ def test_every_text_is_there_in_both_languages_and_used():
     texts = site.load_texts()["texts"]
     source = "".join((content.ENGINE / "cti" / f"{n}.py").read_text("utf-8") for n in ("site", "guide"))
     used = set(re.findall(r"self\.t\([\"']([\w-]+)[\"'][,)]", source)) | {"aim-" + a for a in site.AIMS} | {"sure-" + s for s in ("high", "medium", "low")} \
-        | {"link " + k for k in relations.KINDS if k != "none"} | {"name", "language", "site-readme", "for-you-brief", "for-you-campaigns", "stage-in", "stage-after"} \
-        | {f"step-{k}" for k in (1, 2, 3, 4)} | {"base-" + p for p in ("names", "tools", "watch", "links", "reports", "techniques")} | {"known-gaps", "known-others", "known-nobody", "known-use"} | {"level-" + x for x in knowledge.LEVELS} | {"cost-" + x for x in knowledge.COSTS}
+        | {"link " + k for k in relations.KINDS if k != "none"} | {"back " + k for k in relations.KINDS if k != "none" and k not in relations.SAME} | {"name", "language", "site-readme", "for-you-brief", "for-you-campaigns", "stage-in", "stage-after"} \
+        | {f"step-{k}" for k in (1, 2, 3, 4)} | {"base-" + p for p in ("names", "tools", "watch", "links", "reports", "techniques")} | {"known-gaps", "known-others", "known-nobody", "known-use"} | {f"letter-{x}" for x in "abcdef"} | {f"number-{x}" for x in "123456"} | {"level-" + x for x in knowledge.LEVELS} | {"cost-" + x for x in knowledge.COSTS}
     assert used == set(texts)
     same = {"new-ttp", "base-reports"} & set(texts)
     for key, text in texts.items():

@@ -92,7 +92,7 @@ class Guide:
 <p class="s">{self.t("stays-here")}</p>{turn(1)}</section>
 <section id="s2" class="step"><h2>{self.t("step-2")}</h2><p class="text sum" id="sum2" data-named="{self.t("sum-named")}" data-none="{self.t("sum-none")}" data-any="{self.t("sum-any")}" data-silent="{self.t("sum-silent")}"></p>
 <table class="t"><thead><tr>{self.group_head()}</tr></thead><tbody data-rank="groups" data-most="6">
-{self.group_rows()}</tbody></table>{self.more()}{f'<p class="s">{self.starred()}</p>' if self.starred() else ""}{self.known()}{turn(2)}</section>
+{self.group_rows()}</tbody></table>{self.more()}{f'<p class="s">{self.starred()}</p>' if self.starred() else ""}{self.mark_legend(self.table)}{self.known()}{turn(2)}</section>
 <section id="s3" class="step"><h2>{self.t("step-3")}</h2>{self.plan() if self.page_ok("plan") else ""}{self._techniques_part()}{f'<details class="fold"{"" if self.heat or self.page_ok("plan") else " open"}><summary>{self.t("ways-plain")}</summary>{self._ways()}</details>' if self.page_ok("watch") else f'<p class="text">{self.t("watch-later")}</p>'}{self._tools_seen() if self.page_ok("tools") else ""}{self._flaws()}{turn(3)}</section>
 <section id="s4" class="step"><h2>{self.t("step-4")}</h2><p class="text">{self.t("reports-note")}</p>{self._reports()}
 <p class="text"><button type="button" class="link" id="copy" data-done="{self.t("copied")}" hidden>{self.t("copy-link")}</button></p>{turn(4)}</section>
@@ -217,11 +217,11 @@ class Guide:
             sources = "".join(f'<li>{self.day(r["date"])} <a href="{_url(r["url"])}">{_(self.say(r["title"]) or self.by(self.source(r)))}</a></li>' for r in c["reports"])
             cards += f'''<li class="card"{f' data-own="{" ".join(own)}"' if own else ""} data-via="{" ".join(g["hits"])}"><h3>{_(self.name(c["group"]))}</h3>
 <p class="s">{when}{f' <span class="tag on" data-day="{c["seen"]}" data-days="30">{self.t("campaign-now")}</span>' if c["seen"] >= month else ""}</p><p>{_(_cap(what))}</p>
-<details><summary>{self.t("details")}</summary><p class="s"><b>{self.t("goes-after")}:</b> {_(whom) or self.t("not-known")}</p>{f'<p class="s"><b>{self.t("how-it-gets-in")}:</b> {_(how)}</p>' if how else ""}{f'<p class="s"><b>{self.t("base-tools")}:</b> {", ".join(map(linked, tools))}</p>' if tools else ""}
+<details><summary>{self.t("details")}</summary><p class="s"><b>{self.t("goes-after")}:</b> {_(whom) or self.t("not-known")}</p>{f'<p class="s"><b>{self.t("how-it-gets-in")}:</b> {_(how)}</p>' if how else ""}{f'<p class="s"><b>{self.t("base-tools")}:</b> {", ".join(map(linked, tools))}</p>' if tools else ""}{f'<p class="s"><b>{self.t("campaign-links")}:</b> {self.relatives(c["group"])}</p>' if c["group"] in self.kin else ""}
 <ul class="s">{sources}</ul><p class="s"><a href="{self.link("groups")}?find={_(self.name(c["group"]))}">{self.t("names-here")}</a></p></details></li>
 '''
         body = self.top(self.t("campaigns-title"), self.t("campaigns-intro")) + f'''<section class="w">{self.for_you("for-you-campaigns")}<ul class="cards" data-rank data-most="12">
-{cards}</ul>{self.more()}<p class="s text">{self.t("campaigns-note")}</p>{self.known()}</section>
+{cards}</ul>{self.more()}<p class="s text">{self.t("campaigns-note")}</p>{self.mark_legend([here[c["group"]] for c in self.campaigns])}{self.known()}</section>
 '''
         return self.shell("campaigns", self.t("campaigns-title"), body)
 

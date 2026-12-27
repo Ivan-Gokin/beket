@@ -12,6 +12,7 @@ from .landscape import _cell
 from .sources import _read
 
 KINDS = ("passes access to", "works with", "uses tools of", "part of", "overlaps with", "resembles", "also numbered", "none")
+SAME = ("part of", "also numbered")        # these say that a number belongs to a group, not that two groups are linked
 SURE = {"high": "2", "": "2", "medium": "3", "low": "4"}      # what the source says about its own claim, as an Admiralty number
 RATING = re.compile(r"[A-F][1-6]")
 TABLE = "landscape/relations.csv"
@@ -62,10 +63,10 @@ def load(folder=CONTENT):
 class Links:
     def __init__(self, rules, folder=CONTENT):
         self.rules, self.all, self.uk = rules, load(folder), language.load("uk", folder)
-        self.known = {self._pair(self._group(r["from"]), self._group(r["to"])) for r in self.all}
+        self.known = {self._pair(self.group(r["from"]), self.group(r["to"])) for r in self.all}
         self.shown = [r for r in self.all if r["link"] != "none"]
 
-    def _group(self, name):
+    def group(self, name):
         return next(iter(self.rules.groups_in(name)), name)
 
     @staticmethod

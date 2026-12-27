@@ -165,3 +165,31 @@ def test_publishing(full, tmp_path):
     assert "up to date" in again.stdout and git("--git-dir", str(repo), "rev-list", "--count", "main").strip() == "1"
     assert go(SITE_REMOTE=str(tmp_path / "nowhere")).returncode == 1
     assert "k3y" not in first.stdout + first.stderr
+
+
+def test_every_relationship_has_a_rating_and_its_source(full, folder, tmp_path):
+    def pages():
+        build(full, folder).write(tmp_path / "out")
+        return lambda name: (tmp_path / "out" / name).read_text("utf-8")
+
+    (folder / "my_landscape.yaml").write_text("groups: [{name: Turla, reviewed: 2026-12-27}, {name: Gamaredon Group, reviewed: 2026-12-27}]")
+    assert not build(full, folder).kin and "class=\"adm\"" not in pages()("groups.html")           # an unapproved link is shown nowhere
+    (folder / "my_relations.yaml").write_text("- {from: Gamaredon Group, to: Turla, reviewed: 2026-12-27}\n- {from: UAC-0024, to: UAC-0003 (Turla), reviewed: 2026-12-27}")
+    for lang, gives, gets in (("en/", "Passes access to Turla", "Gets access from Gamaredon"), ("", "Передає доступ Turla", "Отримує доступ від Gamaredon")):
+        for name in ("groups", "start"):
+            page = pages()(f"{lang}{name}.html")
+            for words in (gives, gets):
+                assert re.search(re.escape(words) + r' <a class="adm" href="https://[^"]*eset[^"]*" title="[^"]+ESET[^"]+">\[B2\]</a>', page), (name, words)
+            assert re.search(r'UAC-0024 <a class="adm" href="https://cert\.gov\.ua[^"]*" title="[^"]+">\[A2\]</a>', page)
+    (folder / "my_relations.yaml").write_text("- {from: Gamaredon Group, to: Turla, rating: D5, reviewed: 2026-12-27}")
+    page = pages()("en/groups.html")
+    assert "[D5]</a>" in page and "Improbable" in page
+
+
+def test_a_description_never_names_another_group():
+    """A relationship said in passing would have no rating. It belongs in relations.yaml."""
+    from cti import landscape
+    rules = topics.Rules([], *topics.load_rules())
+    for g in landscape.load_config()[1].values():
+        for key in ("path", "note"):
+            assert not set(rules.groups_in(g.get(key) or "")) - set(rules.groups_in(g["name"])) - {g["name"]}, (g["name"], g[key])
