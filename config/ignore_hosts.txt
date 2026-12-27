@@ -1,0 +1,14 @@
+# Hosts that are never an IOC by themselves. Subdomains are covered too.
+# A URL on one of these hosts still goes to review, because attackers host files there.
+8.8.8.8
+8.8.4.4
+1.1.1.1
+microsoft.com
+windows.com
+google.com
+github.com
+githubusercontent.com
+virustotal.com
+mitre.org
+nist.gov
+cisa.gov

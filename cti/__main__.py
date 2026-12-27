@@ -1,0 +1,273 @@
+"""Commands: run, check-feeds, check-config, add-source, add-report, replay. See the README."""
+import argparse
+import logging
+import os
+import sys
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+import httpx
+
+from . import brief, certua, cleanup, girs, landscape, language, parse, pipeline, relations, reports, sources as catalog, topics
+from .fetch import FetchError, fetch, make_client
+from .sources import load_config
+from .store import open_store
+
+log = logging.getLogger("cti")
+
+
+def cmd_run(args):
+    sources, ignore = load_config()
+    landscape.load_config()
+    relations.load()
+    girs.load()
+    language.load("uk")
+    topics.load_rules()         # a mistake in the settings should stop the run now, not halfway
+    cleanup.load_keep()
+    store = open_store()
+    with make_client() as client:
+        run_id, failures = pipeline.run(store, client, sources, ignore)
+        print(f"Run {run_id}: {len(failures)} of {len(sources)} sources failed")
+        for sid, why in failures.items():
+            print(f"  {sid}: {why}")
+        if args.brief or args.weekly and brief.due(pipeline.load_state(store), pipeline.run_time(run_id)):
+            publish_brief(store, client, sources, run_id)
+    if len(failures) > len(sources) / 2:
+        raise SystemExit("More than half of the sources failed")
+
+
+def publish_brief(store, client, sources, run_id):
+    state, needs = pipeline.load_state(store), girs.Requirements()
+    land, attacks, links, described = write_landscape(store, pipeline.run_time(run_id))
+    briefs = {lang: brief.build(store, state, run_id, needs, lang, land, attacks, described) for lang in language.LANGUAGES}
+    check = brief.to_check(store, state, sources, run_id, needs, land, attacks, links)
+    for lang, content in briefs.items():
+        store.put(f"brief/{run_id}.{lang}.md", brief.to_markdown(content).encode())
+    store.put(f"brief/{run_id}.check.md", brief.to_markdown(check=check, title="For you to check").encode())
+    mine = briefs[cleanup.load_settings()[1]]
+    page = brief.to_markdown(mine) + ("\n" + brief.to_markdown(check=check, title="For you to check") if check else "")
+    store.put("README.md", page.encode())       # GitHub shows it when you open the data branch
+    summary(page)
+    text = brief.to_text(mine) + ("\nFOR YOU TO CHECK\n\n" + brief.to_text(check=check) if check else "")
+    token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    if token and chat:
+        brief.send_telegram(client, token, chat, text)
+    else:
+        print(text)
+    brief.remember(store, state, run_id, briefs["en"], attacks)
+    # Only now: if sending failed, the next run tries again with the same items.
+    state["last_brief"] = run_id
+    pipeline.save_state(store, state)
+    try:
+        keep = cleanup.load_keep()
+        landscape.drop_old(store, pipeline.run_time(run_id), keep["landscape"])
+        keys = cleanup.clean(store, state, pipeline.run_time(run_id), keep)
+        print(f"Deleted {len(keys)} old files")
+    except Exception as err:        # never lose a run over housekeeping; the brief warns if this keeps happening
+        print(f"Old data was not deleted: {type(err).__name__}")
+        state.setdefault("cleaned", pipeline.run_time(run_id).isoformat())
+    pipeline.save_state(store, state)
+
+
+def cmd_clean(args):
+    store = open_store()
+    state, now, keep = pipeline.load_state(store), datetime.now(timezone.utc), cleanup.load_keep()
+    if args.delete:
+        keys = cleanup.clean(store, state, now, keep)
+        pipeline.save_state(store, state)
+    else:
+        keys = cleanup.old_files(store, state, now, keep)
+    for key in keys:
+        print(f"  {key}")
+    print(f"{len(keys)} old files {'deleted' if args.delete else 'would be deleted. Add --delete to do it.'}")
+
+
+def write_landscape(store, now):
+    """Rebuild the lists from all reports. Returns the landscape, its reports, the links, and CERT-UA's reports with their techniques."""
+    rules, reports_, techniques = topics.load(store), certua.saved(store), certua.Techniques()
+    land, links = landscape.Landscape(rules), relations.Links(rules)
+    if reports_:
+        store.put(certua.TABLE, certua.sheet(reports_, land, techniques).encode())
+    attacks = land.rows(store, certua.for_landscape(reports_, land, links))
+    store.put(landscape.PAGE, (land.page(attacks, now, brief.escape) + links.page(attacks, brief.escape)).encode())
+    store.put(landscape.TABLE, land.sheet(attacks, now).encode())
+    store.put(landscape.LIST, land.compact(attacks, now).encode())
+    store.put(relations.TABLE, links.sheet().encode())
+    described = [{**r, "techniques": {n: techniques.names[n] for n in techniques.mapped(f"{r['title']}\n{r['text']}")},
+                  "groups": (land.read(r["title"], r["text"], True) or ([],))[0]} for r in reports_]
+    return land, attacks, links, described
+
+
+def cmd_landscape(args):
+    store = open_store()
+    land, attacks, links, _ = write_landscape(store, datetime.now(timezone.utc))
+    if args.released:       # for others to see: only the lines a person has approved
+        now = datetime.now(timezone.utc)
+        for key, body, lines in ((landscape.TABLE, sheet := land.sheet(attacks, now, True), sheet.count("\n") - 1), (landscape.LIST, land.compact(attacks, now, True), sheet.count("\n") - 1),
+                                 (relations.TABLE, linked := links.sheet(True), linked.count("\n") - 1)):
+            path = Path(args.folder) / key.replace("/", "_")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(body, "utf-8")
+            print(f"Wrote {path}: {lines} approved entries")
+        return
+    for key in (landscape.PAGE, landscape.TABLE, landscape.LIST, relations.TABLE, certua.TABLE):
+        if (body := store.get(key)) is None:
+            print("The CERT-UA table is still empty: the collection fills it")
+            continue
+        path = Path(args.folder) / key.replace("/", "_")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(body)
+        print(f"Wrote {path}")
+
+
+def summary(markdown):
+    if path := os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(markdown)
+
+
+def verdict(thing, results, accept_warnings):
+    """Print the results of a check, and stop unless the thing may be added."""
+    marks = {"stop": "STOP", "warn": "WARN", "ok": "ok  "}
+    print("\n".join(f"{marks[level]}  {text}" for level, text in results))
+    summary("\n".join(["## Check", "", "| | Result |", "| --- | --- |"]
+                      + [f"| {marks[level].strip()} | {brief.escape(text)} |" for level, text in results]) + "\n")
+    if thing is None:
+        raise SystemExit("Not added")
+    if any(level == "warn" for level, _ in results) and not accept_warnings:
+        raise SystemExit("Not added because of the warnings. If you have looked at them, run again with --accept-warnings")
+
+
+def cmd_config(args):
+    topics.load_rules()
+    cleanup.load_keep()
+    landscape.load_config()
+    relations.load()
+    girs.load()
+    language.load("uk")
+    certua.Techniques()
+    print(f"The source list is fine: {len(load_config()[0])} sources in use")
+
+
+def cmd_add(args):
+    sources, ignore = load_config()
+    shared = catalog._read(catalog.CONFIG / "sources.yaml")
+    known = {s["id"]: s for s in shared + sources}       # switched-off sources count as known too
+    with make_client() as client:
+        entry, results = catalog.inspect(client, args.url, list(known.values()), ignore, why=args.why, sid=args.id,
+                                         section=args.section, article=args.article, only=args.only)
+    verdict(entry, results, args.accept_warnings)
+    if args.dry_run:
+        print(f"Would be added as {entry['id']}")
+        return
+    catalog.append(entry)
+    print(f"Added {entry['id']} to config/my_sources.yaml with grade F")
+
+
+def cmd_report(args):
+    sources, ignore = load_config()
+    store = open_store()
+    text = sys.stdin.read() if args.text == "-" else args.text
+    with make_client() as client:
+        record, results = reports.inspect(client, args.url, sources, pipeline.load_state(store), ignore, text=text,
+                                          found_at=args.found_at, when=args.date, title=args.title)
+    verdict(record, results, args.accept_warnings)
+    if args.dry_run:
+        print("Would be added")
+        return
+    reports.queue(store, record)
+    print("Added. The next run files it, and it will be in the next list")
+
+
+def cmd_check(args):
+    sources, _ = load_config()
+    bad = 0
+    with make_client() as client:
+        for s in sources:
+            try:
+                url = s["url"] + ("?cve=CVE-2021-44228" if s["kind"] == "epss" else "")
+                body = fetch(client, url).body
+                if s["kind"] in pipeline.LISTS:
+                    items = parse.items_of(s, body)
+                    dates = [i["published_at"] for i in items if i["published_at"]]
+                    note = f"{len(items)} items, newest {max(dates):%Y-%m-%d}" if dates else f"{len(items)} items, no dates"
+                else:
+                    note = f"{len(pipeline._parse(s, body))} entries"
+                print(f"ok    {s['id']:<18} {note}")
+            except (FetchError, ValueError, KeyError) as err:
+                bad += 1
+                print(f"FAIL  {s['id']:<18} {err}")
+    if bad:
+        raise SystemExit(f"{bad} of {len(sources)} sources need attention")
+
+
+def cmd_replay(args):
+    sources, ignore = load_config()
+    items, iocs = pipeline.replay(open_store(), sources, ignore, args.run_id)
+    print(f"Rebuilt {args.run_id}: {items} items, {iocs} IOCs")
+
+
+def ping(suffix=""):
+    if url := os.environ.get("HEARTBEAT_URL"):
+        try:
+            httpx.get(url.rstrip("/") + suffix, timeout=10)
+        except httpx.HTTPError as err:
+            log.warning("heartbeat not sent: %s", type(err).__name__)
+
+
+def main(argv=None):
+    logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)     # its INFO lines would print secret URLs
+    ap = argparse.ArgumentParser(prog="python -m cti")
+    sub = ap.add_subparsers(required=True)
+    p = sub.add_parser("run", help="collect once")
+    p.add_argument("--weekly", action="store_true", help="also publish the brief if this week's is still due")
+    p.add_argument("--brief", action="store_true", help="publish a brief now")
+    p.set_defaults(func=cmd_run, beat=True)
+    sub.add_parser("check-feeds", help="test every address without saving anything").set_defaults(func=cmd_check, beat=False)
+    sub.add_parser("check-config", help="look for mistakes in the source list, offline").set_defaults(func=cmd_config, beat=False)
+    p = sub.add_parser("add-source", help="test a new source and add it to my_sources.yaml")
+    p.add_argument("url", help="address of the feed, or of a page that names one")
+    p.add_argument("--why", required=True, help="one line on what this source gives you")
+    p.add_argument("--section", choices=catalog.SECTIONS, default="research")
+    p.add_argument("--only", default="", help="keep only links with this in their path, such as /research/; "
+                   "also watches a page that has no feed")
+    p.add_argument("--id", help="short name; made from the host if left out")
+    p.add_argument("--article", choices=("feed", "page", "none"), help="how to read articles; found by testing if left out")
+    p.add_argument("--accept-warnings", action="store_true", help="add it despite warnings")
+    p.add_argument("--dry-run", action="store_true", help="test only")
+    p.set_defaults(func=cmd_add, beat=False)
+    p = sub.add_parser("add-report", help="test one report and add it: a page, a PDF, a Mastodon post, or pasted text")
+    p.add_argument("url", help="address of the report")
+    p.add_argument("--found-at", default="", help="where you came across it, such as a LinkedIn post")
+    p.add_argument("--text", default="", help="the text, if the page can't be read; - reads it from standard input")
+    p.add_argument("--date", type=date.fromisoformat, help="publication date, such as 2026-12-24")
+    p.add_argument("--title", default="")
+    p.add_argument("--accept-warnings", action="store_true", help="add it despite warnings")
+    p.add_argument("--dry-run", action="store_true", help="test only")
+    p.set_defaults(func=cmd_report, beat=False)
+    p = sub.add_parser("landscape", help="save who attacks Ukraine and the CERT-UA table to a folder")
+    p.add_argument("folder", nargs="?", default="landscape")
+    p.add_argument("--released", action="store_true", help="only the groups and links with a \"reviewed\" date")
+    p.set_defaults(func=cmd_landscape, beat=False)
+    p = sub.add_parser("clean", help="show which stored files are past their time; --delete removes them")
+    p.add_argument("--delete", action="store_true")
+    p.set_defaults(func=cmd_clean, beat=False)
+    p = sub.add_parser("replay", help="rebuild one run's tables from raw data")
+    p.add_argument("run_id")
+    p.set_defaults(func=cmd_replay, beat=False)
+    args = ap.parse_args(argv)
+    try:
+        args.func(args)
+    except BaseException as err:
+        if args.beat:
+            ping("/fail")
+        if isinstance(err, FetchError):
+            sys.exit(str(err))
+        raise
+    if args.beat:
+        ping()
+
+
+if __name__ == "__main__":
+    main()

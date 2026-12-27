@@ -1,0 +1,1 @@
+# Your own additions to ignore_hosts.txt, one host per line. The original repo never changes this file.

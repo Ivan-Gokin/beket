@@ -1,0 +1,12 @@
+# How long to keep stored data, in days. The original repo never changes this file. The defaults are:
+# keep_days:
+#   raw: 30        # pages and feeds as downloaded; a run can be rebuilt only while these exist
+#   added: 365     # reports you added by hand
+#   tables: 400    # items and IOCs
+#   briefs: 400    # weekly briefs
+#   landscape: forever  # links to the vendor reports behind "who attacks Ukraine"
+# The list of every report a brief linked to, brief/links.csv, is always kept.
+# "forever" turns deletion off for that kind.
+# Language of the brief you receive, en or uk. Both are always saved. The default is:
+# language: en
+language: uk

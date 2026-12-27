@@ -1,0 +1,34 @@
+# General intelligence requirements. Every analysed item gets exactly one: the first "yes" from the top wins.
+# Based on the owner's set of October 2026, worded without naming an organisation, because this file can be public.
+# The weekly brief has one section per requirement and one answer per part. The Ukrainian wording is in uk.yaml.
+# my_girs.yaml changes the wording and lists your products. Keep both free of anything that shows what an employer runs.
+#   answer   the rule that answers a sub-question; "no: ..." means there is none, and why
+
+- id: GIR-1
+  name: Attacks on Ukraine
+  test: Is Ukraine among the confirmed targets?
+  question: Which groups and campaigns attack Ukraine, its state bodies and its defence sector, how do they do it, and how is that changing?
+  parts:
+    - {id: EEI-1.1, question: "Which clusters attacked, and how sure is the attribution?", answer: groups}
+    - {id: EEI-1.2, question: "How did they get in?", answer: entry}
+    - {id: EEI-1.3, question: "What is new in the tools of active clusters?", answer: fresh}
+    - {id: EEI-1.4, question: "Which campaigns aim at people: messengers, personal phones, social engineering?", answer: people}
+    - {id: EEI-1.5, question: "Was any of this seen in your own network?", answer: "no: It reads public sources only."}
+    - {id: EEI-1.6, question: "Do cyberattacks coincide with physical or information operations?", answer: "no: This needs an analyst."}
+- id: GIR-2
+  name: Exploited vulnerabilities
+  test: Is it mainly about a vulnerability, in one of your products if you list any?
+  question: Which vulnerabilities are exploited or soon will be, and how fast must they be fixed?
+  parts:
+    - {id: EEI-2.1, question: "What was added to CISA KEV?", answer: kev}
+    - {id: EEI-2.2, question: "Which have a high chance of exploitation (EPSS)?", answer: epss}
+    - {id: EEI-2.3, question: "Which are exploited against Ukraine?", answer: cves}
+    - {id: EEI-2.4, question: "Is there a fix, and by when?", answer: "partly: Each line above opens the vendor's notice. CISA's dates bind US federal agencies only; for you they show urgency."}
+- id: GIR-3
+  name: Threats from elsewhere that could work here
+  test: Is it a threat seen elsewhere that could work here too?
+  question: Which campaigns, tools and techniques seen outside Ukraine could work here?
+  parts:
+    - {id: EEI-3.1, question: "Which supply chain attacks matter?", answer: supply}
+    - {id: EEI-3.2, question: "Which new techniques get past defences?", answer: "no: This depends on the defences you have."}
+    - {id: EEI-3.3, question: "Which mass campaigns could reach staff and accounts?", answer: mass}

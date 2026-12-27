@@ -1,0 +1,13 @@
+# Your topics come first in the weekly brief. A report counts if a word or group stands in its title or opening,
+# or comes up at least three times. To use other topics, fill in my_topics.yaml, which then replaces this file.
+#   words       beginnings of words, in any case: "Ukrain" covers Ukraine and Ukrainian
+#   countries   where a group is thought to be based, as two letters
+#   groups      single groups, by the name used in the list
+
+- topic: Ukraine
+  words: [Ukrain, Україн, україн, Kyiv, CERT-UA, UAC-0]
+  groups: [InvisiMole, RedStinger, Void Rabisu, NoName057(16)]     # mostly aimed at Ukraine and its allies, country not listed
+- topic: Russian groups
+  countries: [RU, BY]
+  words: [Russia-aligned, Russia-linked, Russia-backed, Russia-nexus, Russian state, Russian hacker, Russian APT, Russian intelligence,
+          Belarus-aligned, Belarus-linked, російськ]

@@ -1,0 +1,113 @@
+# The shared list. Your own sources go in my_sources.yaml.
+# One entry per source. Fields:
+#   kind       rss  = a feed
+#              page = a page that lists articles but has no feed; needs "only"
+#              kev | epss | groups (MISP's list of group names)
+#   section    what kind of source it is: alerts | research | news | social
+#   article    feed    = the feed already carries the full text
+#              page    = open each new article and read the page
+#              cert_ua = read the article through CERT-UA's API
+#              none    = title and summary only
+#              post    = a Mastodon account; posts are matched to the reports they link to
+#   only       keep only items whose link has this in its path
+#   hosts      article links are followed only on these hosts and their subdomains
+#   grade      Admiralty source grade. Links between groups take their letter from here. Change one in my_sources.yaml.
+#              A = national CERTs and official data
+#              B = vendors and research teams that have published their own findings for several years, and their official accounts
+#              F = everyone else until you have judged them: news sites, personal accounts, small or new blogs, sources you add
+#   max_quiet  days without a new item before the weekly brief flags the feed
+# "checked" is the date the address was confirmed to return a feed.
+
+- {id: cisa_kev, kind: kev, max_quiet: 14, grade: A, checked: 2026-12-24,
+   url: "https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json"}
+- {id: epss, kind: epss, grade: A, checked: 2026-12-24, url: "https://api.first.org/data/v1/epss"}
+- {id: groups, kind: groups, grade: C, checked: 2026-12-26,
+   url: "https://raw.githubusercontent.com/MISP/misp-galaxy/main/clusters/threat-actor.json"}
+
+# National CERTs
+- {id: cert_ua, kind: rss, section: alerts, article: cert_ua, hosts: [cert.gov.ua], grade: A, max_quiet: 90, checked: 2026-12-24,
+   url: "https://cert.gov.ua/api/articles/rss"}
+- {id: cert_eu, kind: rss, section: alerts, article: feed, hosts: [cert.europa.eu], grade: A, max_quiet: 45, checked: 2026-12-24,
+   url: "https://cert.europa.eu/publications/security-advisories-rss"}
+- {id: cert_fr_alerts, kind: rss, section: alerts, article: none, hosts: [cert.cyber.gouv.fr], grade: A, max_quiet: 120, checked: 2026-12-24,
+   url: "https://cert.cyber.gouv.fr/alerte/feed/"}
+- {id: cert_pl, kind: rss, section: alerts, article: none, hosts: [cert.pl], grade: A, max_quiet: 45, checked: 2026-12-24,
+   url: "https://cert.pl/en/rss.xml"}
+- {id: ncsc_uk, kind: rss, section: alerts, article: none, hosts: [ncsc.gov.uk], grade: A, max_quiet: 45, checked: 2026-12-24,
+   url: "https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml"}
+
+# Research teams
+- {id: microsoft, kind: rss, section: research, article: feed, hosts: [microsoft.com], grade: B, max_quiet: 30, checked: 2026-12-24,
+   url: "https://www.microsoft.com/en-us/security/blog/feed/"}
+- {id: google_ti, kind: rss, section: research, article: feed, hosts: [cloud.google.com], grade: B, max_quiet: 60, checked: 2026-10-27,
+   url: "https://feeds.feedburner.com/threatintelligence/pvexyqv7v0v"}
+- {id: talos, kind: rss, section: research, article: feed, hosts: [talosintelligence.com], grade: B, max_quiet: 30, checked: 2026-12-24,
+   url: "https://blog.talosintelligence.com/rss/"}
+- {id: unit42, kind: rss, section: research, article: page, hosts: [unit42.paloaltonetworks.com], grade: B, max_quiet: 30, checked: 2026-12-24,
+   url: "https://unit42.paloaltonetworks.com/feed/"}
+- {id: eset, kind: rss, section: research, article: page, only: /research/, hosts: [eset.com, welivesecurity.com], grade: B, max_quiet: 45,
+   checked: 2026-12-25, url: "https://www.eset.com/blog/en/rss/feed/"}       # about 12 of its 100 items are research
+- {id: sentinellabs, kind: rss, section: research, article: feed, hosts: [sentinelone.com], grade: B, max_quiet: 60, checked: 2026-12-24,
+   url: "https://www.sentinelone.com/labs/feed/"}
+- {id: checkpoint, kind: rss, section: research, article: feed, hosts: [research.checkpoint.com], grade: B, max_quiet: 30, checked: 2026-12-24,
+   url: "https://research.checkpoint.com/feed/"}
+- {id: elastic_labs, kind: rss, section: research, article: feed, hosts: [elastic.co], grade: B, max_quiet: 30, checked: 2026-12-24,
+   url: "https://www.elastic.co/security-labs/rss/feed.xml"}
+- {id: dfir_report, kind: rss, section: research, article: page, hosts: [thedfirreport.com], grade: B, max_quiet: 90, checked: 2026-12-24,
+   url: "https://thedfirreport.com/feed/"}
+- {id: huntress, kind: rss, section: research, article: page, hosts: [huntress.com], grade: B, max_quiet: 30, checked: 2026-12-24,
+   url: "https://www.huntress.com/blog/rss.xml"}
+- {id: rapid7, kind: rss, section: research, article: feed, hosts: [rapid7.com], grade: B, max_quiet: 30, checked: 2026-12-24,
+   url: "https://www.rapid7.com/rss.xml"}
+- {id: watchtowr, kind: rss, section: research, article: feed, hosts: [labs.watchtowr.com], grade: B, max_quiet: 90, checked: 2026-12-24,
+   url: "https://labs.watchtowr.com/rss/"}
+- {id: sekoia, kind: rss, section: research, article: page, hosts: [sekoia.com, sekoia.io], grade: B, max_quiet: 60,
+   url: "https://www.sekoia.com/blog/rss.xml"}           # moved here from blog.sekoia.io; contents not checked
+- {id: sans_isc, kind: rss, section: research, article: feed, hosts: [isc.sans.edu], grade: B, max_quiet: 10, checked: 2026-12-24,
+   url: "https://isc.sans.edu/rssfeed_full.xml"}
+- {id: volexity, kind: rss, section: research, article: feed, hosts: [volexity.com], grade: B, max_quiet: 90, checked: 2026-12-25,
+   url: "https://www.volexity.com/feed/"}
+
+# Research that often covers attacks on Ukraine and Russian groups
+- {id: harfanglab, kind: rss, section: research, article: page, hosts: [harfanglab.io], grade: B, max_quiet: 90, checked: 2026-12-25,
+   url: "https://harfanglab.io/insidethelab/feed/"}
+- {id: synaptic, kind: rss, section: research, article: feed, hosts: [blog.synapticsystems.de], grade: F, max_quiet: 90, checked: 2026-12-25,
+   url: "https://blog.synapticsystems.de/feed/"}         # one researcher, Robin Dost
+- {id: exatrack, kind: rss, section: research, article: page, hosts: [exatrack.com], grade: F, max_quiet: 90, checked: 2026-12-26,
+   url: "https://exatrack.com/rss.xml"}
+- {id: proofpoint, kind: page, only: /blog/threat-insight/, section: research, article: page, hosts: [proofpoint.com], grade: B, max_quiet: 120,
+   checked: 2026-12-26, url: "https://www.proofpoint.com/us/blog/threat-insight"}   # shows only featured and popular reports without JavaScript
+- {id: trendmicro, kind: rss, section: research, article: page, hosts: [trendmicro.com], grade: B, max_quiet: 45, checked: 2026-12-25,
+   url: "https://feeds.feedburner.com/TrendMicroResearch"}
+
+# Vulnerabilities: exploitation seen in the wild, and vendors' own advisories
+- {id: greynoise, kind: rss, section: research, article: page, hosts: [greynoise.io], grade: B, max_quiet: 45, checked: 2026-12-25,
+   url: "https://www.greynoise.io/blog/rss.xml"}
+- {id: vulncheck, kind: rss, section: research, article: page, hosts: [vulncheck.com], grade: B, max_quiet: 30, checked: 2026-12-25,
+   url: "https://www.vulncheck.com/feed/blog/atom.xml"}
+- {id: fortinet, kind: rss, section: alerts, article: feed, hosts: [fortiguard.fortinet.com], grade: B, max_quiet: 45, checked: 2026-12-25,
+   url: "https://filestore.fortinet.com/fortiguard/rss/ir.xml"}
+- {id: cisco, kind: rss, section: alerts, article: feed, hosts: [cloudapps.cisco.com], grade: B, max_quiet: 45, checked: 2026-12-25,
+   url: "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml"}
+
+# Mastodon. The accounts exist and were active in December 2026; only campuscodi's feed itself was opened.
+- {id: m_esetresearch, kind: rss, section: social, article: post, hosts: [infosec.exchange], grade: B, max_quiet: 45,
+   url: "https://infosec.exchange/@ESETresearch.rss"}
+- {id: m_threatinsight, kind: rss, section: social, article: post, hosts: [infosec.exchange], grade: B, max_quiet: 45,
+   url: "https://infosec.exchange/@threatinsight.rss"}   # Proofpoint; fills the gaps in the watched page above
+- {id: m_shadowserver, kind: rss, section: social, article: post, hosts: [infosec.exchange], grade: B, max_quiet: 30,
+   url: "https://infosec.exchange/@shadowserver.rss"}
+- {id: m_campuscodi, kind: rss, section: social, article: post, hosts: [mastodon.social], grade: F, max_quiet: 30, checked: 2026-12-25,
+   url: "https://mastodon.social/@campuscodi.rss"}       # Catalin Cimpanu, Risky Business
+- {id: m_gossithedog, kind: rss, section: social, article: post, hosts: [cyberplace.social], grade: F, max_quiet: 30,
+   url: "https://cyberplace.social/@GossiTheDog.rss"}    # Kevin Beaumont
+- {id: m_wdormann, kind: rss, section: social, article: post, hosts: [infosec.exchange], grade: F, max_quiet: 30,
+   url: "https://infosec.exchange/@wdormann.rss"}        # Will Dormann
+
+# News
+- {id: therecord, kind: rss, section: news, article: none, hosts: [therecord.media], grade: F, max_quiet: 7, checked: 2026-12-25,
+   url: "https://therecord.media/feed"}                  # holds only about a day of items
+- {id: bleepingcomputer, kind: rss, section: news, article: none, hosts: [bleepingcomputer.com], grade: F, max_quiet: 7, checked: 2026-12-24,
+   url: "https://www.bleepingcomputer.com/feed/"}
+- {id: hackernews, kind: rss, section: news, article: none, hosts: [thehackernews.com], grade: F, max_quiet: 7, checked: 2026-10-27,
+   url: "https://feeds.feedburner.com/TheHackersNews"}

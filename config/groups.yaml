@@ -1,0 +1,27 @@
+# Corrections to the MISP list of group names, which the pipeline downloads by itself.
+# Single plain words, such as Turla, match only if they are listed here or in my_groups.yaml.
+#   country: none   keeps a group out of topics that go by country
+
+- {name: APT28, also: [Sednit, Sofacy, STRONTIUM, FROZENLAKE, UAC-0001, UAC-0028]}
+- {name: APT29, also: [Midnight Blizzard, Nobelium, UNC2452, UAC-0029, UAC-0004]}       # the MISP list has these as two groups
+- {name: Sandworm, also: [Sandworm Team, FROZENBARENTS, UAC-0002, UAC-0082, UAC-0113, UAC-0125, UAC-0133, UAC-0145, UAC-0165, UAC-0212]}    # as CERT-UA groups them
+- {name: Turla, also: [Uroburos, UAC-0003, UAC-0024, UAC-0144]}
+- {name: Gamaredon Group, also: [Gamaredon, Armageddon, Shuckworm, UAC-0010]}
+- {name: Callisto, also: [COLDRIVER, SEABORGIUM, UAC-0036]}
+- {name: Ghostwriter, also: [FrostyNeighbor, UNC1151, UAC-0057, UAC-0051]}
+- {name: Void Blizzard, also: [Laundry Bear, TA488, UAC-0190]}
+- {name: Cyber Serp, also: [UAC-0255]}
+- {name: UAC-0244, also: [UAC-0247]}       # CERT-UA merged them on 20 April 2026
+- {name: UAC-0050, also: [DaVinci Group, Mercenary Akula, Fire Cells Group, UAC-0096]}
+- {name: RomCom, also: [Storm-0978, Tropical Scorpius, UAC-0132, UAC-0168]}
+- {name: InvisiMole, also: [UAC-0035]}
+- {name: UAC-0184, also: [Storm-2049, Hive0156]}
+- {name: UAC-0185, also: [UNC4221]}
+- {name: UAC-0063, also: [TAG-110]}
+- {name: GREYVIBE}
+- {name: COBA campaign}
+- {name: Azalea campaign}                                         # the malware itself is sold to several operators, so it is no alias
+- {name: GitPower campaign, also: [Operation GitPower, Operation Conflict Compass]}
+- {name: Solntsepek}
+- {name: Cyber Partisans, country: none}                            # Belarusian opposition activists
+- {name: Angry Likho, country: none}                                # listed under Russia, but its targets are Russian

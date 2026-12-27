@@ -1,0 +1,8 @@
+# Your own corrections to "who attacks Ukraine". The original repo never changes this file, and it can stay empty.
+# groups:
+#   - {name: UAC-9999, aim: targeted, goal: information, reviewed: 2026-12-26}      # aim: targeted, mass, both or unclear. "reviewed" is the day you approved it
+# elsewhere:                                                             # not reported in Ukraine yet, but could work here
+#   - {name: Some Threat, what: "...", source: Vendor, date: 2026-12-01, url: "https://vendor.com/report"}
+# hide: [Some Group]                                                      # it attacks others, not Ukraine
+# reports:
+#   - {date: 2026-12-01, source: Vendor, groups: [UAC-9999], tools: [SOMETOOL], url: "https://vendor.com/report"}

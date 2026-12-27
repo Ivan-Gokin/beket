@@ -1,0 +1,5 @@
+# Your own wording for the requirements, and your products. The original repo never changes this file, and it can stay empty.
+# In a public repo this file is public too, so a product list belongs only in a private copy.
+# products: [Exchange, Roundcube, FortiGate]     # GIR-2 then counts only vulnerabilities that name one of these
+# girs:
+#   - {id: GIR-1, question: "..."}

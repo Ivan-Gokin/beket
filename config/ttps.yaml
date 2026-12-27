@@ -1,0 +1,427 @@
+# How the text of CERT-UA's reports becomes ATT&CK techniques. A rule fires when its words stand in one sentence.
+# Sentences that give advice are skipped. The table shows the words each technique rests on, so a person can check it.
+#   words   looked for in the report's text, dots inside names replaced by a middle dot
+#   raw     also looked for in the indicators
+# Technique names and numbers: MITRE ATT&CK, © The MITRE Corporation, used under its terms of use.
+version: "ATT&CK numbering of December 2026 (after the v19 split of Defense Evasion)"
+techniques:
+  - id: T1566.001
+    name: Spearphishing Attachment
+    words: 'вкладенн|вкладеним|(?:лист|пошт)\w*[^.!?\n]{0,120}додатк|attachment'
+  - id: T1566.002
+    name: Spearphishing Link
+    words: '(?:лист\w*|пошт\w*)[^.!?\n]{0,260}посиланн|(?:phishing|e-?mail)[^.!?\n]{0,120}\blink'
+  - id: T1566.003
+    name: Spearphishing via Service
+    words: '(?:через|засобами|за допомогою)\s+(?:\w+\s+){0,2}(?:Signal|WhatsApp)|розповсюдж\w*[^.!?\n]{0,80}(?:Signal|WhatsApp|Telegram|месенджер)'
+  - id: T1598.003
+    name: Spearphishing Link
+    words: 'фішингов\w+ (?:веб)?(?:сторінк|сайт|ресурс)\w*|(?:підроблен|імітац)\w+[^.!?\n]{0,80}(?:сторінк|сайт)\w*[^.!?\n]{0,80}(?:автентифікац|парол|обліков)\w*'
+  - id: T1586.002
+    name: Email Accounts
+    words: 'скомпрометован\w+[^.!?\n]{0,40}(?:облікових?|поштов)\w*[^.!?\n]{0,60}'
+  - id: T1684.001
+    name: Impersonation
+    words: 'від імені|impersonat\w+'
+  - id: T1189
+    name: Drive-by Compromise
+    words: 'watering.?hole|відвідуванн\w+[^.!?\n]{0,30}сайт\w*|скомпрометован\w+ (?:веб)?сайт\w*'
+  - id: T1190
+    name: Exploit Public-Facing Application
+    words: '(?:вразлив|експлуатац|експлойт)\w*[^.!?\n]{0,100}(?:Roundcube|Zimbra|MDaemon|SOGo|Exchange|вебсервер|вебзастосун|мережев\w+ обладнан)\w*|public-facing'
+  - id: T1195
+    name: Supply Chain Compromise
+    words: 'ланцюг\w* постачан\w*|supply chain'
+  - id: T1091
+    name: Replication Through Removable Media
+    words: 'USB|флеш|знімн\w+ нос'
+  - id: T1204.001
+    name: Malicious Link
+    words: 'перейти за посиланн\w*|переход\w* за[^.!?\n]{0,20}посиланн\w*'
+  - id: T1204.002
+    name: Malicious File
+    words: '(?:файл|ярлик|документ)\w*[^.!?\n]{0,120}(?:відкритт|запуск)\w* якого|(?:відкритт|запуск)\w+[^.!?\n]{0,40}(?:файл|ярлик|документ)\w*'
+  - id: T1204.004
+    name: Malicious Copy and Paste
+    words: 'ClickFix|Win\s?\+\s?R'
+  - id: T1203
+    name: Exploitation for Client Execution
+    words: 'експлойт\w*[^.!?\n]{0,30}CVE\S*|експлуатац\w+ вразливост\w*[^.!?\n]{0,60}'
+  - id: T1059.001
+    name: PowerShell
+    words: 'PowerShell'
+    raw: 'powershell(?:\.exe)?"? -'
+  - id: T1059.003
+    name: Windows Command Shell
+    words: 'cmd·exe|\bCMD\b|BAT-файл\w*'
+  - id: T1059.005
+    name: Visual Basic
+    words: 'VBScript|\bVBS\b|\bVBA\b|VBE-файл\w*|макрос\w*'
+  - id: T1059.006
+    name: Python
+    words: '\bPython\b|PyInstaller'
+  - id: T1059.007
+    name: JavaScript
+    words: 'JavaScript|JScript|JS-файл\w*'
+  - id: T1218.005
+    name: Mshta
+    words: 'mshta|HTA-файл\w*|\bHTA\b'
+    raw: 'mshta(?:\.exe)?"? h(?:tt|xx)ps?'
+  - id: T1218.007
+    name: Msiexec
+    words: 'msiexec|MSI-(?:файл|пакет)\w*'
+  - id: T1218.010
+    name: Regsvr32
+    words: 'regsvr32'
+  - id: T1218.011
+    name: Rundll32
+    words: 'rundll32'
+  - id: T1047
+    name: Windows Management Instrumentation
+    words: '\bWMIC?\b'
+    raw: 'wmic(?:·|\.)exe|\bwmic\b'
+  - id: T1053.005
+    name: Scheduled Task
+    words: 'запланован\w+ завдан\w*|schtasks|scheduled task'
+    raw: 'schtasks'
+  - id: T1547.001
+    name: Registry Run Keys / Startup Folder
+    words: 'гілк\w+[^.!?\n]{0,30}\bRun\b|ключ\w*[^.!?\n]{0,20}\bRun\b|автозапуск\w*|автозавантажен\w*'
+    raw: 'CurrentVersion\\{1,2}Run\w*|Start Menu\\{1,2}Programs\\{1,2}Startup'
+  - id: T1546.015
+    name: Component Object Model Hijacking
+    words: 'COM[- ]?(?:object )?hijack\w*|підмін\w+ COM'
+  - id: T1574.001
+    name: DLL
+    words: 'side-?loading|DLL hijack\w*|підмін\w+ DLL'
+  - id: T1137.006
+    name: Add-ins
+    words: '\bXLL\b|XLL-файл\w*'
+  - id: T1176.001
+    name: Browser Extensions
+    words: 'розширен\w+[^.!?\n]{0,30}(?:браузер|Chrom)\w*|browser extension'
+  - id: T1136.001
+    name: Local Account
+    raw: 'облікового запису, який створюють|net user \S+ \S+ /add'
+  - id: T1505.003
+    name: Web Shell
+    words: 'веб-?шел\w*|web ?shell'
+  - id: T1484.001
+    name: Group Policy Modification
+    words: 'групов\w+ політик\w*|Group Policy|\bGPO\b'
+  - id: T1055
+    name: Process Injection
+    words: 'інжект\w*|process injection|ін''єкці\w+ в процес'
+  - id: T1548.002
+    name: Bypass User Account Control
+    words: 'об(?:хо|хі)д\w*[^.!?\n]{0,60}(?:\bUAC\b(?!-)|User Account Control)'
+  - id: T1068
+    name: Exploitation for Privilege Escalation
+    words: 'BYOVD|вразлив\w+ драйвер\w*|підвищенн\w+ привілеїв'
+  - id: T1685
+    name: Disable or Modify Tools
+    words: '(?:вимкн|вимик|відключ|виключен)\w*[^.!?\n]{0,50}(?:Defender|антивірус\w*|засоб\w+ захисту)'
+    raw: 'Add-MpPreference -ExclusionPath'
+  - id: T1027
+    name: Obfuscated Files or Information
+    words: 'обфуск\w*|obfuscat\w*'
+  - id: T1027.013
+    name: Encrypted/Encoded File
+    words: 'пейлоад\w*[^.!?\n]{0,50}зашифрован\w*|зашифрован\w+ (?:пейлоад|шелкод|файл)\w*'
+  - id: T1036.007
+    name: Double File Extension
+    words: 'подвійн\w+ розширен\w*'
+    raw: '[\w)]\.(?:pdf|docx?|xlsx?|jpe?g|png|txt)\.(?:exe|scr|pif|lnk|js|vbs|hta|com)\b'
+  - id: T1497
+    name: Virtualization/Sandbox Evasion
+    words: 'віртуальн\w+ (?:машин|середовищ)\w*|пісочниц\w*|sandbox|anti-?VM'
+  - id: T1555.003
+    name: Credentials from Web Browsers
+    words: '(?:парол|автентифікаційн|облікових дан|логін)\w*[^.!?\n]{0,100}браузер\w*|браузер\w*[^.!?\n]{0,60}(?:парол|логін)\w*|CHROMELEVATOR'
+  - id: T1539
+    name: Steal Web Session Cookie
+    words: '\bcookies?\b|кукі'
+  - id: T1003.001
+    name: LSASS Memory
+    words: 'LSASS|mimikatz'
+  - id: T1056.001
+    name: Keylogging
+    words: 'кейлог\w*|keylog\w*|натискан\w+ клавіш|введення за допомогою клавіатури'
+  - id: T1046
+    name: Network Service Discovery
+    words: '\bNMAP\b|RUSTSCAN|сканер\w*[^.!?\n]{0,20}(?:мереж|підмереж|порт)\w*|мережев\w+ сканер\w*'
+  - id: T1021.001
+    name: Remote Desktop Protocol
+    words: '\bRDP\b[^.!?\n]{0,30}|віддален\w+ робоч\w+ ст\w+'
+  - id: T1021.002
+    name: SMB/Windows Admin Shares
+    words: '\bSMB\b|psexec'
+  - id: T1005
+    name: Data from Local System
+    words: '(?:викраден|збір|збор|пошук|копіюванн)\w*[^.!?\n]{0,60}(?:файл|документ)\w*'
+  - id: T1113
+    name: Screen Capture
+    words: 'знімк\w* екран\w*|скр[іи]ншот\w*|screenshot'
+  - id: T1115
+    name: Clipboard Data
+    words: 'буфер\w* обміну|clipboard'
+  - id: T1114
+    name: Email Collection
+    words: '(?:викраден|збір|збор|копіюванн|вивантажен|отриманн)\w*[^.!?\n]{0,60}(?:поштов\w+ скриньк|електронних листів|вмісту пошт)\w*'
+  - id: T1105
+    name: Ingress Tool Transfer
+    words: 'довантаж\w*|завантаженн\w+ (?:і|та|й) запуск\w*'
+  - id: T1071.001
+    name: Web Protocols
+    words: '(?:HTTPS?|вебсокет\w*|WebSocket\w*)[^.!?\n]{0,80}(?:C2|управлінн)\w*|(?:C2|управлінн)\w*[^.!?\n]{0,80}(?:HTTPS?\b|вебсокет\w*|WebSocket\w*)'
+  - id: T1071.004
+    name: DNS
+    words: 'DNS[- ]?тунел\w*|DNS tunnel\w*'
+  - id: T1095
+    name: Non-Application Layer Protocol
+    words: 'TCP reverse shell|TCP-з.єднан\w*'
+  - id: T1573.001
+    name: Symmetric Cryptography
+    words: '(?:трафік|з.єднан)\w*[^.!?\n]{0,80}(?:XOR|AES|RC4)|(?:XOR|AES|RC4)[^.!?\n]{0,60}трафік\w*'
+  - id: T1572
+    name: Protocol Tunneling
+    words: 'тунел\w+|\b(?:CHISEL|LIGOLO-NG|BORE|ngrok)\b'
+  - id: T1090.003
+    name: Multi-hop Proxy
+    words: '\bTOR\b'
+  - id: T1102.001
+    name: Dead Drop Resolver
+    words: '(?:адрес|конфігурац)\w*[^.!?\n]{0,80}(?:Telegram|Pastebin|rentry|смарт-контракт)\w*|dead drop'
+  - id: T1219
+    name: Remote Access Tools
+    words: 'RemoteUtilities|LiteManager|NetSupport|MeshAgent|AnyDesk|TeamViewer|RuDesktop|UltraVNC'
+  - id: T1567
+    name: Exfiltration Over Web Service
+    words: '(?:викраден|ексфільтрац|передач|переда[юєв]|вивантажен|надсила|відправ)\w*[^.!?\n]{0,100}(?:Telegram|Dropbox|Google Drive|OneDrive|Mega\b|Rclone|хмарн)\w*'
+  - id: T1485
+    name: Data Destruction
+    words: 'вайпер\w*|\bwiper\b|знищенн\w+ (?:даних|інформації)'
+  - id: T1486
+    name: Data Encrypted for Impact
+    words: 'шифрувальник\w*|ransomware|програм\w*-вимагач\w*'
+  - id: T1496.001
+    name: Compute Hijacking
+    words: 'майнер\w*|XMRIG'
+  - id: T1498
+    name: Network Denial of Service
+    words: '\bDDoS\b'
+  - id: T1565.001
+    name: Stored Data Manipulation
+    words: 'внесенн\w+ (?:несанкціонован|недостовірн|неправдив)\w+ (?:змін|дан|відомост)\w*'
+# Numbers that MITRE retired, and what replaced them
+retired:
+  T0803: T1691.001
+  T0804: T1691.002
+  T0805: T1695.001
+  T0812: T1694.001
+  T0839: T1693.002
+  T0855: T1692.001
+  T0856: T1692.002
+  T0857: T1693.001
+  T0891: T1694.002
+  T1002: T1560
+  T1004: T1547.004
+  T1009: T1027.001
+  T1013: T1547.010
+  T1015: T1546.008
+  T1017: T1072
+  T1019: T1542.001
+  T1022: T1560
+  T1023: T1547.009
+  T1024: T1573
+  T1028: T1021.006
+  T1031: T1543.003
+  T1032: T1573
+  T1035: T1569.002
+  T1038: T1574.001
+  T1042: T1546.001
+  T1044: T1574.010
+  T1045: T1027.002
+  T1050: T1543.003
+  T1053.001: T1053.002
+  T1054: T1685
+  T1058: T1574.011
+  T1060: T1547.001
+  T1063: T1518.001
+  T1065: T1571
+  T1066: T1027.005
+  T1067: T1542.003
+  T1070.001: T1685.005
+  T1070.002: T1685.006
+  T1073: T1574.002
+  T1075: T1550.002
+  T1076: T1021.001
+  T1077: T1021.002
+  T1079: T1573
+  T1081: T1552.001
+  T1084: T1546.003
+  T1085: T1218.011
+  T1086: T1059.001
+  T1088: T1548.002
+  T1089: T1685
+  T1093: T1055.012
+  T1094: T1095
+  T1096: T1564.004
+  T1097: T1550.003
+  T1099: T1070.006
+  T1100: T1505.003
+  T1101: T1547.005
+  T1103: T1546.010
+  T1107: T1070.004
+  T1109: T1542.002
+  T1116: T1553.002
+  T1117: T1218.010
+  T1118: T1218.004
+  T1121: T1218.009
+  T1122: T1546.015
+  T1126: T1070.005
+  T1128: T1546.007
+  T1130: T1553.004
+  T1131: T1547.002
+  T1138: T1546.011
+  T1139: T1552.003
+  T1141: T1056.002
+  T1142: T1555.001
+  T1143: T1564.003
+  T1144: T1553.001
+  T1145: T1552.004
+  T1146: T1070.003
+  T1147: T1564.002
+  T1148: T1690
+  T1150: T1547.011
+  T1151: T1036.006
+  T1152: T1569.001
+  T1154: T1546.005
+  T1155: T1059.002
+  T1156: T1546.004
+  T1157: T1574.004
+  T1158: T1564.001
+  T1159: T1543.001
+  T1160: T1543.004
+  T1161: T1546.006
+  T1162: T1547.011
+  T1163: T1037.004
+  T1164: T1547.007
+  T1165: T1037.005
+  T1166: T1548.001
+  T1167: T1555.002
+  T1168: T1053
+  T1169: T1548.003
+  T1170: T1218.005
+  T1171: T1557.001
+  T1172: T1090.004
+  T1173: T1559.002
+  T1174: T1556.002
+  T1177: T1547.008
+  T1178: T1134.005
+  T1179: T1056.004
+  T1180: T1546.002
+  T1181: T1055.011
+  T1182: T1546.009
+  T1183: T1546.012
+  T1184: T1563.001
+  T1186: T1055.013
+  T1188: T1090.003
+  T1191: T1218.003
+  T1192: T1566.002
+  T1193: T1566.001
+  T1194: T1566.003
+  T1196: T1218.002
+  T1198: T1553.003
+  T1206: T1548.003
+  T1208: T1558.003
+  T1209: T1547.003
+  T1214: T1552.002
+  T1215: T1547.006
+  T1223: T1218.001
+  T1400: T1625.001
+  T1401: T1626.001
+  T1402: T1624.001
+  T1408: T1630.003
+  T1410: T1638
+  T1411: T1417.002
+  T1412: T1636.004
+  T1415: T1635.001
+  T1416: T1635.001
+  T1419: T1426
+  T1425: T1474
+  T1431: T1476
+  T1432: T1636.003
+  T1433: T1636.002
+  T1434: T1476
+  T1435: T1636.001
+  T1438: T1644
+  T1439: T1638
+  T1440: T1475
+  T1441: T1475
+  T1442: T1475
+  T1443: T1475
+  T1445: T1476
+  T1446: T1629.002
+  T1447: T1630.002
+  T1448: T1643
+  T1450: T1430.002
+  T1452: T1643
+  T1455: T1477
+  T1457: T1456
+  T1459: T1461
+  T1460: T1461
+  T1462: T1474
+  T1463: T1638
+  T1465: T1638
+  T1466: T1638
+  T1467: T1638
+  T1468: T1430.001
+  T1472: T1643
+  T1473: T1474
+  T1478: T1632.001
+  T1483: T1568.002
+  T1487: T1561.002
+  T1488: T1561.001
+  T1492: T1565.001
+  T1493: T1565.002
+  T1494: T1565.003
+  T1500: T1027.004
+  T1501: T1543.002
+  T1502: T1134.004
+  T1503: T1555.003
+  T1504: T1546.013
+  T1506: T1550.004
+  T1507: T1421
+  T1508: T1628.001
+  T1510: T1641.001
+  T1514: T1548.004
+  T1519: T1546.014
+  T1520: T1637.001
+  T1522: T1552.005
+  T1523: T1633.001
+  T1527: T1550.001
+  T1536: T1578.004
+  T1540: T1631.001
+  T1547.011: T1647
+  T1562: T1685
+  T1562.001: T1685
+  T1562.002: T1685.001
+  T1562.003: T1690
+  T1562.004: T1686
+  T1562.006: T1685
+  T1562.007: T1686.001
+  T1562.008: T1685.002
+  T1562.009: T1688
+  T1562.010: T1689
+  T1562.011: T1685.003
+  T1562.012: T1685.004
+  T1562.013: T1686.002
+  T1574.002: T1574.001
+  T1576: T1630.001
+  T1579: T1634.001
+  T1581: T1627.001
+  T1605: T1623.001
+  T1618: T1628.002
+  T1656: T1684.001
+  T1672: T1684.002

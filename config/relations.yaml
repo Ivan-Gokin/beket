@@ -1,0 +1,47 @@
+# How the clusters are linked. Drafted with AI from public reports (October 2026). A link needs a public source, or it isn't listed.
+# The pipeline never adds a link by itself: when a new report names two groups in one sentence, it lists a possible link for you to check.
+# Your own links go into my_relations.yaml, in the same form.
+#   link   part of | also numbered | passes access to | works with | uses tools of | overlaps with | resembles
+#   date   as exact as the source: a day, a month (2024-12) or a year
+#   sure   high | medium | low, as the source puts it; left out if the source gives none
+#   note   a comment, shown next to the source. Its Ukrainian wording is in uk.yaml
+# Each link gets an Admiralty rating, such as B2, by itself:
+#   letter the source's grade in sources.yaml, found by its name or by the site the report is on; F if neither is listed. "grade" sets it for one link
+#   number 1 if "confirmed" holds the address of a second, independent report; else 2 for high or no stated doubt, 3 for medium, 4 for low
+# "rating: C3" overrules both. Use it when you have read the report and disagree.
+
+# Sandworm and its subclusters
+- {from: UAC-0082, link: part of, to: Sandworm, sure: high, by: CERT-UA, date: 2022-04-12, url: "https://cert.gov.ua/article/39518"}
+- {from: UAC-0113, link: part of, to: Sandworm, sure: medium, by: CERT-UA, date: 2022-06-10, url: "https://cert.gov.ua/article/160530"}
+- {from: UAC-0125, link: part of, to: Sandworm, sure: high, by: CERT-UA, date: 2024-12, url: "https://cert.gov.ua/article/6281701"}
+- {from: UAC-0133, link: part of, to: Sandworm, sure: high, by: CERT-UA, date: 2024-04-19, url: "https://cert.gov.ua/article/6278706"}
+- {from: UAC-0145, link: part of, to: Sandworm, sure: high, by: CERT-UA, date: 2026-08, url: "https://cert.gov.ua/article/6318863"}
+- {from: UAC-0165, link: part of, to: Sandworm, sure: medium, by: CERT-UA, date: 2023-04-29, url: "https://cert.gov.ua/article/4501891"}
+- {from: UAC-0212, link: part of, to: Sandworm, sure: high, by: CERT-UA, date: 2025-02-23, url: "https://cert.gov.ua/article/6282517"}
+- {from: UAC-0165, link: resembles, to: UAC-0082, by: CERT-UA, date: 2023-04-29, url: "https://cert.gov.ua/article/4501891", note: "Like the attack on Ukrinform"}
+- {from: BadPilot, link: passes access to, to: Sandworm, sure: medium, by: Microsoft, date: 2025-02-12, note: "BadPilot is the campaign. Microsoft: its access likely enabled at least three destructive attacks in Ukraine since 2023", url: "https://www.microsoft.com/en-us/security/blog/2025/02/12/the-badpilot-campaign-seashell-blizzard-subgroup-conducts-multiyear-global-access-operation/"}
+
+# Access handed from one group to another
+- {from: UAC-0099, link: passes access to, to: Sandworm, sure: high, by: ESET, date: 2026-10-22, note: "One intrusion at a grain logistics company: entry on 16 July 2025, wiping detected on 17 September", url: "https://www.eset.com/blog/en/research/mythicratatoskr-yggdrasil-enabled-backdoor-deployed-uac0099-sandworm-collaboration/"}
+- {from: Gamaredon Group, link: passes access to, to: Turla, sure: high, by: ESET, date: 2025-09-19, note: "Turla's backdoor on defence sector machines, February to June 2025. ESET calls two other explanations unlikely. Again in March, April and June 2026: Gamaredon ran Turla's script Rezzuar, which checks a machine before Kazuar", url: &gt "https://www.eset.com/blog/en/research/gamaredon-x-turla-collab/"}
+- {from: Turla, link: uses tools of, to: "Storm-1919 (Amadey)", by: Microsoft, date: 2024-12-11, note: "Criminal botnet, March and April 2024. Microsoft doesn't know if access was bought or taken over", url: &ms "https://www.microsoft.com/en-us/security/blog/2024/12/11/frequent-freeloader-part-ii-russian-actor-secret-blizzard-using-tools-of-other-groups-to-attack-ukraine/"}
+- {from: Turla, link: uses tools of, to: "Storm-1837 (Flying Yeti)", sure: medium, by: Microsoft, date: 2024-12-11, note: "January 2024. Microsoft calls it likely, from timing, and didn't see it directly", url: *ms}
+- {from: Gamaredon Group, link: passes access to, to: "InvisiMole (Storm-0593)", by: ESET, date: 2020-06, note: "ESET: in February 2020 Gamaredon's downloader brought in InvisiMole on a few victims' machines. Microsoft: access to 34 Ukrainian devices appears to have been handed over in June and July 2023. ESET treats InvisiMole as a separate espionage group, Microsoft as criminals", url: "https://web-assets.esetstatic.com/blog/2020/06/ESET_InvisiMole.pdf"}
+
+# Probably close, not proven to be one group
+- {from: UAC-0063, link: overlaps with, to: APT28, sure: medium, by: CERT-UA, date: 2024-07, url: "https://cert.gov.ua/article/6280129"}
+- {from: UAC-0215, link: overlaps with, to: APT29, by: Microsoft, date: 2024-10-29, note: "Microsoft says its APT29 campaign overlaps with what CERT-UA calls UAC-0215", url: "https://www.microsoft.com/en-us/security/blog/2024/10/29/midnight-blizzard-conducts-large-scale-spear-phishing-campaign-using-rdp-files/"}
+- {from: UAC-0245, link: overlaps with, to: UAC-0184, sure: low, by: CERT-UA, date: 2025-10-08, note: "CERT-UA found one archive with files of both and says the activity may be linked. Article of September 2025, updated on 8 October", url: "https://cert.gov.ua/article/6285549"}
+- {from: UAC-0244, link: overlaps with, to: PhantomCaptcha, by: ESET, date: 2026-10-28, note: "ESET says the activity overlaps; PhantomCaptcha spreads the PrincessSpy spyware", url: "https://web-assets.esetstatic.com/wls/en/papers/threat-reports/eset-apt-activity-report-q2-2026-q3-2026.pdf"}
+- {from: UAC-0173, link: overlaps with, to: UAC-0007, sure: low, by: CERT-UA, date: 2023, url: "https://cert.gov.ua/article/5628441"}
+- {from: UAC-0142, link: resembles, to: RomCom, sure: low, by: CERT-UA, date: 2022-12-18, url: "https://cert.gov.ua/article/3349703"}
+
+# One group under several numbers
+- {from: UAC-0028, link: also numbered, to: UAC-0001 (APT28), by: SSSCIP, grade: A, date: 2023, url: "https://cip.gov.ua/services/cm/api/attachment/download?id=60068"}
+- {from: UAC-0024, link: also numbered, to: UAC-0003 (Turla), sure: high, by: CERT-UA, date: 2023-07, url: "https://cert.gov.ua/article/5213167"}
+- {from: UAC-0144, link: also numbered, to: UAC-0003 (Turla), by: SSSCIP, grade: A, date: 2023, url: "https://cip.gov.ua/services/cm/api/attachment/download?id=60068"}
+- {from: UAC-0004, link: also numbered, to: UAC-0029 (APT29), by: SSSCIP, grade: A, date: 2025, url: "https://cip.gov.ua/services/cm/api/attachment/download?id=69131"}
+- {from: UAC-0051, link: also numbered, to: UAC-0057 (Ghostwriter), by: CERT-UA, date: 2022-03-07, url: "https://cert.gov.ua/article/37626"}
+- {from: UAC-0096, link: also numbered, to: UAC-0050, by: CERT-UA, date: 2023-02-21, url: "https://cert.gov.ua/article/3863542"}
+- {from: UAC-0247, link: also numbered, to: UAC-0244, by: CERT-UA, date: 2026-04-20, url: "https://cert.gov.ua/article/6288271"}
+- {from: UAC-0168, link: also numbered, to: UAC-0132 (RomCom), sure: medium, by: Microsoft, date: 2023-07-11, url: "https://www.microsoft.com/en-us/security/blog/2023/07/11/storm-0978-attacks-reveal-financial-and-espionage-motives/"}

@@ -1,0 +1,194 @@
+# The starting list for "who attacks Ukraine". The pipeline adds new reports to it by itself, in the data branch.
+# Drafted with AI from the public reports named here (December 2026) and not reviewed by a person yet.
+# CERT-UA's articles are complete from February 2025 to September 2026; the pipeline then reads the older ones itself.
+# Vendor reports are a selection.
+# To correct it, use my_landscape.yaml, which has the same parts and wins over this file.
+#   service   who is behind it. Leave it out if no report says so
+#   sure      high | medium | low, in the source's own words; left out if the source states it without a level
+#   words     the source's own words, if they are not "high", "medium" or "low confidence"
+#   by, url   who says so, and where to read it
+# A report may also have "sure": how sure its source is that the group was behind it.
+#   aim    targeted = picks its victims | mass = attacks anyone in Ukraine | both | unclear. "probably: true" if you aren't sure
+#   hits   the types of organisation it goes after, from "sectors"
+#   path   how it gets in and what it does next, in one line. Its Ukrainian wording is in uk.yaml
+#   hide   groups that attack others, not Ukraine
+#   elsewhere  threats our list has no Ukrainian report on yet, but which could work here. One leaves the list by itself when a report names it in Ukraine
+
+ranking:
+  - {period: "January to September 2026", most_active: [UAC-0050, UAC-0010, UAC-0246, UAC-0150], source: "SSSCIP, through Interfax-Ukraine", url: "https://interfax.com.ua/news/interview/1224037.html"}
+
+# Types of organisation, for "hits" below: who a group goes after, as its reports say. "any" = everyone, whatever they do.
+# A filter for one type shows the groups with that type or "any". No report on a type doesn't prove a group stays away from it.
+sectors:
+  any: Everyone
+  state: State bodies
+  local: Local authorities
+  defence: Defence Forces
+  arms: Defence industry
+  justice: "Police, courts, notaries"
+  health: Healthcare
+  education: Education and research
+  critical: "Energy, water, heating"
+  telecom: Telecom
+  finance: Banks and finance
+  it: IT and software
+  civil: "Media, NGOs, think tanks"
+  industry: "Transport, farming, manufacturing"
+
+groups:
+  - {name: APT28, service: GRU unit 26165, by: CISA and partners, url: "https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-141a", aim: targeted, goal: information, hits: [state, defence, arms, local, justice], path: "Email with a document that exploits Office, or webmail flaws that need no click; then steals mail and passwords"}
+  - {name: Sandworm, service: GRU unit 74455, by: Microsoft, url: "https://www.microsoft.com/en-us/security/blog/2025/02/12/the-badpilot-campaign-seashell-blizzard-subgroup-conducts-multiyear-global-access-operation/", aim: both, goal: sabotage, hits: [any, critical, telecom, state, it, civil, education, industry], path: "Hacked network equipment and suppliers, fake “I am not a robot” checks, pirated software, fake job interviews; can end in wiped data"}
+  - {name: Gamaredon Group, service: FSB Center 18, by: "Security Service of Ukraine, through ESET", url: "https://www.eset.com/blog/en/research/gamaredon-x-turla-collab/", aim: targeted, goal: information, note: "Government and military only, but in very large numbers", hits: [state, local, defence, justice], path: "Email with an archive or a web page file inside; then steals documents and can let Turla in"}
+  - {name: Turla, service: FSB Center 16, by: "UK NCSC, through ESET", url: "https://www.eset.com/blog/en/research/gamaredon-x-turla-collab/", aim: targeted, goal: information, note: "Enters through machines that Gamaredon already controls", hits: [defence, arms], path: "Comes in through computers that Gamaredon already controls, checks them and installs its own backdoor"}
+  - {name: Ghostwriter, service: Belarus Ministry of Defence, by: "CERT-UA in 2022, through TechCrunch", url: "https://techcrunch.com/2022/02/25/belarus-hackers-ukraine", aim: targeted, goal: "information, sabotage", note: "First destructive attack in May 2026", hits: [state, local, defence, education, civil, industry], path: "Email with a PDF whose link downloads an archive with a script; in May 2026 also wiped a manufacturer's computers"}
+  - {name: Void Blizzard, service: "Russia, service unknown", sure: high, by: Microsoft, url: "https://www.microsoft.com/en-us/security/blog/2025/05/27/new-russia-affiliated-actor-void-blizzard-targets-critical-sectors-for-espionage/", aim: targeted, goal: information, hits: [defence], path: "Signal or WhatsApp message from a fake charity, with a program posing as a document"}
+  - {name: UAC-0099, service: "Russia-aligned, service unknown", sure: medium, by: ESET, url: "https://www.eset.com/blog/en/research/mythicratatoskr-yggdrasil-enabled-backdoor-deployed-uac0099-sandworm-collaboration/", aim: targeted, goal: information, hits: [state, defence, arms, critical, industry, civil, justice], path: "Email with a link to an archive where a script poses as a document; can hand its access to Sandworm"}
+  - {name: UAC-0173, service: Criminal group, by: CERT-UA, url: "https://cert.gov.ua/article/6282536", aim: targeted, goal: money, note: "Changes state registers to order, through notaries' computers", hits: [justice, local, state, health], path: "Email with a short link to an archive; then controls the computer to change state registers"}
+  - {name: UAC-0200, aim: targeted, goal: information, hits: [state, defence, arms], path: "Signal message, often from the hacked account of someone you know, with an archive about drones or jamming"}
+  - {name: UAC-0219, aim: targeted, goal: information, hits: [state, critical], path: "Email from a hacked account with a link to a file-sharing site; a script then steals files"}
+  - {name: UAC-0226, aim: targeted, goal: information, hits: [defence, justice, local], path: "Password-protected archive that exploits an old WinRAR; before that, Excel files with macros"}
+  - {name: UAC-0239, aim: targeted, goal: information, hits: [defence, local], path: "Email in the name of the Security Service with an archive or a virtual disk file; then steals files"}
+  - {name: UAC-0241, aim: targeted, goal: information, hits: [education, state, local], path: "Email from a hacked account with an archive; a shortcut inside starts the attack"}
+  - {name: UAC-0245, aim: targeted, goal: information, hits: [defence], path: "Archive with a malicious Excel add-in, sent over Signal"}
+  - {name: UAC-0252, service: "People discussed in the PalachPro Telegram channel", by: CERT-UA, url: "https://cert.gov.ua/article/6287707", aim: targeted, goal: information, hits: [local, critical, defence, state], path: "Email posing as an app update from a state body, with an archive or a GitHub link; then steals passwords"}
+  - {name: NoName057(16), service: "Run in part by CISM, an IT organization set up by order of Russia's president", by: "US Justice Department, in an indictment", url: "https://www.justice.gov/opa/pr/justice-department-announces-actions-combat-two-russian-state-sponsored-cyber-criminal", aim: targeted, goal: disruption, hits: [state, finance, critical, industry], path: "Floods websites with traffic from its volunteers' computers until they stop responding"}
+  - {name: UAC-0244, service: "Russia-aligned, service unknown", by: ESET, url: "https://web-assets.esetstatic.com/wls/en/papers/threat-reports/eset-apt-activity-report-q2-2026-q3-2026.pdf", aim: both, goal: information, note: "Hospitals, local authorities and FPV operators; also fake sites for phones", hits: [any, health, local, defence], path: "Email offering humanitarian aid, Signal files for drone operators, fake sites for phones; then steals browser and WhatsApp data"}
+  - {name: Cyber Serp, service: Claimed it themselves, by: CERT-UA, url: "https://cert.gov.ua/article/6288047", aim: both, goal: "control, influence", hits: [any, state, health, education, finance, it], path: "Email posing as CERT-UA with a “protection tool” in a password-protected archive; then controls the computer"}
+  - {name: UAC-0246, aim: mass, goal: information, note: "Began with personal mailboxes, then state and defence bodies", hits: [any, state, defence, arms], path: "Email posing as the tax office or a bank; then controls the computer"}
+  - {name: UAC-0050, service: Mercenaries tied to Russian law enforcement, by: "CERT-UA, through The Hacker News", url: "https://thehackernews.com/2026/02/uac-0050-targets-european-financial.html", aim: mass, goal: "money, information, influence", hits: [any, finance], path: "Mass email on accounting topics that installs a legitimate remote-access program; then steals money or data"}
+  - {name: UAC-0006, service: "Financially motivated, not named", by: "CERT-UA, through The Record", url: "https://therecord.media/surge-in-smokeloader-malware-attacks-targeting-ukrainian-financial-gov-orgs", aim: mass, goal: money, hits: [any, finance], path: "Email with an invoice or payment order; then sends payments from the accountant's computer"}
+  - {name: UAC-0263, aim: mass, goal: information, note: "Android phones", hits: [any], path: "Fake air-alert and fuel-discount apps for Android that take full control of the phone"}
+  - {name: Gorbag, service: "Russia-aligned, service unknown", by: ESET, url: "https://www.eset.com/blog/en/research/gorbag-orcs-border-harvesting-intelligence-ukraine/", aim: targeted, goal: information, note: "Police, justice bodies, councils near the front line, defence; only in Ukraine", hits: [justice, local, defence, arms, industry], path: "Archive that exploits an old WinRAR, or an Excel file with macros about fines; then steals passwords and signature keys"}
+  - {name: UAC-0150, aim: mass, probably: true, note: "The owner's judgement: SSSCIP ranks it among the most active and doesn't describe it", hits: [any], path: "Not described in public reports"}
+  - {name: UAC-0277, aim: mass, goal: "information, money", note: "Anyone who visits a compromised website", hits: [any], path: "Hacked websites show a fake “I am not a robot” check that asks you to run a command; then steals passwords"}
+
+  - {name: GREYVIBE, service: "Russian-speaking, tie to the state unclear", by: "WithSecure, through The Hacker News", url: "https://thehackernews.com/2026/05/new-russian-linked-greyvibe-targets.html", aim: both, goal: information, hits: [any, defence, state, civil], path: "Email with links to archives, fake Zoom and “I am not a robot” pages, fake charities and adult clubs; for computers and Android phones"}
+  # Campaigns that nobody has tied to a known group
+  - {name: COBA campaign, service: "Russia, service unknown", sure: high, by: "ExaTrack, through Mallory", url: "https://mallory.ai/stories/01a260b8-a66a-704a-a3ae-e0d62a106f04", aim: targeted, goal: information, hits: [state, arms, defence], path: "Archive with a decoy PDF and a script, which hides the malware inside a genuine Microsoft program"}
+  - {name: Azalea campaign, aim: targeted, goal: information, hits: [state, local], path: "Email about military funding or an official order, with an archive or a Word file with a macro; then controls the computer", note: "Several operators use Azalea, so this may not be one group"}
+  - {name: GitPower campaign, service: "Disputed: Konni or Kimsuky, both North Korean", by: "SOCRadar and Genians, through Mallory", url: "https://mallory.ai/stories/01a2a977-7c9d-71fe-b423-7a25eec44020", aim: targeted, probably: true, goal: information, hits: [state, arms], path: "Archive with a shortcut posing as a PDF on European integration or military cooperation; loads its scripts from GitHub", note: "Targets judged by the topics of its files; no confirmed victims"}
+
+  # Groups with no recent report in this list yet. An attribution without "by" and "url" stays hidden until it has a public source
+  - {name: APT29, service: SVR, sure: high, aim: targeted, goal: information}
+  - {name: Callisto, service: FSB Center 18, sure: high, words: almost certainly, by: UK NCSC and partners, url: "https://www.ncsc.gov.uk/news/star-blizzard-continues-spear-phishing-campaigns", aim: both, goal: information, note: "Added mass phishing in 2026", hits: [any, state, civil, education, it, finance], path: "Email without an attachment; if you answer, a password-protected archive follows. Now sent to hundreds at once"}
+  - {name: UAC-0020, service: So-called LNR security bodies, sure: high, aim: targeted, goal: information}
+  - {name: UAC-0063, service: "Close to APT28", sure: medium, aim: targeted, goal: information}
+  - {name: SaintBear, service: GRU unit 29155, sure: medium, aim: targeted, goal: "sabotage, information"}
+  - {name: UAC-0215, service: "Close to APT29", sure: medium, aim: mass, goal: information}
+  - {name: InvisiMole, service: "Russia, service unknown", sure: medium, aim: targeted, goal: information}
+  - {name: Winter Vivern, service: "Russia, service unknown", sure: low, aim: targeted, goal: information}
+  - {name: UAC-0184, service: "Russia-aligned, service unknown", by: "IBM X-Force, about Hive0156, which strongly overlaps with it", url: "https://www.ibm.com/think/x-force/hive0156-continues-remcos-campaigns-against-ukraine", aim: targeted, goal: information, hits: [defence], path: "Chat over Signal or Viber under a dating or military pretext, then an archive; then controls the computer"}
+  - {name: UAC-0185, service: "Russia, service unknown", sure: medium, aim: targeted, goal: information}
+  - {name: UAC-0194, service: "Russia, service unknown", sure: low}
+  - {name: RomCom, service: "Crime and espionage", sure: medium, aim: targeted, goal: "money, information"}
+  - {name: UAC-0098, service: Former Conti members, sure: medium, aim: targeted, goal: money}
+  - {name: Scarab, service: Probably China, sure: medium, aim: targeted, goal: information}
+  - {name: UAC-0149, aim: targeted, goal: information}
+  - {name: UAC-0180, aim: targeted, goal: information}
+  - {name: UAC-0027, aim: mass, goal: money}
+  - {name: UAC-0041, aim: mass}
+
+hide: [Cyber Partisans, Angry Likho]
+
+# Common tools, in the spelling to show. Names in capitals in CERT-UA's reports are found without this list.
+tools:
+  - {name: DCRat, also: [DarkCrystal RAT, DarkCrystalRAT]}
+  - {name: Remcos, also: [RemcosRAT, Remcos RAT]}
+  - {name: Cobalt Strike, also: [CobaltStrike]}
+  - {name: RemoteUtilities, also: [Remote Utilities]}
+  - {name: NetSupport, also: [NetSupport RAT, NetSupport Manager]}
+  - {name: SmokeLoader, also: [Smoke Loader]}
+  - {name: Lumma Stealer, also: [LummaStealer, LummaC2]}
+  - {name: XWorm}
+  - {name: XMRig}
+  - {name: Ligolo-ng}
+  - {name: RDP Wrapper, also: [RDPWrapper]}
+  - {name: Meduza Stealer}
+  - {name: LiteManager}
+  - {name: XenoRAT, also: [Xeno RAT]}
+  - {name: CosmicPulse}
+  - {name: CHISEL}
+  - {name: UltraVNC}
+  - {name: Agent Tesla}
+  - {name: AsyncRAT}
+  - {name: Quasar RAT, also: [QuasarRAT]}
+  - {name: MeshAgent}
+  - {name: Mimikatz}
+  - {name: Impacket}
+  - {name: Rclone}
+  - {name: Sliver}
+
+elsewhere:
+  - {name: MSP360, what: "Phishing installs this legitimate remote-access tool, then ScreenConnect as a second way in", source: Microsoft, date: 2026-09-29, url: "https://www.microsoft.com/en-us/security/blog/2026/09/29/phishing-abuses-rmm-tools-persistent-access/"}
+  - {name: Warlock, what: "Ransomware that enters through SharePoint; hit a water utility and a telecom operator", source: The Record, date: 2026-10-02, url: "https://therecord.media/warlock-ransomware-used-in-critical-infrastructure-attacks"}
+  - {name: Storm-3068, what: "Takes over one account through self-service password reset, then the cloud servers", source: Microsoft, date: 2026-09-29, url: "https://www.microsoft.com/en-us/security/blog/2026/09/29/beyond-source-code-a-path-to-the-keys-to-the-kingdom/"}
+
+reports:
+  # date = when the report came out. until = when the attacks it describes ended, if earlier. new = a way of attacking not seen from this group before
+  # CERT-UA's own articles
+  - {date: 2026-09-30, source: CERT-UA, groups: [UAC-0277], new: "The address of the malicious page is read from a public blockchain", tools: [LUNEXSTEALER, LUNARAXE, NAIVEMESS], url: "https://cert.gov.ua/article/6319983"}
+  - {date: 2026-08-08, source: CERT-UA, groups: [UAC-0145], tools: [SopraVPN], url: "https://cert.gov.ua/article/6318863"}
+  - {date: 2026-07-21, source: CERT-UA, groups: [UAC-0099], tools: [LUNCHPOKE, BURNYBEAR, MATCHBOIL], url: "https://cert.gov.ua/article/6318634"}
+  - {date: 2026-07-15, source: CERT-UA, groups: [UAC-0145], tools: [KALAMBUR, SUMBUR, TAMBUR, GHETTOVIBE, SCOUTCURL, FLUIDLEECH, LOADLOOP, FREAKYPOLL, SMARTAXE, COWARDDUCK], url: "https://cert.gov.ua/article/6318437"}
+  - {date: 2026-05-21, source: CERT-UA, groups: [UAC-0057], tools: [OYSTERFRESH, OYSTERSHUCK, OYSTERBLUES], url: "https://cert.gov.ua/article/6315762"}
+  - {date: 2026-04-15, source: CERT-UA, groups: [UAC-0244], tools: [AGINGFLY, SILENTLOOP, RAVENSHELL, CHROMELEVATOR, ZAPIXDESK, RUSTSCAN, Ligolo-ng, CHISEL, XMRig], url: "https://cert.gov.ua/article/6288271"}
+  - {date: 2026-03-28, source: CERT-UA, groups: [UAC-0255], tools: [AGEWHEEZE], url: "https://cert.gov.ua/article/6288047"}
+  - {date: 2026-03-02, source: CERT-UA, groups: [UAC-0252], tools: [SHADOWSNIFF, SALATSTEALER], url: "https://cert.gov.ua/article/6287707"}
+  - {date: 2026-02-01, source: CERT-UA, groups: [UAC-0001], tools: [COVENANT], url: "https://cert.gov.ua/article/6287250"}
+  - {date: 2026-01-12, source: CERT-UA, groups: [UAC-0190], sure: medium, tools: [PLUGGYAPE], url: "https://cert.gov.ua/article/6286942"}
+  - {date: 2025-11-18, source: CERT-UA, groups: [UAC-0241], tools: [GAMYBEAR], url: "https://cert.gov.ua/article/6286219"}
+  - {date: 2025-10-14, source: CERT-UA, groups: [UAC-0239], tools: [OrcaC2, FILEMESS], url: "https://cert.gov.ua/article/6285731"}
+  - {date: 2025-09-30, source: CERT-UA, groups: [UAC-0245], tools: [CABINETRAT], url: "https://cert.gov.ua/article/6285549"}
+  - {date: 2025-09-30, source: CERT-UA, groups: [UAC-0184], tools: [Remcos], url: "https://cert.gov.ua/article/6285549"}
+  - {date: 2025-08-04, source: CERT-UA, groups: [UAC-0099], tools: [MATCHBOIL, MATCHWOK, DRAGSTARE], url: "https://cert.gov.ua/article/6284949"}
+  - {date: 2025-07-17, source: CERT-UA, groups: [UAC-0001], sure: medium, tools: [LAMEHUG], url: "https://cert.gov.ua/article/6284730"}
+  - {date: 2025-06-21, source: CERT-UA, groups: [UAC-0001], tools: [BEARDSHELL, COVENANT, SLIMAGENT], url: "https://cert.gov.ua/article/6284080"}
+  - {date: 2025-04-06, source: CERT-UA, groups: [UAC-0226], tools: [GIFTEDCROOK], url: "https://cert.gov.ua/article/6282946"}
+  - {date: 2025-04-01, source: CERT-UA, groups: [UAC-0219], tools: [WRECKSTEEL], url: "https://cert.gov.ua/article/6282902"}
+  - {date: 2025-03-18, source: CERT-UA, groups: [UAC-0200], tools: [DCRat], url: "https://cert.gov.ua/article/6282737"}
+  - {date: 2025-02-25, source: CERT-UA, groups: [UAC-0173], tools: [DCRat, RDP Wrapper, BORE, XWorm], url: "https://cert.gov.ua/article/6282536"}
+  # One report on several groups has one entry per group
+  - {date: 2026-09-30, until: 2026-06-30, source: "CERT-UA half-year report, through highload.tech", groups: [UAC-0050], tools: [RemoteUtilities, LiteManager, Remcos, NetSupport], url: "https://highload.tech/uk/fejkovi-sajty-brygad-zsu-ta-zastosunky-pro-tryvogu-derzhspetszv-yazku-poperedzhaye-pro-novi-zagrozy/"}
+  - {date: 2026-09-30, until: 2026-06-30, source: "CERT-UA half-year report, through highload.tech", groups: [UAC-0246], tools: [XenoRAT], url: "https://highload.tech/uk/fejkovi-sajty-brygad-zsu-ta-zastosunky-pro-tryvogu-derzhspetszv-yazku-poperedzhaye-pro-novi-zagrozy/"}
+  - {date: 2026-09-30, until: 2026-06-30, source: "CERT-UA half-year report, through highload.tech", groups: [UAC-0263], tools: [BTMOB RAT], url: "https://highload.tech/uk/fejkovi-sajty-brygad-zsu-ta-zastosunky-pro-tryvogu-derzhspetszv-yazku-poperedzhaye-pro-novi-zagrozy/"}
+  - {date: 2026-09-30, until: 2026-06-30, source: "CERT-UA half-year report, through highload.tech", groups: [UAC-0244], tools: [CAMELSPY], url: "https://highload.tech/uk/fejkovi-sajty-brygad-zsu-ta-zastosunky-pro-tryvogu-derzhspetszv-yazku-poperedzhaye-pro-novi-zagrozy/"}
+  - {date: 2026-09-30, until: 2026-06-30, source: "CERT-UA half-year report, through highload.tech", groups: [UAC-0252], tools: [SHADOWSNIFF, SALATSTEALER, DEAFTICK, EGGSFILL], url: "https://highload.tech/uk/fejkovi-sajty-brygad-zsu-ta-zastosunky-pro-tryvogu-derzhspetszv-yazku-poperedzhaye-pro-novi-zagrozy/"}
+  - {date: 2026-09-30, until: 2026-06-30, source: "CERT-UA half-year report, through highload.tech", groups: [UAC-0255], tools: [AGEWHEEZE], url: "https://highload.tech/uk/fejkovi-sajty-brygad-zsu-ta-zastosunky-pro-tryvogu-derzhspetszv-yazku-poperedzhaye-pro-novi-zagrozy/"}
+  - {date: 2026-09-30, until: 2026-06-30, source: "CERT-UA half-year report, through highload.tech", groups: [UAC-0173], tools: [DCRat], url: "https://highload.tech/uk/fejkovi-sajty-brygad-zsu-ta-zastosunky-pro-tryvogu-derzhspetszv-yazku-poperedzhaye-pro-novi-zagrozy/"}
+  - {date: 2026-09-30, until: 2026-06-30, source: "CERT-UA half-year report, through highload.tech", groups: [UAC-0226], tools: [GIFTEDCROOK], url: "https://highload.tech/uk/fejkovi-sajty-brygad-zsu-ta-zastosunky-pro-tryvogu-derzhspetszv-yazku-poperedzhaye-pro-novi-zagrozy/"}
+  - {date: 2026-09-30, until: 2026-06-30, source: "CERT-UA half-year report, through highload.tech", groups: [UAC-0001], tools: [COVENANT], url: "https://highload.tech/uk/fejkovi-sajty-brygad-zsu-ta-zastosunky-pro-tryvogu-derzhspetszv-yazku-poperedzhaye-pro-novi-zagrozy/"}
+  - {date: 2026-09-30, until: 2026-06-30, source: "CERT-UA half-year report, through highload.tech", groups: [UAC-0165], url: "https://highload.tech/uk/fejkovi-sajty-brygad-zsu-ta-zastosunky-pro-tryvogu-derzhspetszv-yazku-poperedzhaye-pro-novi-zagrozy/"}
+  - {date: 2026-09-30, until: 2026-06-30, source: "CERT-UA half-year report, through highload.tech", groups: [UAC-0057], url: "https://highload.tech/uk/fejkovi-sajty-brygad-zsu-ta-zastosunky-pro-tryvogu-derzhspetszv-yazku-poperedzhaye-pro-novi-zagrozy/"}
+  - {date: 2026-09-30, until: 2026-06-30, source: "CERT-UA half-year report, through highload.tech", groups: [], tools: [DarkSword], title: "iOS exploit kit on Ukrainian news and government sites", url: "https://highload.tech/uk/fejkovi-sajty-brygad-zsu-ta-zastosunky-pro-tryvogu-derzhspetszv-yazku-poperedzhaye-pro-novi-zagrozy/"}
+  - {date: 2026-10-28, until: 2026-09-30, source: "ESET APT report, April to September 2026", groups: [Gamaredon Group], tools: [PteroBox, PteroPSDoor, PteroGraphin, PteroOdd, PteroPaste], url: "https://web-assets.esetstatic.com/wls/en/papers/threat-reports/eset-apt-activity-report-q2-2026-q3-2026.pdf"}
+  - {date: 2026-10-28, until: 2026-09-30, source: "ESET APT report, April to September 2026", groups: [Turla], tools: [Kazuar, Rezzuar], url: "https://web-assets.esetstatic.com/wls/en/papers/threat-reports/eset-apt-activity-report-q2-2026-q3-2026.pdf"}
+  - {date: 2026-10-28, until: 2026-09-30, source: "ESET APT report, April to September 2026", groups: [Ghostwriter], tools: [CHISEL, UltraVNC, Cobalt Strike], url: "https://web-assets.esetstatic.com/wls/en/papers/threat-reports/eset-apt-activity-report-q2-2026-q3-2026.pdf"}
+  - {date: 2026-10-28, until: 2026-09-30, source: "ESET APT report, April to September 2026", groups: [UAC-0244], tools: [AGINGFLY, SILENTLOOP, CHROMELEVATOR, ZAPIXDESK, Ligolo-ng, CHISEL, XMRig], url: "https://web-assets.esetstatic.com/wls/en/papers/threat-reports/eset-apt-activity-report-q2-2026-q3-2026.pdf"}
+  # Named among the most active, without details
+  - {date: 2026-10-28, until: 2026-09-30, source: "ESET APT report, April to September 2026", groups: [APT28], url: "https://web-assets.esetstatic.com/wls/en/papers/threat-reports/eset-apt-activity-report-q2-2026-q3-2026.pdf"}
+  - {date: 2026-10-28, until: 2026-09-30, source: "ESET APT report, April to September 2026", groups: [Void Blizzard], url: "https://web-assets.esetstatic.com/wls/en/papers/threat-reports/eset-apt-activity-report-q2-2026-q3-2026.pdf"}
+  - {date: 2026-10-28, until: 2026-09-30, source: "ESET APT report, April to September 2026", groups: [UAC-0099], url: "https://web-assets.esetstatic.com/wls/en/papers/threat-reports/eset-apt-activity-report-q2-2026-q3-2026.pdf"}
+  - {date: 2026-10-28, until: 2026-09-30, source: "ESET APT report, April to September 2026", groups: [], tools: [HELLAGE, HELLTAG], title: "Campaign against MDaemon mail servers in Ukraine", url: "https://web-assets.esetstatic.com/wls/en/papers/threat-reports/eset-apt-activity-report-q2-2026-q3-2026.pdf"}
+  - {date: 2026-12-24, until: 2026-12-22, source: "Malspark, through Mallory", groups: [GitPower campaign], tools: [VelvetCake], title: "The people behind GitPower left a test account on GitHub", new: "New shortcuts on Ukrainian topics; a scheduled task starts them every minute", url: "https://mallory.ai/stories/01a2a977-7c9d-71fe-b423-7a25eec44020"}
+  - {date: 2026-12-22, source: "rogueauthority.org, written by an AI agent", groups: [Azalea campaign], sure: low, tools: [NativeLoader], title: "Email to a local authority in Kherson region", new: "A Word file with a macro that asks a server what to run; before that, a shortcut in an archive", url: "https://rogueauthority.org/azalea-loader-macro-ukraine-kherson-phishing"}
+  - {date: 2026-12-10, source: "ExaTrack, through Mallory", groups: [COBA campaign], tools: [COBA], title: "The autumn campaign against state bodies and defence design bureaus", url: "https://mallory.ai/stories/01a260b8-a66a-704a-a3ae-e0d62a106f04"}
+  - {date: 2026-11-23, until: 2026-10-13, source: "Seqrite", groups: [Azalea campaign], tools: [Azalea Agent, HIODropper, NativeLoader], title: "Fake military funding letter to regional authorities", url: "https://www.seqrite.com/blog/from-phishing-email-to-azalea-agent-uncovering-a-multi-stage-attack-on-ukrainian-government-bodies/"}
+  - {date: 2026-06-26, source: "Google, through The Hacker News", groups: [Turla], tools: [STOCKSTAY], url: "https://thehackernews.com/2026/06/google-details-turlas-new-stockstay.html"}
+  - {date: 2026-05-29, source: "WithSecure, through The Hacker News", groups: [GREYVIBE], tools: [PhantomRelay, LegionRelay, FallSpy], url: "https://thehackernews.com/2026/05/new-russian-linked-greyvibe-targets.html"}
+  - {date: 2026-12-13, source: "Synaptic Security Blog, one researcher", groups: [UAC-0244], sure: medium, tools: [SILENTLOOP, CAMELSPY, PYSHIELD, socks_tunnel], title: "Fake modelling and dating site for Windows and Android", new: "A fake modelling and dating site that infects Windows computers and Android phones", url: "https://blog.synapticsystems.de/swipe-right-for-silentloop-inside-uac-0244s-ukrainian-queens-campaign"}
+  - {date: 2026-11-03, source: "ESET on Gorbag", groups: [Gorbag], new: "An archive that exploits old WinRAR instead of Excel macros; also takes signature keys", tools: [BeautyStealer, Prime ReverseShell, GIFTEDCROOK], url: "https://www.eset.com/blog/en/research/gorbag-orcs-border-harvesting-intelligence-ukraine/"}
+  - {date: 2026-10-22, until: 2025-09-17, source: "ESET on UAC-0099 and Sandworm", groups: [UAC-0099], tools: [MATCHBOIL, MATCHWOK, LONEPAGE], title: "UAC-0099 handed its access to Sandworm", url: "https://www.eset.com/blog/en/research/mythicratatoskr-yggdrasil-enabled-backdoor-deployed-uac0099-sandworm-collaboration/"}
+  - {date: 2026-10-22, until: 2025-09-17, source: "ESET on UAC-0099 and Sandworm", groups: [Sandworm], tools: [SDelete], title: "UAC-0099 handed its access to Sandworm", url: "https://www.eset.com/blog/en/research/mythicratatoskr-yggdrasil-enabled-backdoor-deployed-uac0099-sandworm-collaboration/"}
+  - {date: 2026-09-29, source: "Microsoft on Star Blizzard", groups: [Callisto], new: "Mass mailings from hacked websites; one click on a shortcut is now enough", tools: [CosmicPulse], url: "https://www.microsoft.com/en-us/security/blog/2026/09/29/star-blizzard-refines-phishing-and-malware-delivery-with-the-redflick-technique/"}
+  - {date: 2026-06-25, until: 2025-12-31, source: "ESET on Gamaredon in 2025", groups: [Gamaredon Group], tools: [PteroPaste, PteroDee, PteroCache, PteroDum, PteroOdd, PteroEffigy], url: "https://www.govinfosecurity.com/russias-gamaredon-adapts-tactics-to-target-ukraine-a-32068"}
+  - {date: 2026-10-21, until: 2026-09-30, source: "SSSCIP, through Interfax-Ukraine", groups: [UAC-0050, UAC-0010, UAC-0246, UAC-0150], url: "https://interfax.com.ua/news/interview/1224037.html"}
+  - {date: 2026-03-03, source: "SOCRadar", groups: [NoName057(16)], tools: [DDoSia], url: "https://socradar.io/blog/denmark-greenland-ukraine-under-ddos-3-mar26/"}
+  - {date: 2025-01-15, source: "SSSCIP, through The Record", groups: [UAC-0006, UAC-0010, UAC-0050], url: "https://therecord.media/russian-espionage-financial-theft-campaign"}
+  - {date: 2024-03-20, source: "SSSCIP and Palo Alto, through The Record", groups: [UAC-0006], tools: [SmokeLoader], url: "https://therecord.media/smokeloader-malware-russia-ukraine-financial-institutions"}
+  - {date: 2026-10-30, source: "SSSCIP and CERT-UA, through the government portal", groups: [UAC-0050], tools: [LiteManager], title: "Emails in the name of DTEK to state bodies", url: "https://www.kmu.gov.ua/news/khakery-rozsylaiut-lysty-derzhustanovam-vid-imeni-dtek-dlia-vstanovlennia-prohram-viddalenoho-dostupu"}
+  - {date: 2025-09-19, source: "ESET on Gamaredon and Turla", groups: [Gamaredon Group], url: "https://www.eset.com/blog/en/research/gamaredon-x-turla-collab/"}
+  - {date: 2025-09-19, source: "ESET on Gamaredon and Turla", groups: [Turla], tools: [Kazuar], url: "https://www.eset.com/blog/en/research/gamaredon-x-turla-collab/"}
+  - {date: 2025-02-12, source: "Microsoft on BadPilot", groups: [Sandworm], url: "https://www.microsoft.com/en-us/security/blog/2025/02/12/the-badpilot-campaign-seashell-blizzard-subgroup-conducts-multiyear-global-access-operation/"}
+  - {date: 2026-01-05, source: "360, through The Hacker News", groups: [UAC-0184], tools: [Remcos, Hijack Loader], url: "https://thehackernews.com/2026/01/russia-aligned-hackers-abuse-viber-to.html"}
+  - {date: 2025-02-05, source: "CloudSEK", groups: [UAC-0006], tools: [SmokeLoader], title: "SmokeLoader against customers of PrivatBank", url: "https://cloudsek.com/blog/getsmoked-uac-0006-returns-with-smokeloader-targeting-ukraines-largest-state-owned-bank"}
+  - {date: 2024-12-11, source: "Microsoft on Secret Blizzard", groups: [Turla], tools: [Tavdig, Kazuar], url: "https://www.microsoft.com/en-us/security/blog/2024/12/11/frequent-freeloader-part-ii-russian-actor-secret-blizzard-using-tools-of-other-groups-to-attack-ukraine/"}

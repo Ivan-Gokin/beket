@@ -1,0 +1,62 @@
+name: add report
+
+# Tests one report and puts it with the data, where the next collection files it. Private repos only: the address and
+# any pasted text show up in this run's log, and a public repo's logs are public.
+on:
+  workflow_dispatch:
+    inputs:
+      report:
+        description: Address of the report (page, PDF or Mastodon post)
+        required: true
+      found_at:
+        description: Where you found it, such as a LinkedIn post (optional)
+      text:
+        description: The text, only if the page can't be read (optional)
+      date:
+        description: Publication date as 2026-12-24, if the page doesn't show it (optional)
+      accept_warnings:
+        description: Add it despite warnings
+        type: boolean
+        default: false
+
+permissions:
+  contents: write           # to save the report in this repo's "data" branch
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install --quiet --require-hashes -r requirements.txt
+      - name: Load the data
+        id: data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/data.sh load
+      - name: Test and add the report
+        env:
+          REPORT: ${{ inputs.report }}
+          FOUND_AT: ${{ inputs.found_at }}
+          TEXT: ${{ inputs.text }}
+          DATE: ${{ inputs.date }}
+          ACCEPT: ${{ inputs.accept_warnings }}
+        run: |
+          args=(--found-at="$FOUND_AT" --text="$TEXT")
+          if [ -n "$DATE" ]; then args+=(--date="$DATE"); fi
+          if [ "$ACCEPT" = true ]; then args+=(--accept-warnings); fi
+          python -m cti add-report "${args[@]}" -- "$REPORT"
+
+      - name: Save the data
+        # Also after a failed run: what was collected before the failure is kept.
+        if: ${{ !cancelled() && steps.data.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/data.sh save

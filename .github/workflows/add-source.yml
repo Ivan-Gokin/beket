@@ -1,0 +1,73 @@
+name: add source
+
+# Tests a source from GitHub's servers, which some sites block, then prepares a branch. You open the pull request
+# yourself, because one opened by this workflow would not start the tests.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Address of the feed, or of a page that has one
+        required: true
+      why:
+        description: What this source gives you, in one line
+        required: true
+      section:
+        description: What kind of source it is
+        type: choice
+        options: [research, alerts, news]
+      only:
+        description: "Keep only links with this in their path, such as /research/. Also watches a page that has no feed (optional)"
+      id:
+        description: Short name (optional)
+      only_test:
+        description: Only test, change nothing
+        type: boolean
+        default: false
+
+permissions:
+  contents: write           # to push the branch
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install --quiet --require-hashes -r requirements.txt
+
+      - name: Test the source
+        env:
+          URL: ${{ inputs.url }}
+          WHY: ${{ inputs.why }}
+          SECTION: ${{ inputs.section }}
+          ID: ${{ inputs.id }}
+          ONLY: ${{ inputs.only }}
+          ONLY_TEST: ${{ inputs.only_test }}
+        run: |
+          # Warnings don't stop it here: they are on this run's summary, and you decide in the pull request.
+          args=(--why="$WHY" --section="$SECTION" --accept-warnings)
+          if [ -n "$ONLY" ]; then args+=(--only="$ONLY"); fi
+          if [ -n "$ID" ]; then args+=(--id="$ID"); fi
+          if [ "$ONLY_TEST" = true ]; then args+=(--dry-run); fi
+          python -m cti add-source "${args[@]}" -- "$URL"
+
+      - name: Push a branch
+        if: ${{ !inputs.only_test }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.ref_name }}
+        run: |
+          branch="add-source/$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/my_sources.yaml
+          git commit --quiet -m "Add a source"
+          git push --quiet "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$branch"
+          echo "[Open the pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BASE...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"

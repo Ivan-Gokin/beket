@@ -1,0 +1,189 @@
+"""CERT-UA's reports in one table: number, attribution, tools, techniques and text. Fixed rules, no AI.
+
+Only the text is stored. Everything else is worked out again for each export, so a better rule improves old rows too.
+The archive is read bit by bit, a few reports per run, until it is complete.
+"""
+import csv
+import io
+import json
+import re
+from datetime import datetime, timedelta
+
+import yaml
+from bs4 import BeautifulSoup
+
+from . import parse
+from .fetch import FetchError, fetch
+from .landscape import INDICATORS, _cell
+from .sources import CONFIG
+
+KEY, TABLE = "cert_ua/reports.jsonl", "cert_ua/reports.csv"
+HOSTS = ["cert.gov.ua"]
+LIST = "https://cert.gov.ua/api/articles/all?page={}&lang=uk"
+ARTICLE = "https://cert.gov.ua/api/articles/byId?id={}&lang=uk"
+BIGGEST = 60_000_000            # screenshots are embedded in the page
+PER_RUN, PAGES_PER_RUN, PAUSE = 15, 10, 2
+RECENT = timedelta(days=14)
+CELL = 32_000                   # a spreadsheet cell holds 32,767 characters
+
+NUMBER = re.compile(r"CERT-UA\s?#\s?(\d+)")
+UAC = re.compile(r"\bUAC-\d{4}\b")
+STATED = re.compile(r"\bT1\d{3}(?:\.\d{3})?\b")
+ADVICE = re.compile(r"рекоменд|обмежити|доцільн|наголошу|для зниження|для захисту|закликаємо|mitigat|recommend", re.I)
+ATTRIBUTION = re.compile(r"асоці|впевнен|субкластер|також відом|атриб|угрупув|відстежу\w+ за ідентифікатор|кластер\w* кіберзагроз UAC", re.I)
+
+
+# ---------- techniques ----------
+
+class Techniques:
+    def __init__(self, folder=CONFIG):
+        data = yaml.safe_load((folder / "ttps.yaml").read_text("utf-8"))
+        self.version, self.retired = data["version"], data["retired"]
+        self.names = {t["id"]: t["name"] for t in data["techniques"]}
+        self.rules = [(t["id"], re.compile(t["words"], re.I) if t.get("words") else None, re.compile(t["raw"], re.I) if t.get("raw") else None)
+                      for t in data["techniques"]]
+
+    def current(self, number):
+        for _ in range(3):
+            number = self.retired.get(number, number)
+        return number
+
+    def stated(self, text):
+        return sorted({self.current(n) for n in STATED.findall(text)})
+
+    def mapped(self, text):
+        """{technique: the words it rests on}. Advice on protection is left out, because it names tools nobody used."""
+        prose = INDICATORS.split(text)[0]
+        # Dots inside names and dates would end a sentence too early.
+        plain = re.sub(r"\.(?=\S)", "·", prose)
+        sentences = [s for s in re.split(r"(?<=[.!?;])\s+|\n", plain) if not ADVICE.search(s)]
+        out = {}
+        for number, words, raw in self.rules:
+            hit = next((m for s in sentences if (m := words.search(s))), None) if words else None
+            hit = hit or (raw.search("\n".join(l for l in text.splitlines() if not ADVICE.search(l))) if raw else None)
+            if hit:
+                words_ = " ".join(hit[0].replace("·", ".").replace('"', "'").split())
+                out[number] = words_ if len(words_) <= 120 else f"{words_[:55]} ... {words_[-60:]}"
+        return out
+
+
+# ---------- storage ----------
+
+def saved(store):
+    return [json.loads(line) for line in (store.get(KEY) or b"").decode().splitlines() if line]
+
+
+def add(store, new):
+    if new:
+        rows = {r["id"]: r for r in saved(store)}
+        for r in new:       # keep the run that first brought it, so a replay changes nothing
+            rows[r["id"]] = {**r, "run": rows.get(r["id"], r)["run"]}
+        ordered = sorted(rows.values(), key=lambda r: (r["date"], r["id"]))
+        store.put(KEY, "\n".join(json.dumps(r, ensure_ascii=False) for r in ordered).encode())
+
+
+def row(number, title, text, when, run=""):
+    return {"id": str(number), "date": when.date().isoformat() if when else "", "title": " ".join(title.split()),
+            "url": f"https://cert.gov.ua/article/{number}", "text": text, "run": run}
+
+
+# ---------- the archive ----------
+
+def _listed(body):
+    """[(id, title, date)] and the total, from one page of the archive list."""
+    raw = body.decode("utf-8", "replace").lstrip("\ufeff \r\n")
+    if raw.startswith("{"):
+        d = json.loads(raw)
+        rows, total = [(i["id"], i["title"], i["date"]) for i in d["items"]], d["count"]
+    else:
+        soup = BeautifulSoup(raw, "xml")
+        found = [i for i in soup.find_all("items") if i.find("title", recursive=False)]
+        rows = [tuple(i.find(k, recursive=False).get_text() for k in ("id", "title", "date")) for i in found]
+        total = soup.find("count").get_text()
+    return [(str(int(n)), t, datetime.strptime(d[:10], "%d.%m.%Y")) for n, t, d in rows], int(total)
+
+
+def read_archive(store, state, client, sleep, run_id, now):
+    """Fetch new reports and a few old ones. A problem only postpones the rest to the next run."""
+    at = state.setdefault("cert_ua", {"page": 0, "done": False, "missed": []})
+    have, new = {r["id"] for r in saved(store)}, []
+    try:
+        for turn in range(1 if at["done"] else PAGES_PER_RUN):
+            page = at["page"] if turn else 0        # always look at the newest first
+            sleep(PAUSE)
+            try:
+                listed, total = _listed(fetch(client, LIST.format(page), {"Accept": "application/json"}, hosts=HOSTS, sleep=sleep).body)
+            except (ValueError, KeyError, AttributeError, TypeError):
+                raise FetchError("the archive list has changed its format") from None
+            at["total"] = total
+            for number, title, when in listed:
+                if number in have or number in at["missed"]:
+                    continue
+                if len(new) == PER_RUN:
+                    raise StopIteration
+                sleep(PAUSE)
+                try:
+                    body = fetch(client, ARTICLE.format(number), {"Accept": "application/json"}, hosts=HOSTS, sleep=sleep, most=BIGGEST).body
+                    fresh = now.replace(tzinfo=None) - when < RECENT
+                    new.append(row(number, title, parse.cert_ua_text(body), when, run_id if fresh else ""))
+                    have.add(number)
+                except (FetchError, ValueError, KeyError):
+                    at["missed"].append(number)
+            if not turn:
+                continue
+            if not listed:
+                at["done"] = True
+                break
+            at["page"] += 1
+        at.pop("error", None)
+    except StopIteration:
+        at.pop("error", None)
+    except FetchError as err:
+        at["error"] = str(err)
+    add(store, new)
+    at["have"] = len(have)
+    return len(new)
+
+
+# ---------- the table ----------
+
+def describe(r, land, techniques):
+    """Everything the table says about one report."""
+    rules, prose = land.rules, INDICATORS.split(r["text"])[0]
+    numbers = list(dict.fromkeys(UAC.findall(r["title"]))) or list(dict.fromkeys(UAC.findall(prose[:1500])))
+    seen = land.read(r["title"], r["text"], True) or ([], [])
+    said = next((s for s in re.split(r"(?<=[.!?])\s+|\n", prose) if ATTRIBUTION.search(s) and UAC.search(s)), "")
+    mapped, stated = techniques.mapped(f"{r['title']}\n{r['text']}"), techniques.stated(r["text"])
+    return {"cert_ua_id": "; ".join(f"CERT-UA#{n}" for n in dict.fromkeys(NUMBER.findall(r["title"]))), "article": r["id"], "date": r["date"], "title": r["title"],
+            "uac": "; ".join(numbers), "group": "; ".join(seen[0]),
+            "country": "; ".join(sorted({c for g in seen[0] if (c := rules.countries.get(g))})), "attribution_text": " ".join(said.split())[:500],
+            "tools": "; ".join(seen[1]), "ttps_stated": "; ".join(stated),
+            "ttps_mapped": "; ".join(f"{n} {techniques.names[n]}" for n in mapped),
+            "ttp_evidence": "; ".join(f"{n}: \"{words}\"" for n, words in mapped.items()),
+            "url": r["url"], "report_text": prose.strip()}
+
+
+COLUMNS = ("cert_ua_id", "article", "date", "title", "uac", "group", "country", "attribution_text", "tools", "ttps_stated", "ttps_mapped", "ttp_evidence", "url", "report_text")
+
+
+def sheet(rows, land, techniques):
+    buf = io.StringIO()
+    write = csv.DictWriter(buf, COLUMNS, lineterminator="\n")
+    write.writeheader()
+    for r in reversed(rows):
+        line = describe(r, land, techniques)
+        if len(line["report_text"]) > CELL:
+            line["report_text"] = line["report_text"][:CELL] + " [cut, the rest is at the url]"
+        write.writerow({k: _cell(v) for k, v in line.items()})
+    return "\ufeff" + buf.getvalue()
+
+
+def for_landscape(rows, land, links):
+    """The same reports as entries of the landscape."""
+    out = []
+    for r in rows:
+        if seen := land.read(r["title"], r["text"], True):
+            out.append({"id": parse.item_id(r["url"]), "date": r["date"], "source": "CERT-UA", "url": r["url"], "title": r["title"],
+                        "groups": seen[0], "tools": seen[1], "run": r["run"],
+                        "possible": links.possible(INDICATORS.split(r["text"])[0])})
+    return out

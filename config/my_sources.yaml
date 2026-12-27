@@ -1,0 +1,9 @@
+# Your own sources. The original repo never changes this file, so updates won't conflict with it.
+#
+# To add a source, use:  python -m cti add-source https://example.com/blog --why "..."
+# or on GitHub:          Actions > add source > Run workflow
+# Both test the source first and write the entry here.
+#
+# To change a shared source, or switch it off, name it without a url:
+#   - {id: bleepingcomputer, enabled: false}
+#   - {id: talos, grade: B, max_quiet: 45}

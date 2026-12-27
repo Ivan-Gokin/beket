@@ -1,0 +1,6 @@
+# Your own links between clusters. The original repo never changes this file, and it can stay empty.
+# - {from: UAC-9999, link: overlaps with, to: Sandworm, sure: low, by: Vendor, date: 2026-12-01, url: "https://vendor.com/report"}
+# To approve or change a shared link, name it and give only what changes:
+# - {from: UAC-0099, to: Sandworm, rating: B2, reviewed: 2026-12-26}
+# To drop a shared link, or to reject a possible link that the pipeline keeps showing:
+# - {from: UAC-9999, link: none, to: APT28}
