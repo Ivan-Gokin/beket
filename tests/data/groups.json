@@ -1,0 +1,317 @@
+{
+"source": "MISP galaxy threat-actor, CC0",
+"version": 365,
+"values": [
+{
+"value": "APT28",
+"meta": {
+"synonyms": [
+"Pawn Storm",
+"FANCY BEAR",
+"Sednit",
+"SNAKEMACKEREL",
+"Tsar Team",
+"TG-4127",
+"STRONTIUM",
+"Swallowtail",
+"IRON TWILIGHT",
+"Group 74",
+"SIG40",
+"Grizzly Steppe",
+"G0007",
+"ATK5",
+"Fighting Ursa",
+"ITG05",
+"Blue Athena",
+"TA422",
+"T-APT-12",
+"APT-C-20",
+"UAC-0028",
+"UAC-0001",
+"FROZENLAKE",
+"Sofacy",
+"Forest Blizzard",
+"BlueDelta",
+"Fancy Bear",
+"GruesomeLarch",
+"LAKE RELIC"
+],
+"country": "RU"
+}
+},
+{
+"value": "APT29",
+"meta": {
+"synonyms": [
+"Group 100",
+"COZY BEAR",
+"The Dukes",
+"Minidionis",
+"SeaDuke",
+"YTTRIUM",
+"IRON HEMLOCK",
+"Grizzly Steppe",
+"G0016",
+"ATK7",
+"Cloaked Ursa",
+"TA421",
+"Blue Kitsune",
+"ITG11",
+"BlueBravo",
+"Nobelium",
+"UAC-0029",
+"ICECAP",
+"ICE RELIC"
+],
+"country": "RU"
+}
+},
+{
+"value": "Turla",
+"meta": {
+"synonyms": [
+"Snake",
+"VENOMOUS Bear",
+"Group 88",
+"Waterbug",
+"WRAITH",
+"Uroburos",
+"Pfinet",
+"TAG_0530",
+"KRYPTON",
+"Hippo Team",
+"Pacifier APT",
+"Popeye",
+"SIG23",
+"IRON HUNTER",
+"MAKERSMARK",
+"ATK13",
+"G0010",
+"ITG12",
+"Blue Python",
+"SUMMIT",
+"UNC4210",
+"Secret Blizzard",
+"UAC-0144",
+"UAC-0024",
+"UAC-0003",
+"TURLA RELIC"
+],
+"country": "RU"
+}
+},
+{
+"value": "ENERGETIC BEAR",
+"meta": {
+"synonyms": [
+"BERSERK BEAR",
+"ALLANITE",
+"CASTLE",
+"DYMALLOY",
+"TG-4192",
+"Dragonfly",
+"Crouching Yeti",
+"Group 24",
+"Havex",
+"Koala Team",
+"IRON LIBERTY",
+"G0035",
+"ATK6",
+"ITG15",
+"BROMINE",
+"Blue Kraken",
+"Ghost Blizzard"
+],
+"country": "RU"
+}
+},
+{
+"value": "Sandworm",
+"meta": {
+"synonyms": [
+"Quedagh",
+"VOODOO BEAR",
+"TEMP.Noble",
+"IRON VIKING",
+"G0034",
+"ELECTRUM",
+"TeleBots",
+"IRIDIUM",
+"Blue Echidna",
+"FROZENBARENTS",
+"UAC-0113",
+"Seashell Blizzard",
+"UAC-0082",
+"APT44",
+"SANDWORM RELIC",
+"UAC-0145"
+],
+"country": "RU"
+}
+},
+{
+"value": "FIN7",
+"meta": {
+"synonyms": [
+"CARBON SPIDER",
+"GOLD NIAGARA",
+"Calcium",
+"ATK32",
+"G0046",
+"G0008",
+"Coreid",
+"Carbanak",
+"Sangria Tempest",
+"ELBRUS",
+"Carbon Spider",
+"JokerStash",
+"WILD COMET"
+],
+"country": "RU"
+}
+},
+{
+"value": "Gamaredon Group",
+"meta": {
+"synonyms": [
+"ACTINIUM",
+"DEV-0157",
+"Blue Otso",
+"BlueAlpha",
+"G0047",
+"IRON TILDEN",
+"PRIMITIVE BEAR",
+"Shuckworm",
+"Trident Ursa",
+"UAC-0010",
+"Winterflounder",
+"Aqua Blizzard",
+"Actinium"
+],
+"country": "RU"
+}
+},
+{
+"value": "Kimsuky",
+"meta": {
+"synonyms": [
+"Velvet Chollima",
+"Black Banshee",
+"Thallium",
+"Operation Stolen Pencil",
+"G0086",
+"APT43",
+"Emerald Sleet",
+"THALLIUM",
+"Springtail",
+"Sparkling Pisces"
+],
+"country": "KP"
+}
+},
+{
+"value": "InvisiMole",
+"meta": {}
+},
+{
+"value": "UNC2452",
+"meta": {
+"synonyms": [
+"DarkHalo",
+"StellarParticle",
+"NOBELIUM",
+"Solar Phoenix",
+"Midnight Blizzard"
+],
+"country": "RU"
+}
+},
+{
+"value": "Ghostwriter",
+"meta": {
+"synonyms": [
+"UNC1151",
+"TA445",
+"PUSHCHA",
+"Storm-0257",
+"DEV-0257",
+"UAC-0057"
+],
+"country": "BY"
+}
+},
+{
+"value": "SaintBear",
+"meta": {
+"synonyms": [
+"UNC2589",
+"TA471",
+"UAC-0056",
+"Nascent Ursa",
+"Nodaria",
+"FROZENVISTA",
+"Storm-0587",
+"DEV-0587",
+"Saint Bear",
+"Lorec53",
+"EMBER BEAR",
+"Lorec Bear",
+"Bleeding Bear",
+"Cadet Blizzard"
+],
+"country": "RU"
+}
+},
+{
+"value": "DEV-0586",
+"meta": {
+"synonyms": [
+"Ruinous Ursa",
+"Cadet Blizzard"
+],
+"country": "RU"
+}
+},
+{
+"value": "NoName057(16)",
+"meta": {
+"synonyms": [
+"NoName057",
+"NoName05716",
+"05716nnm",
+"Nnm05716"
+]
+}
+},
+{
+"value": "Cyber Partisans",
+"meta": {
+"synonyms": [
+"Partisan Zmiy"
+],
+"country": "BY"
+}
+},
+{
+"value": "Angry Likho",
+"meta": {
+"synonyms": [
+"Sticky Werewolf"
+],
+"country": "RU"
+}
+},
+{
+"value": "Void Blizzard",
+"meta": {
+"synonyms": [
+"LAUNDRY BEAR",
+"UAC-0190",
+"TA488",
+"Laundry Bear"
+],
+"country": "RU"
+}
+}
+]
+}
