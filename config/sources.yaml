@@ -35,6 +35,16 @@
    url: "https://cert.pl/en/rss.xml"}
 - {id: ncsc_uk, kind: rss, section: alerts, article: none, hosts: [ncsc.gov.uk], grade: A, max_quiet: 45, checked: 2026-12-24,
    url: "https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml"}
+- {id: cert_lv, kind: rss, section: alerts, article: page, hosts: [cert.lv], grade: A, max_quiet: 90, checked: 2026-12-27,
+   url: "https://cert.lv/en/feed/rss/all"}                # Latvia; quarterly reviews of attacks
+- {id: ncsc_fi, kind: rss, section: alerts, article: page, hosts: [kyberturvallisuuskeskus.fi], grade: A, max_quiet: 90, checked: 2026-12-27,
+   url: "https://www.kyberturvallisuuskeskus.fi/feed/rss/en"}       # Finland; a monthly review and urgent alerts
+- {id: nukib, kind: page, only: /en/infoservis-en/news/, section: alerts, article: page, hosts: [nukib.gov.cz], grade: A, max_quiet: 60, checked: 2026-12-27,
+   url: "https://nukib.gov.cz/en/infoservis-en/news/"}     # Czechia; analyses of Russian state groups, among other news
+- {id: jpcert, kind: rss, section: alerts, article: feed, hosts: [jpcert.or.jp], grade: A, max_quiet: 60, checked: 2026-12-27,
+   url: "https://blogs.jpcert.or.jp/en/atom.xml"}          # Japan; its own malware analyses, for GIR-3
+# These four, recorded_future and withsecure come from FIRST's list of members (first.org/members/teams, read on 2026-12-27).
+# Most members are banks, telecoms and universities with no public reports. MIL.CERT-UA is a member too, but its site has no reports or feed yet.
 
 # Research teams
 - {id: microsoft, kind: rss, section: research, article: feed, hosts: [microsoft.com], grade: B, max_quiet: 30, checked: 2026-12-24,
@@ -75,6 +85,10 @@
    url: "https://blog.synapticsystems.de/feed/"}         # one researcher, Robin Dost
 - {id: exatrack, kind: rss, section: research, article: page, hosts: [exatrack.com], grade: F, max_quiet: 90, checked: 2026-12-26,
    url: "https://exatrack.com/rss.xml"}
+- {id: recorded_future, kind: rss, only: /research/, section: research, article: page, hosts: [recordedfuture.com], grade: B, max_quiet: 45, checked: 2026-12-27,
+   url: "https://www.recordedfuture.com/feed"}             # only Insikt Group's research, not the marketing blog
+- {id: withsecure, kind: page, only: /resources-hub/w-labs/, section: research, article: page, hosts: [withsecure.com], grade: B, max_quiet: 120, checked: 2026-12-27,
+   url: "https://www.withsecure.com/en/resources-hub/w-labs/"}      # found GREYVIBE; the page shows no dates
 - {id: proofpoint, kind: page, only: /blog/threat-insight/, section: research, article: page, hosts: [proofpoint.com], grade: B, max_quiet: 120,
    checked: 2026-12-26, url: "https://www.proofpoint.com/us/blog/threat-insight"}   # shows only featured and popular reports without JavaScript
 - {id: trendmicro, kind: rss, section: research, article: page, hosts: [trendmicro.com], grade: B, max_quiet: 45, checked: 2026-12-25,

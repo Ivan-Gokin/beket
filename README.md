@@ -2,7 +2,7 @@
 
 *Бекет* was a Cossack watch post on the steppe that lit a fire when raiders came. This one watches public reports on cyberattacks against Ukraine.
 
-Collects 31 public feeds, 1 watched page and 6 Mastodon accounts, plus CISA KEV and EPSS, twice a day, extracts CVEs, ATT&CK IDs and IOCs with fixed rules, and once a week sends you one brief in English or Ukrainian, built around your intelligence requirements. You can add single reports by hand and follow Mastodon accounts. It also keeps a list of who attacks Ukraine and with what, how those groups are linked, with a source and an Admiralty rating for each link, and a table of CERT-UA's reports. Data you no longer need is deleted by itself. No server, no database, no AI.
+Collects 35 public feeds, 3 watched pages and 6 Mastodon accounts, plus CISA KEV and EPSS, twice a day, extracts CVEs, ATT&CK IDs and IOCs with fixed rules, and once a week sends you one brief in English or Ukrainian, built around your intelligence requirements. You can add single reports by hand and follow Mastodon accounts. It also keeps a list of who attacks Ukraine and with what, how those groups are linked, with a source and an Admiralty rating for each link, and a table of CERT-UA's reports. Data you no longer need is deleted by itself. No server, no database, no AI.
 
 Everything lives in one private GitHub repo: the code in `main`, the collected data in a branch called `data`. There is no other account to set up. Put nothing from an employer in it: no asset names, internal IOCs or TLP:AMBER material.
 
