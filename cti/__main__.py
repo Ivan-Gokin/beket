@@ -192,7 +192,7 @@ def cmd_check(args):
                     dates = [i["published_at"] for i in items if i["published_at"]]
                     note = f"{len(items)} items, newest {max(dates):%Y-%m-%d}" if dates else f"{len(items)} items, no dates"
                 else:
-                    note = f"{len(pipeline._parse(s, body))} entries"
+                    note = f"{len(parse.parse_epss(body) if s['kind'] == 'epss' else pipeline._parse(s, body))} entries"
                 print(f"ok    {s['id']:<18} {note}")
             except (FetchError, ValueError, KeyError) as err:
                 bad += 1

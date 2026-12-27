@@ -1,0 +1,44 @@
+# Vulnerabilities we care about, by type of product. GIR-2 counts a flaw only if its title names a product from a category that is on.
+# The rest isn't lost: the brief names exploited flaws outside the list in one line, and the items table keeps everything.
+# A flaw used against Ukraine always counts, whatever the product: it belongs to GIR-1.
+#
+# The categories are types of product that attackers of Ukrainian organisations use or that everybody runs. They say nothing about any one organisation.
+# In my_girs.yaml you can switch a category on or off, or add names. Order matters: a title that fits several goes to the first.
+#   words  exact spelling, capitals included, because "iOS" and Cisco's "IOS" differ. "Forti*" covers every name that starts so
+
+- key: mail
+  name: Mail servers and webmail
+  words: [Exchange Server, Microsoft Exchange, Outlook Web, Zimbra, Roundcube, SOGo, SmarterMail, FortiMail, Secure Email Gateway, Email Security Gateway, MDaemon, Kerio Connect, IceWarp,
+          MailEnable, hMailServer, Axigen, Horde, Postfix, Exim, Dovecot, Sendmail, MailAssure, webmail, Webmail, mail server, Mail Server, email server, Email Server]
+- key: edge
+  name: Firewalls, VPN and routers
+  words: ["Forti*", Palo Alto, PAN-OS, GlobalProtect, Check Point, SonicWall, "Citrix*", NetScaler, F5, BIG-IP, Juniper, Junos, Ivanti Connect Secure, Ivanti Policy Secure, Ivanti Sentry, Pulse Secure,
+          Cisco ASA, Adaptive Security, Secure Firewall, Firepower, Cisco IOS, SD-WAN, Cisco Expressway, WatchGuard, Sophos Firewall, Zyxel, MikroTik, RouterOS, Progress LoadMaster, Ubiquiti, UniFi, TP-Link, D-Link, DrayTek,
+          DD-WRT, OpenWrt, NETGEAR, ASUS Router, pfSense, OPNsense, OpenVPN, WireGuard, VeloCloud, Arista, Barracuda, Array Networks, VPN, network device, Network Device, Firewall, Firewalls, firewall, firewalls, Router, Routers, router, routers]
+- key: os
+  name: Operating systems and phones
+  words: [Windows, Linux, Ubuntu, Debian, Red Hat, macOS, iOS, iPadOS, iPhone, iPhones, iPad, Apple, Android, Pixel, Samsung Mobile, Qualcomm, Active Directory, Microsoft Defender,
+          Internet Key Exchange, DirectX, OpenSSH, sudo, Sudo, systemd, GNU, OpenBSD, FreeBSD, NTLM, Kerberos]
+- key: apps
+  name: Everyday programs
+  words: [WinRAR, UnRAR, 7-Zip, Microsoft Office, Microsoft Word, Microsoft Excel, Microsoft Outlook, Visual Basic for Applications, Acrobat, Adobe Reader, Foxit, LibreOffice, OpenOffice, Notepad++,
+          Chrome, Chromium, Google Dawn, Google Skia, Firefox, Microsoft Edge, Internet Explorer, Thunderbird, WhatsApp, Signal Desktop, Telegram, Viber, Zoom, Microsoft Teams, PuTTY, WinSCP, FileZilla, KeePass, VLC, "Daemon Tools*",
+          DAEMON Tools, TrueConf, M.E.Doc]
+- key: web
+  name: Websites and their components
+  words: [WordPress, Joomla, Page Builder, iCagenda, Balbooa, Drupal, Magento, Adobe Commerce, TYPO3, Craft CMS, OpenCart, Bitrix, MODX, SharePoint, IIS, Internet Information Services, ASP.NET, .NET Framework, NemesIIS, PHP, phpMyAdmin,
+          Adminer, Apache HTTP Server, Tomcat, Struts, nginx, NGINX, LiteSpeed, cPanel, Plesk, Node.js, React, Next.js, Laravel, Livewire, jQuery, OpenSSL, OpenJDK, Log4j, Spring Framework, Spring Boot]
+
+# Off for now. Attackers use these a lot too, so switch them on if they fit you
+- key: remote
+  name: Remote support and administration
+  active: false
+  words: [ScreenConnect, SimpleHelp, TeamViewer, AnyDesk, BeyondTrust, N-able, N-central, RustDesk, MeshCentral, Remote Utilities, Ivanti Endpoint Manager, Web Help Desk, Zammad, Omnissa, ConnectWise]
+- key: servers
+  name: Virtualisation, backup and file servers
+  active: false
+  words: [VMware, VMWare, vCenter, ESXi, Proxmox, Hyper-V, Veeam, Acronis, Synology, QNAP, Nextcloud, ownCloud, MOVEit, Serv-U, Wing FTP Server, ProFTPD, SQL Server, PostgreSQL, MySQL, MongoDB, Redis]
+- key: phones
+  name: Office telephony
+  active: false
+  words: [Mitel, FreePBX, 3CX, Asterisk, Unified Communications, Switchvox, FreeSwitch]

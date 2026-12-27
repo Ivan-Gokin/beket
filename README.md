@@ -169,6 +169,14 @@ New groups and new tools appear in the weekly brief under GIR-1.
 - **Status:** active means reported in the last 6 months, quiet up to 18 months, dormant after that. It shows who is written about, not who attacks most. CERT-UA's own ranking, marked ★, covers that, but it must be updated by hand twice a year; the page always shows its period.
 - **Not here yet:** `elsewhere` in the same file lists threats that no report in the list ties to Ukraine, but that could work here. A threat leaves it by itself once a report names it in Ukraine.
 
+### Which vulnerabilities count
+
+`config/products.yaml` lists the products we watch, in five categories: mail servers and webmail; firewalls, VPN and routers; operating systems and phones; everyday programs such as WinRAR; and websites and their components. GIR-2 counts a flaw only if its title names one of them. That is about half of what CISA adds.
+
+- **Nothing is hidden.** The brief names exploited flaws in other products in one line, and counts the other reports. The items table keeps them all.
+- **A flaw used against Ukraine always counts,** whatever the product, under GIR-1.
+- **Three more categories are ready but off:** remote support, virtualisation with backup and file servers, and office telephony. Switch a category on or off in `config/my_girs.yaml` with `categories: {remote: true}`, or add names there with `products`.
+
 ### Who could attack you
 
 **AI drafted the shipped list of groups, paths, targets and links from public reports, and no person has reviewed it yet.** Lines you have approved carry a `reviewed` date.
@@ -218,7 +226,7 @@ The program never adds a link by itself. When a report names two groups in one s
 `config/girs.yaml` holds three general requirements. Each item gets exactly one, the first yes from the top, so counts never overlap:
 
 1. **GIR-1:** Ukraine is among the targets.
-2. **GIR-2:** it is mainly about a vulnerability. List your products in `config/my_girs.yaml` to count only those.
+2. **GIR-2:** it is mainly about a vulnerability in a type of product we watch, see below.
 3. **GIR-3:** it is a threat seen elsewhere that could work here too.
 
 The weekly brief has one section per requirement. Each sub-question is answered by a fixed rule, and those no rule can answer are listed at the end. Under each requirement stands the decision it helps with. A public exploit counts only if a report mentions one, because no feed here tracks exploits. If three or more important reports in 30 days fit no requirement, your private list asks whether one is missing. It doesn't say what was seen in your own network: internal sightings must stay out of this pipeline. In a public repo, `my_girs.yaml` is public as well, so keep a product list only in a private copy.

@@ -1,7 +1,7 @@
 # General intelligence requirements. Every analysed item gets exactly one: the first "yes" from the top wins.
 # Based on the owner's set of October 2026, worded without naming an organisation, because this file can be public.
 # The weekly brief has one section per requirement and one answer per part. The Ukrainian wording is in uk.yaml.
-# my_girs.yaml changes the wording and lists your products. Keep both free of anything that shows what an employer runs.
+# products.yaml says which vulnerabilities count. my_girs.yaml changes the wording, the categories and the products. Keep both free of anything that shows what an employer runs.
 #   decision what the answer helps to decide, shown under the question
 #   answer   the rule that answers a sub-question; "no: ..." means there is none, and why
 
@@ -19,8 +19,8 @@
     - {id: EEI-1.6, question: "Do cyberattacks coincide with physical or information operations?", answer: "no: This needs an analyst."}
 - id: GIR-2
   name: Exploited vulnerabilities
-  test: Is it mainly about a vulnerability, in one of your products if you list any?
-  question: Which vulnerabilities are exploited or soon will be, and how fast must they be fixed?
+  test: Is it mainly about a vulnerability, in a product from products.yaml?
+  question: Which vulnerabilities in widely used products are exploited or soon will be, and how fast must they be fixed?
   decision: What to update first, and where to add protection until then.
   parts:
     - {id: EEI-2.1, question: "What was added to CISA KEV?", answer: kev}

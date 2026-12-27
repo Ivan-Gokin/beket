@@ -1,5 +1,6 @@
-# Your own wording for the requirements, and your products. The original repo never changes this file, and it can stay empty.
-# In a public repo this file is public too, so a product list belongs only in a private copy.
-# products: [Exchange, Roundcube, FortiGate]     # GIR-2 then counts only vulnerabilities that name one of these
+# Your own wording for the requirements, and the vulnerabilities you care about. The original repo never changes this file, and it can stay empty.
+# In a public repo this file is public too, so a list of what you really run belongs only in a private copy.
+# categories: {remote: true, web: false}         # switches a category of products.yaml on or off
+# products: [Some CRM, SomeVendor VPN]           # names to add; spelling and capitals don't matter here
 # girs:
 #   - {id: GIR-1, question: "..."}

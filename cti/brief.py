@@ -100,10 +100,21 @@ def build(store, state, run_id, needs, lang="en", attackers=None, attacks=(), de
         return sorted(found.items(), reverse=True)
 
     flaws, elsewhere = by_need.get("GIR-2", []), by_need.get("GIR-3", [])
+    unwatched = [i for i in rows if not i.get("gir") and needs.flaw(i["title"], i["section"]) and i["section"] != "manual" and not i.get("topics")]
+    order = [name for name, _pattern in needs.watched]
+    kind = lambda i: needs.product(i["title"])
+
+    def kev():
+        """By type of product, the most urgent first. Exploited flaws in other products get one line, so nothing is hidden."""
+        ours = sorted((i for i in flaws if i["section"] == "kev"), key=lambda i: (order.index(kind(i)) if kind(i) else -1, i["kev_due"] or ""))
+        lines = [((f"{_(kind(i))}: " if kind(i) else "") + line(i)[0], i["url"]) for i in ours]
+        names = Counter(i["title"] for i in unwatched if i["section"] == "kev")
+        return _cut(lines, KEV_LIMIT, _) + ([(_("Also exploited, but outside the products we watch: {names}").format(names="; ".join(names)), None)] if names else [])
+
     about = lambda i: f"{i['title']} {i['summary']}"
     answers = {
         "groups": groups, "entry": entry, "people": people, "fresh": tools, "cves": cves,
-        "kev": lambda: [line(i) for i in sorted(flaws, key=lambda i: i["kev_due"] or "") if i["section"] == "kev"],
+        "kev": kev,
         "epss": lambda: [(line(i)[0] + (" · " + _("mentions a public exploit") if EXPLOIT.search(about(i)) else ""), i["url"])
                          for i in flaws if i["section"] != "kev" and ((i["epss_max"] or 0) >= 0.5 or EXPLOIT.search(about(i)))],
         "supply": lambda: [line(i) for i in elsewhere if SUPPLY.search(about(i))],
@@ -123,11 +134,13 @@ def build(store, state, run_id, needs, lang="en", attackers=None, attacks=(), de
                 lines = answers[p["answer"]]()
                 if p["answer"] in WITH_TITLES:
                     shown.update(url for _text, url in lines)
-                parts.append((question, _cut(lines, KEV_LIMIT if p["answer"] == "kev" else ANSWER_LIMIT, _) or [(_("Nothing in this week's reports."), None)]))
+                parts.append((question, (lines if p["answer"] == "kev" else _cut(lines, ANSWER_LIMIT, _)) or [(_("Nothing in this week's reports."), None)]))
         if rest := [line(i) for i in by_need[g["id"]] if i["url"] not in shown]:
             parts.append((_("Other reports"), _cut(rest, REPORT_LIMIT, _)))
+        if g["id"] == "GIR-2" and (others := sum(i["section"] != "kev" for i in unwatched)):
+            parts.append(("", [(_("Other reports on flaws in products we don't watch: {n}").format(n=others), None)]))
         sections.append((f"{g['id']}: {_(g['name'])}", _(g["question"]) + (f" {_('Helps you decide')}: {_(g['decision'])}" if g.get("decision") else ""), parts))
-    outside = [i for i in rows if not i.get("gir")]
+    outside = [i for i in rows if not i.get("gir") and i not in unwatched]
     kept = [line(i) for i in outside if i["section"] == "manual" or i.get("topics") or i["kev_cves"]]
     if outside:
         rest = [(_("Other reports that served no requirement: {n}").format(n=len(outside) - len(kept)), None)] if len(outside) > len(kept) else []
@@ -193,7 +206,7 @@ def to_check(store, state, sources, run_id, needs, attackers=None, attacks=(), l
     if month and last:
         out.append(("Requirements without reports", [(f"{g['id']}: nothing for 30 days. Is it quiet, or is a source missing?", None)
                                                      for g in needs.girs if not any(i["gir"] == g["id"] for i in month)]))
-    missed = [i for i in month if not i["gir"] and (i["section"] == "manual" or i.get("topics") or i["kev_cves"])]
+    missed = [i for i in month if not i["gir"] and (i["section"] == "manual" or i.get("topics") or not needs.flaw(i["title"], i["section"])) and (i["section"] == "manual" or i.get("topics") or i["kev_cves"])]
     if len(missed) >= OUTSIDE_LIMIT:
         out.append(("Is a requirement missing?", [(f"{len(missed)} important reports in 30 days fit none of your requirements. If they have something in common, change config/my_girs.yaml", None)]
                     + [(i["title"], i["url"]) for i in missed[-OUTSIDE_LIMIT:]]))

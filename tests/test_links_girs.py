@@ -139,6 +139,7 @@ def test_every_shipped_phrase_has_ukrainian_wording(tmp_path):
     uk = language.load("uk")
     read = lambda name: yaml.safe_load((girs.CONFIG / name).read_text("utf-8"))
     phrases = {g[k] for g in read("girs.yaml") for k in ("name", "question")} | {p["question"] for g in read("girs.yaml") for p in g["parts"]}
+    phrases |= {c["name"] for c in read("products.yaml")} | {"Your own products"}
     phrases |= {g["decision"] for g in read("girs.yaml")} | {"Helps you decide"}
     phrases |= {p["answer"].partition(": ")[2] for g in read("girs.yaml") for p in g["parts"] if ": " in p["answer"]}
     phrases |= {g["service"] for g in read("landscape.yaml")["groups"] if g.get("service")} | {r["note"] for r in read("relations.yaml") if r.get("note")} | {t["topic"] for t in read("topics.yaml")}
@@ -187,3 +188,39 @@ def test_a_silent_requirement_is_pointed_out(store, monkeypatch):  # noqa: F811
     monkeypatch.setattr(brief, "read_tables", lambda s, name, after="": [old] if name == "items" else [])
     check = dict(brief.to_check(store, {"last_brief": "20261217T051700Z", "seen": {}, "health": {}}, [], "20261224T051700Z", girs.Requirements()))
     assert [t[:5] for t, _ in check["Requirements without reports"]] == ["GIR-2", "GIR-3"]
+
+
+@pytest.mark.parametrize("title, category", [
+    ("WinRAR Path Traversal", "Everyday programs"), ("Fortinet FortiMail Path Traversal", "Mail servers and webmail"), ("Fortinet FortiWeb Path Traversal", "Firewalls, VPN and routers"),
+    ("Apple iOS and iPadOS SQL Injection", "Operating systems and phones"), ("Cisco IOS Cross-Site Request Forgery", "Firewalls, VPN and routers"), ("Joomla Content Editor flaw", "Websites and their components"),
+    ("Quantum CatDV Server Missing Authentication", ""), ("Hackers exploit Coinbase deposit bug", ""), ("VMware vCenter Server Improper Authentication", "")])       # virtualisation is off
+def test_watched_products(title, category):
+    assert girs.Requirements().product(title) == category
+
+
+def test_switching_categories(tmp_path):
+    for name in ("girs.yaml", "products.yaml"):
+        (tmp_path / name).write_text((girs.CONFIG / name).read_text("utf-8"), "utf-8")
+    (tmp_path / "my_girs.yaml").write_text("categories: {servers: true, apps: false}\nproducts: [catdv]")
+    needs = girs.Requirements(tmp_path)
+    assert [needs.product(t) for t in ("VMware vCenter flaw", "WinRAR flaw", "Quantum CatDV flaw")] == ["Virtualisation, backup and file servers", "", "Your own products"]
+    for bad in ("categories: {cars: true}", "categories: [servers]", "categories: {servers: maybe}"):
+        (tmp_path / "my_girs.yaml").write_text(bad)
+        with pytest.raises(SystemExit):
+            girs.load(tmp_path)
+    (tmp_path / "products.yaml").write_text("- {key: a, name: A, words: []}\n- {key: b, name: B}")
+    with pytest.raises(SystemExit):
+        girs.load(tmp_path)
+
+
+def test_flaws_outside_the_list_are_named_in_one_line(store, monkeypatch):  # noqa: F811
+    base = {"summary": "", "published_at": NOW, "kev_cves": [], "ioc_count": 0, "epss_max": None, "topics": [], "source_id": "blog", "kev_due": None, "ttps": [], "groups": []}
+    kev = lambda title, gir: {**base, "section": "kev", "gir": gir, "title": title, "cves": ["CVE-2026-1"], "kev_cves": ["CVE-2026-1"], "kev_due": "2026-12-27"}
+    made = [kev("Linux Kernel Race Condition", "GIR-2"), kev("Roundcube Webmail XSS", "GIR-2"), kev("Quantum CatDV Injection", ""), {**base, "section": "news", "gir": "", "title": "Acme CRM flaw CVE-2026-9", "cves": []}]
+    items = {str(n): {**i, "item_id": str(n), "url": f"https://u.test/{n}"} for n, i in enumerate(made)}
+    monkeypatch.setattr(brief, "week", lambda *a: (NOW, "", items))
+    sections = brief.build(store, {}, "r", girs.Requirements())["sections"]
+    lines = next(found for question, found in sections[1][2] if question.startswith("EEI-2.1"))
+    assert [t.split(":")[0] for t, _u in lines] == ["Mail servers and webmail", "Operating systems and phones", "Also exploited, but outside the products we watch"] and "Quantum CatDV Injection" in lines[2][0]
+    assert ("Other reports on flaws in products we don't watch: 1", None) in sections[1][2][-1][1]
+    assert not any(name == "Outside the requirements" for name, *_ in sections)
