@@ -6,19 +6,20 @@ import yaml
 from .sources import CONFIG
 from .topics import OPENING
 
-FLAW = re.compile(r"CVE-\d{4}-\d+|vulnerabilit|zero-?day|0-?day|\bRCE\b|\bpatch(?:es|ed)?\b|exploit|security (?:update|advisory|bulletin)|authentication bypass|вразлив|експлойт", re.I)
+FLAW = re.compile(r"CVE-\d{4}-\d+|vulnerabilit|vulnérabilit|\bflaws?\b|zero-?day|0-?day|\bRCE\b|\bpatch(?:es|ed)?\b|exploit|security (?:update|advisory|bulletin)|authentication bypass|вразлив|експлойт", re.I)
 SUPPLY = re.compile(r"supply[- ]chain|malicious (?:npm|pypi|package|extension|update)|\b(?:npm|PyPI) (?:package|worm)|trojani[sz]ed|ланцюг\w* постачан", re.I)
 MASS = re.compile(r"infostealer|info-stealer|stealer|ransomware|credential (?:theft|phishing|stuffing)|phishing[- ]kit|phishing-as-a-service|ClickFix|botnet|access broker|стілер|вимагач|фішинг", re.I)
 THREAT = re.compile(r"malware|backdoor|campaign|threat actor|\bAPT|espionage|loader|trojan|wiper|\bC2\b|атак", re.I)
-PEOPLE = re.compile(r"Signal|WhatsApp|Telegram|месенджер|messenger|Android|\biOS\b|смартфон|smartphone|situational awareness|ситуаційн\w+ обізнаност|Kropyva|Кропив|співбесід|job (?:offer|interview)", re.I)
+PEOPLE = re.compile(r"Signal|WhatsApp|Telegram|месенджер|messenger|Android|\biOS\b|смартфон|smartphone|співбесід|job (?:offer|interview)", re.I)
 EXPLOIT = re.compile(r"(?<!no )(?<!without a )(?:proof[- ]of[- ]concept|\bPoC\b|public(?:ly available)? exploit|exploit(?: code)? (?:(?:is|was) (?:now )?public|(?:(?:is|was) )?(?:now )?(?:released|published|available)\b)|публічн\w+ експлойт)", re.I)
+ABUSE = re.compile(r"token|OAuth|secrets?\b|credential|account|hijack|breach|abus|stolen|steal|phish|\bMFA\b|compromis|intrusion|attack|hack|malicious|threat", re.I)
 ENTRY = {"T1566.001", "T1566.002", "T1566.003", "T1598.003", "T1189", "T1190", "T1195", "T1091", "T1204.004"}
-ANSWERS = ("groups", "entry", "fresh", "people", "kev", "epss", "cves", "supply", "mass", "no", "partly")
+ANSWERS = ("groups", "entry", "fresh", "people", "kev", "epss", "cves", "supply", "mass", "shared", "no", "partly")
 CVE = re.compile(r"CVE-\d{4}-\d{4,}")
 
 
 def load(folder=CONFIG):
-    """(requirements, [(category name, pattern)] that count for GIR-2, first match wins). No categories at all means that every flaw counts."""
+    """(requirements, [(category name, pattern)] that count for GIR-2, first match wins, pattern of shared online services). No categories at all means that every flaw counts."""
     def read(name):
         path = folder / name
         try:
@@ -45,9 +46,10 @@ def load(folder=CONFIG):
     if not isinstance(switch, dict) or set(switch) - {c["key"] for c in kinds} or not all(isinstance(v, bool) for v in switch.values()):
         raise SystemExit(f"my_girs.yaml: categories switches {', '.join(c['key'] for c in kinds)} to true or false")
     watched = [(c["name"], _any(c["words"])) for c in kinds if switch.get(c["key"], c.get("active", True))]
+    shared = next((_any(c["words"]) for c in kinds if c["key"] == "shared" and switch.get("shared", c.get("active", True))), None)
     if own := mine.get("products"):
         watched.insert(0, ("Your own products", _any(own, re.I)))
-    return girs, watched
+    return girs, watched, shared
 
 
 def _any(words, flags=0):
@@ -59,11 +61,15 @@ def _any(words, flags=0):
 class Requirements:
     def __init__(self, folder=CONFIG):
         self.folder = folder
-        self.girs, self.watched = load(folder)
+        self.girs, self.watched, self.shared = load(folder)
 
     def product(self, title):
         """The category of the product that a title names, or an empty string."""
         return next((name for name, pattern in self.watched if pattern.search(title)), "")
+
+    def through_shared(self, title):
+        """Does the title speak of an attack through a service that many organisations share?"""
+        return bool(self.shared and self.shared.search(title) and ABUSE.search(title))
 
     @staticmethod
     def flaw(title, section):
@@ -76,6 +82,6 @@ class Requirements:
             return "GIR-1"
         if self.flaw(title, section) and (not self.watched or self.product(title)):
             return "GIR-2"
-        if section != "kev" and (iocs >= 3 or ttps or SUPPLY.search(opening) or MASS.search(opening) or THREAT.search(title)):
+        if section != "kev" and (self.through_shared(title) or iocs >= 3 or ttps or SUPPLY.search(opening) or MASS.search(opening) or THREAT.search(title)):
             return "GIR-3"
         return ""

@@ -171,9 +171,10 @@ New groups and new tools appear in the weekly brief under GIR-1.
 
 ### Which vulnerabilities count
 
-`config/products.yaml` lists the products we watch, by category: mail servers and webmail; firewalls, VPN and routers; operating systems and phones; everyday programs such as WinRAR; websites and their components; remote support; and virtualisation with backup and file servers. GIR-2 counts a flaw only if its title names one of them. That is about two thirds of what CISA adds.
+`config/products.yaml` lists the products we watch, by category: mail servers and webmail; firewalls, VPN and routers; operating systems and phones; everyday programs such as WinRAR; websites and their components; remote support; virtualisation with backup and file servers; and shared online services such as Microsoft 365, Entra ID and GitHub. GIR-2 counts a flaw only if its title names one of them. That is about 60% of what CISA adds.
 
 - **Nothing is hidden.** The brief names exploited flaws in other products in one line, and counts the other reports. The items table keeps them all.
+- **Attacks through shared services have their own question,** EEI-3.4: stolen tokens, taken over accounts and abused apps rarely come with a patch, so GIR-2 would miss them.
 - **A flaw used against Ukraine always counts,** whatever the product, under GIR-1.
 - **Office telephony is ready but off.** Switch a category on or off in `config/my_girs.yaml` with `categories: {phones: true}`, or add names there with `products`.
 

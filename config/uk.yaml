@@ -21,11 +21,11 @@
 
 # Requirements (girs.yaml)
 "Attacks on Ukraine": "Атаки на Україну"
-"Which groups and campaigns attack Ukraine, its state bodies and its defence sector, how do they do it, and how is that changing?": "Які групи й кампанії атакують Україну, її державні органи та оборонний сектор, як саме і що змінюється?"
+"Which groups and campaigns attack Ukraine, how do they do it, and how is that changing?": "Які групи й кампанії атакують Україну, як саме і що змінюється?"
 "Which clusters attacked, and how sure is the attribution?": "Які кластери атакували і наскільки певна атрибуція?"
 "How did they get in?": "Як вони проникли?"
 "What is new in the tools of active clusters?": "Що нового в інструментах активних кластерів?"
-"Which campaigns aim at people: messengers, personal phones, military apps, social engineering?": "Які кампанії спрямовані на людей: месенджери, особисті телефони, військові застосунки, соціальна інженерія?"
+"Which campaigns aim at people: messengers, personal phones, social engineering?": "Які кампанії спрямовані на людей: месенджери, особисті телефони, соціальна інженерія?"
 "Was any of this seen in your own network?": "Чи бачили щось із цього у вашій мережі?"
 "It reads public sources only.": "Огляд користується лише відкритими джерелами."
 "Do cyberattacks coincide with physical or information operations?": "Чи збігаються кібератаки з фізичними або інформаційними операціями?"
@@ -175,6 +175,8 @@
 "Websites and their components": "Сайти та їхні компоненти"
 "Remote support and administration": "Віддалена підтримка й адміністрування"
 "Virtualisation, backup and file servers": "Віртуалізація, резервні копії та файлові сервери"
+"Which attacks go through shared services: Microsoft 365 and Entra ID, GitHub, Google Workspace?": "Які атаки йдуть через спільні сервіси: Microsoft 365 та Entra ID, GitHub, Google Workspace?"
+"Shared online services": "Спільні онлайн-сервіси"
 "Office telephony": "Офісна телефонія"
 "Your own products": "Ваші продукти"
 "Also exploited, but outside the products we watch: {names}": "Також експлуатують, але поза продуктами, за якими ми стежимо: {names}"

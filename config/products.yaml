@@ -12,7 +12,7 @@
           MailEnable, hMailServer, Axigen, Horde, Postfix, Exim, Dovecot, Sendmail, MailAssure, webmail, Webmail, mail server, Mail Server, email server, Email Server]
 - key: edge
   name: Firewalls, VPN and routers
-  words: ["Forti*", Palo Alto, PAN-OS, GlobalProtect, Check Point, SonicWall, "Citrix*", NetScaler, F5, BIG-IP, Juniper, Junos, Ivanti Connect Secure, Ivanti Policy Secure, Ivanti Sentry, Pulse Secure,
+  words: ["Forti*", Palo Alto, PAN-OS, GlobalProtect, Check Point, SonicWall, Sonicwall, "Citrix*", NetScaler, F5, BIG-IP, Juniper, Junos, Ivanti Connect Secure, Ivanti Policy Secure, Ivanti Sentry, Pulse Secure,
           Cisco ASA, Adaptive Security, Secure Firewall, Firepower, Cisco IOS, SD-WAN, Cisco Expressway, WatchGuard, Sophos Firewall, Zyxel, MikroTik, RouterOS, Progress LoadMaster, Ubiquiti, UniFi, TP-Link, D-Link, DrayTek,
           DD-WRT, OpenWrt, NETGEAR, ASUS Router, pfSense, OPNsense, OpenVPN, WireGuard, VeloCloud, Arista, Barracuda, Array Networks, VPN, network device, Network Device, Firewall, Firewalls, firewall, firewalls, Router, Routers, router, routers]
 - key: os
@@ -35,6 +35,12 @@
 - key: servers
   name: Virtualisation, backup and file servers
   words: [VMware, VMWare, vCenter, ESXi, Proxmox, Hyper-V, Veeam, Acronis, Synology, QNAP, Nextcloud, ownCloud, MOVEit, Serv-U, Wing FTP Server, ProFTPD, SQL Server, PostgreSQL, MySQL, MongoDB, Redis]
+# Services that many organisations share. There is seldom anything to patch, so besides flaws, EEI-3.4 lists attacks through them: stolen tokens, taken over accounts, abused apps
+- key: shared
+  name: Shared online services
+  words: [GitHub, GitLab, Bitbucket, Azure, Entra, Microsoft 365, Office 365, M365, Microsoft Graph, Microsoft Tenant, Microsoft Tenants, App Secrets, OneDrive, Google Workspace, Google Cloud, Gmail,
+          AWS, Amazon Web Services, Okta, Cloudflare, Salesforce, Slack, Atlassian, Jira, Confluence, Dropbox, OAuth]
+
 # Off for now. Switch it on if you run your own telephony
 - key: phones
   name: Office telephony

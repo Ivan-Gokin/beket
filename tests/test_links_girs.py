@@ -225,3 +225,23 @@ def test_flaws_outside_the_list_are_named_in_one_line(store, monkeypatch):  # no
     assert [t.split(":")[0] for t, _u in lines] == ["Mail servers and webmail", "Operating systems and phones", "Also exploited, but outside the products we watch"] and "Quantum CatDV Injection" in lines[2][0]
     assert ("Other reports on flaws in products we don't watch: 1", None) in sections[1][2][-1][1]
     assert not any(name == "Outside the requirements" for name, *_ in sections)
+
+
+@pytest.mark.parametrize("title, expected", [
+    ("Hackers signed in to Microsoft Tenants using app secrets", "GIR-3"), ("Attackers use stolen credentials to access Microsoft 365", "GIR-3"), ("GitHub tokens stolen from build servers", "GIR-3"),
+    ("GitHub adds a dark theme", ""), ("Critical flaw in GitHub Enterprise Server", "GIR-2"), ("Microsoft warns of unpatched SMB flaw in Windows 11", "GIR-2"), ("Vulnérabilité dans Cisco ASA et FTD", "GIR-2")])
+def test_shared_services_and_flaws(title, expected):
+    assert girs.Requirements().assign(title, "", "news", False) == expected
+
+
+def test_shared_services_have_their_own_answer(store, monkeypatch):  # noqa: F811
+    base = {"section": "news", "gir": "GIR-3", "summary": "", "published_at": NOW, "kev_cves": [], "cves": [], "ioc_count": 0, "epss_max": None, "topics": [], "source_id": "blog", "kev_due": None, "ttps": [], "groups": []}
+    items = {str(n): {**base, "item_id": str(n), "url": f"https://u.test/{n}", "title": t} for n, t in enumerate(("Phishing kit takes over Microsoft 365 accounts", "Ransomware hits a city"))}
+    monkeypatch.setattr(brief, "week", lambda *a: (NOW, "", items))
+    parts = {q.split(".")[0] + q[6:7]: [u for _t, u in lines] for q, lines in brief.build(store, {}, "r", girs.Requirements())["sections"][2][2]}
+    assert parts["EEI-34"] == ["https://u.test/0"] and parts["EEI-33"] == ["https://u.test/1"]
+
+
+def test_the_requirements_fit_any_organisation():
+    text = (girs.CONFIG / "girs.yaml").read_text("utf-8").casefold()
+    assert not any(word in text for word in ("military", "army", "defence sector", "our organisation"))

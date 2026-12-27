@@ -1,5 +1,5 @@
 # General intelligence requirements. Every analysed item gets exactly one: the first "yes" from the top wins.
-# Based on the owner's set of October 2026, worded without naming an organisation, because this file can be public.
+# They fit any organisation in Ukraine and name none, because this file can be public.
 # The weekly brief has one section per requirement and one answer per part. The Ukrainian wording is in uk.yaml.
 # products.yaml says which vulnerabilities count. my_girs.yaml changes the wording, the categories and the products. Keep both free of anything that shows what an employer runs.
 #   decision what the answer helps to decide, shown under the question
@@ -8,13 +8,13 @@
 - id: GIR-1
   name: Attacks on Ukraine
   test: Is Ukraine among the confirmed targets?
-  question: Which groups and campaigns attack Ukraine, its state bodies and its defence sector, how do they do it, and how is that changing?
+  question: Which groups and campaigns attack Ukraine, how do they do it, and how is that changing?
   decision: What to detect and hunt for first, and what to warn staff about.
   parts:
     - {id: EEI-1.1, question: "Which clusters attacked, and how sure is the attribution?", answer: groups}
     - {id: EEI-1.2, question: "How did they get in?", answer: entry}
     - {id: EEI-1.3, question: "What is new in the tools of active clusters?", answer: fresh}
-    - {id: EEI-1.4, question: "Which campaigns aim at people: messengers, personal phones, military apps, social engineering?", answer: people}
+    - {id: EEI-1.4, question: "Which campaigns aim at people: messengers, personal phones, social engineering?", answer: people}
     - {id: EEI-1.5, question: "Was any of this seen in your own network?", answer: "no: It reads public sources only."}
     - {id: EEI-1.6, question: "Do cyberattacks coincide with physical or information operations?", answer: "no: This needs an analyst."}
 - id: GIR-2
@@ -36,3 +36,4 @@
     - {id: EEI-3.1, question: "Which supply chain attacks matter?", answer: supply}
     - {id: EEI-3.2, question: "Which new techniques get past defences?", answer: "no: This depends on the defences you have."}
     - {id: EEI-3.3, question: "Which mass campaigns could reach staff and accounts?", answer: mass}
+    - {id: EEI-3.4, question: "Which attacks go through shared services: Microsoft 365 and Entra ID, GitHub, Google Workspace?", answer: shared}

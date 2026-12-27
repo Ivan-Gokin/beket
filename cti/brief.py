@@ -26,7 +26,7 @@ LINKS, COLUMNS = "brief/links.csv", ("brief", "requirement", "published", "sourc
 KEV_LIMIT, ANSWER_LIMIT, REPORT_LIMIT = 25, 5, 15
 REVIEW_LIMIT = SOCIAL_LIMIT = 15
 OUTSIDE_LIMIT = 3
-WITH_TITLES = ("kev", "epss", "people", "supply", "mass")       # these answers already show the report, so it isn't listed again
+WITH_TITLES = ("kev", "epss", "people", "supply", "mass", "shared")       # these answers already show the report, so it isn't listed again
 SECTIONS = ("kev", "manual", "alerts", "research", "news")
 
 
@@ -118,7 +118,8 @@ def build(store, state, run_id, needs, lang="en", attackers=None, attacks=(), de
         "epss": lambda: [(line(i)[0] + (" · " + _("mentions a public exploit") if EXPLOIT.search(about(i)) else ""), i["url"])
                          for i in flaws if i["section"] != "kev" and ((i["epss_max"] or 0) >= 0.5 or EXPLOIT.search(about(i)))],
         "supply": lambda: [line(i) for i in elsewhere if SUPPLY.search(about(i))],
-        "mass": lambda: [line(i) for i in elsewhere if MASS.search(about(i)) and not SUPPLY.search(about(i))]}
+        "shared": lambda: [line(i) for i in elsewhere if needs.through_shared(i["title"]) and not SUPPLY.search(about(i))],
+        "mass": lambda: [line(i) for i in elsewhere if MASS.search(about(i)) and not SUPPLY.search(about(i)) and not needs.through_shared(i["title"])]}
 
     sections, cannot = [], []
     for g in needs.girs:
