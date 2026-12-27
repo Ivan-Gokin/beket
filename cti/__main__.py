@@ -238,9 +238,8 @@ def cmd_check(args):
 def cmd_site(args):
     store = open_store()
     pages = site.Site(store, topics.load(store), datetime.now(timezone.utc), args.preview, address=args.address)
-    if pages.empty():
-        print("Nothing is approved yet, so there is no site to build. See \"Publish a site\" in the README, or add --preview to look at everything")
-        return
+    if pages.empty():       # the address should open from the first day, and say what is going on
+        print("Nothing is approved yet, so the site has one page that says so. See \"Publish a site\" in the README, or add --preview to look at everything")
     count = pages.write(args.folder)
     print(f"Wrote {count} files to {args.folder}: {len(pages.table)} groups, {len(pages.links)} links, {len(pages.briefs)} briefs" + (". This is a preview, don't publish it" if args.preview else ""))
 

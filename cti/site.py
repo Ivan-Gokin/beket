@@ -245,9 +245,9 @@ class Site(guide.Guide):
 {banner}{'<div class="hot">' + header if hot else header}
 <main id="main">
 {f'<nav class="tabs w" aria-label="{self.t("menu-base")}">{tabs}</nav>' if tabs else ""}{body}</main>
-<footer><div class="w"><span>{self.t('public-sources-only')} {self.t('newest-report')}: {self.day(newest)}</span>
+<footer><div class="w"><span>{self.t('public-sources-only')}{f" {self.t('newest-report')}: {self.day(newest)}" if newest else ""}</span>
 <a href="{self.link('index')}#how">{self.t('how-link')}</a>{archive}
-<a href="{up}data/groups.csv">{self.t('groups-csv')}</a><a href="{up}data/links.csv">{self.t('links-csv')}</a><a href="{up}data/landscape.json">JSON</a><a href="feed.xml">RSS</a></div></footer>
+{f'<a href="{up}data/groups.csv">{self.t("groups-csv")}</a><a href="{up}data/links.csv">{self.t("links-csv")}</a><a href="{up}data/landscape.json">JSON</a>' if self.table else ""}<a href="feed.xml">RSS</a></div></footer>
 <script src="{up}heat.js"></script>
 <script src="{up}profile.js"></script>
 <script src="{up}app.js"></script>
@@ -290,7 +290,7 @@ class Site(guide.Guide):
         axis = "".join(f'<span style="left:{at(y, m):.1f}%">{y if m == 1 else self.t('july')}</span>' for y, m in ticks)
         title = self.t("chart-title", n=n, groups=self.counted(n, "groups"), m=reports, reports=self.counted(reports, "reports"))
         body = f'''<div class="w top"><h1>{self.t("home-title")}</h1><div><p>{self.t("home-intro")}</p><a class="go" href="{self.link("start")}">{self.t("home-go")}</a></div></div>
-<ol class="w path">{"".join(f"<li><b>{self.t(f'step-{k}')}</b></li>" for k in (1, 2, 3, 4))}</ol>''' if self.table else self.top(self.set["name"][self.lang], self.t("description"))
+<ol class="w path">{"".join(f"<li><b>{self.t(f'step-{k}')}</b></li>" for k in (1, 2, 3, 4))}</ol>''' if self.table else self.top(self.set["name"][self.lang], self.t("description") + (f". <b>{self.t('soon')}</b>" if self.empty() else ""))
         star = next(iter(self.land.ranking[-1:]), None)
         marked = f'<span style="display:block">★ {self.t('most-active')}, <a href="{_url(star["url"])}">{_(self.say(star["period"]))}, {_(self.by(star["source"]))}</a></span>' if star and any(g["most_active"] for g in self.table) else ""
         body += f'''<section class="w chart"><h2>{title}</h2><p class="text">{self.t('chart-intro')}</p><div class="legend">{legend}{marked}</div>

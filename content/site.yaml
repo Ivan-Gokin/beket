@@ -685,6 +685,9 @@ texts:
   known-use:
     en: "<b>For a threat model,</b> start from this list, add your own incidents and what is particular about your systems, and don’t rule out a technique because it is missing. Techniques were matched by word rules, so open the report before you rely on one."
     uk: "<b>Для моделі загроз</b> почніть із цього переліку, додайте власні інциденти й особливості своїх систем і не відкидайте техніку лише тому, що її тут немає. Техніки зіставлено за правилами пошуку слів, тож відкрийте звіт, перш ніж на них спиратися."
+  soon:
+    en: "The first groups and briefs will appear here once a person has checked them."
+    uk: "Перші групи й огляди з'являться тут, щойно їх перевірить людина."
 
 # The forms of a counted word: for English one and many, for Ukrainian one, a few and many
 counted:

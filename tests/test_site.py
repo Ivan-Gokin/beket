@@ -63,7 +63,11 @@ def test_nothing_approved_means_no_site(full, folder, tmp_path, monkeypatch, cap
     real = site.Site
     monkeypatch.setattr(site, "Site", lambda *a, **k: real(*a, folder=folder, **k))
     main(["site", str(tmp_path / "out")])
-    assert "Nothing is approved yet" in capsys.readouterr().out and not (tmp_path / "out").exists()
+    assert "Nothing is approved yet" in capsys.readouterr().out
+    pages = sorted(p.relative_to(tmp_path / "out").as_posix() for p in (tmp_path / "out").rglob("*.html"))
+    assert pages == ["en/index.html", "index.html"]          # the address opens, says what is going on, and shows nothing unapproved
+    page = (tmp_path / "out" / "index.html").read_text("utf-8")
+    assert "щойно їх перевірить людина" in page and not re.search(r"UAC-\d|Sandworm|<nav[^>]*>\s*<a", page) and "data/" not in page
 
 
 def test_only_approved_lines_get_out(full, folder):
