@@ -70,7 +70,7 @@ def test_a_bulletin_on_the_site(full, issued):  # noqa: F811
     (issued / "my_landscape.yaml").write_text("groups: [{name: Turla, reviewed: 2026-12-27}]")
     files = site.Site(full, topics.load(full), NOW, folder=issued).files()
     front = files["en/index.html"]
-    assert front.index("<h1>Weekly bulletin") < front.index("<b>Update</b> Acme") < front.index('href="https://vendor.test/letters"') < front.index("Was it useful?") < front.index("Earlier issues") < front.index("class=big") < front.index('id="about"')
+    assert front.index("<h1>Weekly bulletin") < front.index("<b>Update</b> Acme") < front.index('href="https://vendor.test/letters"') < front.index("Was it useful?") < front.index('id="earlier"') < front.index("class=big") < front.index('id="about"')
     assert front.count("<h1") == 1 and front.count("<div") == front.count("</div>") and 'aria-current="page">Bulletin' in front and front.count('href="brief-2026-12-27.html"') == 1
     assert 'template=feedback-en.yml"' in files["en/brief-2026-12-31.html"] and 'template=feedback-uk.yml"' in files["brief-2026-12-31.html"] and "<description>A made-up group sends made-up letters</description>" in files["en/feed.xml"]
     files = site.Site(full, topics.load(full), NOW, folder=issued, address="https://me.test/s").files()
@@ -100,6 +100,28 @@ def test_both_languages_say_the_same(issued, old, new, says):
     (issued / "bulletins" / "2026-12-31.en.md").unlink()
     with pytest.raises(SystemExit, match="missing"):
         bulletin.load("2026-12-31", issued)
+
+
+def test_the_front_page_leads_to_the_parts(full, issued):  # noqa: F811
+    """Counters, main points, flags and marks are links into the issue; an old issue says that there is a newer one."""
+    more = EN.replace("- [ ] **Update** Acme < 2.1 & others", "- [ ] **Update first:** Acme OS. Save the logs.\n- [ ] **If someone got in:**\n  - change the keys;").replace("The report doesn't say", "**On the map:** Letters - a lure\n\nThe report doesn't say") \
+        .replace("**KEV**) |", "**KEV**) |\n| [Duck DB](https://acme.test/duck) [B2] | **Update** to 3. **Until then:** run `duck-stop.sh` | Leak ([CVE-2026-2345](https://www.cve.org/CVERecord?id=CVE-2026-2345), PoC). **Attacked**: see GIR-1 |")
+    assert not bulletin.problems(more)
+    for day, text in (("2026-12-24", EN), ("2027-01-07", more), ("2027-01-14", more)):
+        for lang in ("en", "uk"):
+            (issued / "bulletins" / f"{day}.{lang}.md").write_text(text, "utf-8")
+    (issued / "look").mkdir(exist_ok=True)
+    (issued / "look" / "map.webp").write_bytes(b"")
+    (issued / "look" / "logo.en.svg").write_text("<svg xmlns='http://www.w3.org/2000/svg'/>")
+    files = site.Site(full, topics.load(full), NOW, folder=issued).files()
+    front, old = files["en/index.html"], files["en/brief-2026-12-31.html"]
+    assert '<a href="#p1">Acme OS</a>' in front and '<tr id=p1>' in front and '<span class="tag first">Update first</span>' in front and '<ul class="sub"><li>change the keys;</li></ul>' in front
+    assert '<b>1</b> <span>to update first' in front and '<a href="#p2">Duck DB</a></p>' in front and 'href="#poc"' in front and '<span class="line"><b>Until then:</b> run <code>duck-stop.sh</code></span>' in front
+    assert front.count('class="pin home at1" href="#h3"') == 2 and "On the map" not in front and '<span class="tag att">Attacked</span>: see <a href="#h2">' in front
+    assert '<dt>IOC</dt>' in front and '<img src="../look/logo.en.svg" alt="' in front and 'src="logo' not in files["index.html"]
+    assert "There is a newer one" in old and "There is a newer one" not in files["en/brief-2027-01-14.html"] + front and old.count('class="neighbours"') == 1 and 'href="brief-2027-01-07.html"' in old and 'href="brief-2026-12-24.html"' in old
+    ids, to = set(re.findall(r'id="?([\w-]+)', front)), set(re.findall(r'href="#([\w-]+)"', front))
+    assert to <= ids, to - ids
 
 
 def item(n, section, title, days=1, **more):

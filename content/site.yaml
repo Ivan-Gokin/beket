@@ -68,8 +68,98 @@ texts:
     en: "About the project"
     uk: "Про проєкт"
   about-text:
-    en: "Once a week: who attacks Ukraine, which threats from elsewhere could work here, and which flaws to fix first. The site also shows how such a service is made, so that you can build your own."
-    uk: "Раз на тиждень: хто атакує Україну, які загрози з інших країн можуть спрацювати й тут і які вразливості виправити першими. А ще сайт показує, як зроблено таку службу, щоб ви могли побудувати власну."
+    en: "The site also shows how such a service is made, so that you can build your own."
+    uk: "А ще сайт показує, як зроблено таку службу, щоб ви могли побудувати власну."
+  front-aim:
+    en: "Once a week: who attacks Ukraine, which threats from elsewhere could work here, and which flaws to fix first."
+    uk: "Раз на тиждень: хто атакує Україну, які загрози з інших країн можуть спрацювати й тут і які вразливості виправити першими."
+  issue:
+    en: "Issue {period}"
+    uk: "Випуск {period}"
+  sections:
+    en: "Sections"
+    uk: "Розділи"
+  main-points:
+    en: "This week's main actions"
+    uk: "Головне цього тижня"
+  this-week:
+    en: "This week"
+    uk: "Цього тижня"
+  map-title:
+    en: "News of the week"
+    uk: "Новини тижня"
+  map-alt:
+    en: "A drawn map: a fort with a signal tower, and flags for this week's news"
+    uk: "Мальована мапа: січ із сигнальною вежею і прапорці з новинами тижня"
+  exploit-code:
+    en: "Attack code is public for"
+    uk: "Код атаки відкрито для"
+  marks:
+    en: "Marks."
+    uk: "Позначки."
+  mark-rating-means:
+    en: "the letter is the reliability of the source (A is the best, F can't be judged), the number is how well the statement is confirmed (1 is the best)."
+    uk: "літера - надійність джерела (A найвища, F оцінити не можна), цифра - наскільки підтверджено (1 найбільше)."
+  mark-kev-means:
+    en: "already used in attacks, according to CISA."
+    uk: "уже атакують, за даними CISA."
+  mark-att-means:
+    en: "the vendor or researchers report attacks."
+    uk: "про атаки повідомляють вендор або дослідники."
+  mark-poc-means:
+    en: "attack code is public."
+    uk: "є публічний код атаки."
+  mark-gir-means:
+    en: "GIR is a general intelligence requirement, a standing question of this bulletin."
+    uk: "GIR - постійна вимога розвідки."
+  marks-more:
+    en: "How to read the marks"
+    uk: "Як читати позначки"
+  to-contents:
+    en: "To the contents"
+    uk: "До змісту"
+  to-main-points:
+    en: "To this week's main actions"
+    uk: "До головного цього тижня"
+  to-top:
+    en: "To the top"
+    uk: "Вгору"
+  old-issue:
+    en: "This is the issue for {period}."
+    uk: "Це випуск за {period}."
+  newer-issue:
+    en: "There is a newer one"
+    uk: "Є новіший"
+  issue-after:
+    en: "Next issue"
+    uk: "Новіший випуск"
+  issue-before:
+    en: "Previous issue"
+    uk: "Попередній випуск"
+  issue-rest:
+    en: "The other issues"
+    uk: "Решта випусків"
+  all-issues:
+    en: "All issues"
+    uk: "Усі випуски"
+  about-pipeline:
+    en: "how it all works, step by step"
+    uk: "як усе працює, крок за кроком"
+  about-requirements:
+    en: "what we need to find out"
+    uk: "що нам треба з'ясувати"
+  about-products:
+    en: "whose flaws we follow"
+    uk: "чиї вразливості відстежуємо"
+  about-collection:
+    en: "feeds, MISP, TIP"
+    uk: "стрічки, MISP, TIP"
+  about-sources:
+    en: "what we read and how much we trust it"
+    uk: "що читаємо і наскільки довіряємо"
+  about-scales:
+    en: "what [B2] and TLP:CLEAR mean"
+    uk: "що означають [B2] і TLP:CLEAR"
   published-on:
     en: "Published on"
     uk: "Опубліковано"
@@ -1017,6 +1107,10 @@ texts:
 counted:
   groups: {en: [group, groups], uk: [група, групи, груп]}
   reports: {en: [report, reports], uk: [звіт, звіти, звітів]}
+  week-news: {en: [news item, news items], uk: [новина, новини, новин]}
+  week-flaws: {en: [product to update, products to update], uk: [продукт оновити, продукти оновити, продуктів оновити]}
+  week-first: {en: [to update first, to update first], uk: [оновити першим, оновити першими, оновити першими]}
+  week-exploits: {en: [with attack code (PoC), with attack code (PoC)], uk: [з кодом атаки (PoC), з кодом атаки (PoC), з кодом атаки (PoC)]}
 
 # Long names of groups, shortened on the site
 short_names: {Gamaredon Group: Gamaredon}

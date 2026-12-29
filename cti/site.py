@@ -14,7 +14,7 @@ from urllib.parse import quote, urlsplit
 
 import yaml
 
-from . import bulletin, girs, guide, knowledge, landscape, language, method, relations, team, ttps
+from . import bulletin, front, girs, guide, knowledge, landscape, language, method, relations, team, ttps
 from .content import CONTENT, ENGINE, PLACE, read
 from .guide import _, _cap, _host, _many, _url
 
@@ -26,7 +26,6 @@ MOVED = {"uk": "", "en": "en/"}        # where each language lives on the site
 PAGES = ("reports", "older", "names", "tools", "watch", "plan", *method.PAGES)
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 AIMS = ("targeted", "mass", "both")
-EARLIER = 3             # issues before the newest one, shown with their headlines on the front page
 SUN = '<circle cx="12" cy="12" r="4.2" fill="currentColor"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>'
 MOON = '<path fill="currentColor" d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/>'
 ICON = '''<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23ff4a1c' d='M0 0h8v8H0z'/%3E%3Cpath d='M3 1h2v6H3z'/%3E%3C/svg%3E">'''
@@ -34,17 +33,17 @@ MARKS = re.compile(r"\{\w+\}")
 
 
 def settings(folder=CONTENT):
-    """{"name": {"en", "uk"}, "pages": {page: the day it was approved}}"""
+    """{"name": {"en", "uk"}, "means": the same with a sentence about the name, or empty, "pages": {page: the day it was approved}}"""
     path = folder / "my_site.yaml"
     try:
         mine = (yaml.safe_load(path.read_text("utf-8")) if path.is_file() else None) or {}
     except yaml.YAMLError as err:
         raise SystemExit(f"my_site.yaml is not valid YAML: {err}") from None
-    pages, name = (mine.get("pages") or {}, mine.get("name") or {}) if isinstance(mine, dict) else (None, None)
-    if not isinstance(mine, dict) or set(mine) - {"name", "pages"} or not isinstance(pages, dict) or set(pages) - set(PAGES) or not all(isinstance(d, date) for d in pages.values()) \
-            or not isinstance(name, dict) or set(name) - {"en", "uk"} or not all(isinstance(n, str) for n in name.values()):
-        raise SystemExit(f"my_site.yaml takes name, with en and uk, and pages: {', '.join(PAGES)}, each with the day you approved it")
-    return {"name": {**load_texts(folder)["texts"]["name"], **name}, "pages": pages}
+    pages, name, means = (mine.get("pages") or {}, mine.get("name") or {}, mine.get("means") or {}) if isinstance(mine, dict) else (None, None, None)
+    if not isinstance(mine, dict) or set(mine) - {"name", "means", "pages"} or not isinstance(pages, dict) or set(pages) - set(PAGES) or not all(isinstance(d, date) for d in pages.values()) \
+            or not all(isinstance(x, dict) and not set(x) - {"en", "uk"} and all(isinstance(n, str) for n in x.values()) for x in (name, means)):
+        raise SystemExit(f"my_site.yaml takes name and means, with en and uk, and pages: {', '.join(PAGES)}, each with the day you approved it")
+    return {"name": {**load_texts(folder)["texts"]["name"], **name}, "means": means, "pages": pages}
 
 
 def load_texts(folder=CONTENT):
@@ -109,7 +108,7 @@ def read_brief(text):
 
 # ---------- building ----------
 
-class Site(guide.Guide, method.Method):
+class Site(guide.Guide, method.Method, front.Front):
     def __init__(self, store, rules, now, preview=False, folder=CONTENT, address=""):
         self.store, self.now, self.preview, self.address = store, now, preview, address.rstrip("/")
         self.set, self.words, self.texts, self.look = settings(folder), language.load("uk", folder), load_texts(folder), folder / "look"
@@ -235,7 +234,14 @@ class Site(guide.Guide, method.Method):
         button = lambda key, icon: f'<button type="button" data-set="{key}" aria-label="{self.t("theme-" + key)}" title="{self.t("theme-" + key)}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">{icon}</svg></button>'
         return f'<div class="theme" id="theme" role="group" aria-label="{self.t("theme")}" hidden>{button("light", SUN)}{button("dark", MOON)}</div>'
 
-    def shell(self, page, title, body, hot=False):
+    def brand(self):
+        """The name, or the look's picture of it: look/logo.svg, or logo.en.svg and logo.uk.svg."""
+        name, up = _(self.set["name"][self.lang]), "../" if self.lang == "en" else ""
+        logo = next((f for f in (f"logo.{self.lang}.svg", "logo.svg") if (self.look / f).is_file()), None)
+        return f'<a class="brand" href="{self.link("index")}">' + (f'<img src="{up}look/{logo}" alt="{name}">' if logo else name) + "</a>"
+
+    def shell(self, page, title, body, sheet=True):
+        """The whole page around its body. A page that lays out its own sheets passes sheet=False; others stand on one sheet, or in the book if they belong to a shelf."""
         other = "uk" if self.lang == "en" else "en"
         up = "../" if self.lang == "en" else ""
         there = lambda lang: ("../" if self.lang == "en" else "en/") + self.link(page) if lang == other else self.link(page)
@@ -246,13 +252,18 @@ class Site(guide.Guide, method.Method):
                 (how, self.t("menu-method"), how), ("index#about", self.t("about"), True)]
         on = lambda p: ' aria-current="page"' if p == page or p == "index" and page.startswith("brief-") or p in (base, how) and p in dict(shelf) else ""
         tabs = "".join(f'<a href="{self.link(p)}"{" aria-current=page" if p == page else ""}>{t}</a>' for p, t in shelf) if len(shelf) > 1 else ""
+        if tabs:            # the same links twice: beside the book on a wide screen, folded on a phone. The style shows one of them
+            label = self.t("menu-method" if page in dict(shelves[1]) else "menu-base")
+            tabs = f'<nav class="tabs" aria-label="{label}"><div>{tabs}</div></nav><details class="tabs-phone"><summary>{label}</summary><nav aria-label="{label}">{tabs}</nav></details>\n'
+        if sheet:
+            body = f'<div class="book"><div class="in">{tabs}{body}</div></div>\n' if shelf else self.sheet(body)
         nav = "".join(f'<a href="{self.link(p)}"{on(p)}>{t}</a>\n' for p, t, there_is in menu if there_is)
         lang = "".join(f'<span lang="{k}" aria-current="true">{t}</span>' if k == self.lang else f'<a href="{there(k)}" lang="{k}" hreflang="{k}">{t}</a>' for k, t in reversed(self.texts["texts"]["language"].items()))
         alternate = "".join(f'<link rel="alternate" hreflang="{k}" href="{self.address}/{"en/" if k == "en" else ""}{self.link(page)}">\n' for k in language.LANGUAGES) if self.address else ""
         site = _(self.set["name"][self.lang])
         banner = f'<div class="preview"><div class="w">{self.t('preview-banner')}</div></div>\n' if self.preview else ""
         newest = max((r["date"] for r in self.mine), default="")
-        header = f'''<div class="bar"><header><div class="w"><a class="brand" href="{self.link('index')}">{site}</a>
+        header = f'''<div class="bar"><header><div class="w">{self.brand()}
 <nav aria-label="{self.t('main-menu')}">{nav}</nav><div class="side"><span class="lang">{lang}</span>{self.switch()}</div></div></header></div>'''
         archive = f' <a href="{self.link("archive")}">{self.t("archive")}</a>' if self.covered else ""
         tlp = f' <a href="{self.link("scales")}#tlp">{_(self.method["scales"]["tlp"]["ours"])}</a>' if "scales" in self.method_shelf() else ""
@@ -272,14 +283,14 @@ class Site(guide.Guide, method.Method):
 <link rel="stylesheet" href="{up}style.css">{look}
 <link rel="alternate" type="application/rss+xml" title="{site}" href="feed.xml">
 </head>
-<body>
+<body class="site{" method" if sheet and shelf else ""}" id="top">
 <a class="skip" href="#main">{self.t('skip')}</a>
-{banner}{'<div class="hot">' + header + "</div>" if hot else header}
-<main id="main">{'<div class="hot">' if hot else ""}
-{f'<nav class="tabs w" aria-label="{self.t("menu-method" if how in dict(shelf) else "menu-base")}">{tabs}</nav>' if tabs else ""}{body}</main>
+{banner}{header}
+<main id="main">
+{body}</main>
 <footer><div class="w"><span>{self.t('public-sources-only')}{f" {self.t('newest-report')}: {self.day(newest)}" if newest else ""}</span>
 <a href="{self.link('index')}#about">{self.t('about')}</a>{archive}{tlp} {self.report(page)}
-{f'<a href="{up}data/groups.csv">{self.t("groups-csv")}</a><a href="{up}data/links.csv">{self.t("links-csv")}</a><a href="{up}data/landscape.json">JSON</a>' if self.table else ""}<a href="feed.xml">RSS</a></div></footer>
+{f'<a href="{up}data/groups.csv">{self.t("groups-csv")}</a><a href="{up}data/links.csv">{self.t("links-csv")}</a><a href="{up}data/landscape.json">JSON</a>' if self.table else ""}<a href="feed.xml">RSS</a> <a href="#top">{self.t("to-top")}</a></div></footer>
 <script src="{up}heat.js"></script>
 <script src="{up}profile.js"></script>
 <script src="{up}app.js"></script>
@@ -315,7 +326,7 @@ class Site(guide.Guide, method.Method):
                 lane = next((n for n, v in enumerate(last) if v - x >= 7), len(last))
                 last[lane:lane + 1] = [x]
                 label = _(f"{self.name(g['group'])}, {self.day(r['date'])}: {self.by(self.source(r))}")
-                marks += f'<a class="adm" href="{_url(r["url"])}" title="{label}" aria-label="{label}" style="left:{x:.2f}%;top:{lane * 26}px"><span class="{g["aim"]}"></span></a>'
+                marks += f'<a class="mark" href="{_url(r["url"])}" title="{label}" aria-label="{label}" style="left:{x:.2f}%;top:{lane * 26}px"><span class="{g["aim"]}"></span></a>'
             lanes += f'<div class="lane"><b>{"★ " if g["most_active"] else ""}{_(self.name(g["group"]))}</b><div style="height:{len(last) * 26 + 4}px">{bars}{marks}</div></div>\n'
         n, reports = len(self.table), len({r["url"] for r in self.mine})
         legend = "".join(f'<span><i class="key {k}" aria-hidden="true"></i>{self.t("aim-" + k)}</span>' for k in AIMS)
@@ -327,15 +338,10 @@ class Site(guide.Guide, method.Method):
         marked = f'<span style="display:block">{self.starred()}</span>' if self.starred() else ""
         body += f'''<section class="w chart"><h2>{title}</h2><p class="text">{self.t('chart-intro')}</p><div class="legend">{legend}{marked}</div>
 {lanes}<div class="lane axis"><b></b><div>{axis}</div></div>
-<p class="text">{self.t('chart-gap')} <a href="{self.link('groups')}"><b>{self.t('chart-more')}</b></a></p></section></div>
-''' if self.table else "" if lead else "</div>\n"
-        body = lead + (f'<div class="hot">{body}' if lead and body else body)         # what most readers come for stands first
-        body += f'''<section id="about" class="how"><div class="w"><h2>{self.t('about')}</h2><p>{self.t('about-text')}{f' <a href="{self.link("pipeline")}">{self.t("how-pipeline")}</a>' if "pipeline" in self.method_shelf() else ""}</p>
-<p><b>{self.t('how-rules-title')}</b> {self.t('how-rules')}</p>
-<p><b>{self.t('how-person-title')}</b> {self.t('how-person')}</p>
-<p><b>{self.t('how-tracking-title')}</b> {self.t('how-tracking')}</p></div></section>
-'''
-        return self.shell("index", self.set["name"][self.lang], body, hot=True)
+<p class="text">{self.t('chart-gap')} <a href="{self.link('groups')}"><b>{self.t('chart-more')}</b></a></p></section>
+''' if self.table else ""
+        body = lead + (self.sheet(body) if body else "") + self.spread()         # what most readers come for stands first
+        return self.shell("index", self.set["name"][self.lang], body, sheet=False)
 
     def mark(self, r):
         """[B2] after a relationship: the letter rates the source, the number the claim. It opens the source."""
@@ -453,71 +459,12 @@ class Site(guide.Guide, method.Method):
 '''
         return self.shell("reports", self.t('team-reports'), body)
 
-    def lead(self):
-        """The newest bulletin, whole, at the top of the front page, and under it the ones before: the site is read like a feed."""
-        if not self.issues:
-            return ""
-        day = self.issues[-1]
-        if day in self.bulletins:
-            title, period, inside = self.paper(day)
-        else:
-            title, sections = self.briefs[day][self.lang]
-            title, _comma, period = title.partition(", ")
-            title, period = _(title), _(period)
-            inside = f'<div class="b">{self.sections(sections)}</div>'
-        return f'''<div class="w top"><h1>{title}</h1><div><p>{period}</p><a class="go" href="feed.xml">{self.t("subscribe")}</a></div></div></div>
-<div class="w paper">{inside}{self.ask(day)}{self.earlier(day)}</div>
-'''
-
-    def paper(self, day):
-        """(title, period, contents and text) of a bulletin."""
-        paper = self.bulletins[day][self.lang]
-        toc, text = bulletin.render(paper, self.link("scales") if "scales" in self.method_shelf() else "")
-        title, _comma, period = paper.title.partition(", ")
-        period = f"{_(period)}. {self.t('published-on')} {self.day(day)}"
-        return _(title), period, f'<nav aria-label="{self.t("contents")}"><b>{self.t("contents")}</b>{toc}</nav>{text}'
-
-    def headlines(self, day):
-        return [title for _need, title, *_rest in bulletin.news(self.bulletins[day][self.lang])] if day in self.bulletins else [heading for heading, intro, _parts in self.briefs[day][self.lang][1] if intro]
-
-    def period(self, day):
-        title = self.bulletins[day][self.lang].title if day in self.bulletins else self.briefs[day][self.lang][0]
-        return title.partition(", ")[2] or title
-
-    def earlier(self, day):
-        """The issues before this one with their headlines, and a way to the rest."""
-        before = [d for d in reversed(self.issues) if d < day]
-        cards = "".join(f'<li><h3><a href="{self.link("brief-" + d)}">{_(self.period(d))}</a></h3>' + "".join(f"<p>{_(x)}</p>" for x in self.headlines(d)) + "</li>" for d in before[:EARLIER])
-        rest = "".join(f'<li><a href="{self.link("brief-" + d)}">{_(self.period(d))}</a></li>' for d in before[EARLIER:])
-        more = f'<details class="fold"><summary>{self.t("other-briefs")}</summary><ul class="lines">{rest}</ul></details>' if rest else ""
-        return f'<section><h2>{self.t("earlier-briefs")}</h2><ul class="earlier">{cards}</ul>{more}</section>' if cards else ""
-
     def report(self, page):
         """The way to report an error, with the address of the page filled in. The front page shows the newest bulletin, so it gives the bulletin's own address, which doesn't change."""
         to = self.method["pipeline"].get("report") if self.method else None
         page = self.newest() if page == "index" and self.issues else page
         at = f"{'&' if '?' in to else '?'}page={quote(f'{self.address}/{'en/' if self.lang == 'en' else ''}{self.link(page)}', safe='')}" if to and self.address else ""
         return f'<a href="{_(to + at)}">{self.t("report-link")}</a>' if to else ""
-
-    def ask(self, day):
-        """The invitation to answer, under each bulletin."""
-        to = self._goes("feedback") if self.method else None
-        wrong = self.report("brief-" + day)
-        wrong = f'<p class="s">{self.t("report-ask")} {wrong}</p>' if wrong else ""
-        return f'<section class="ask" id="feedback"><h2>{self.t("feedback-title")}</h2><p class="text">{self.t("feedback-ask")}</p><a class="button" href="{to[0]}">{to[1]}</a><p class="s">{self.t("feedback-public")}</p>{wrong}</section>\n' if to else ""
-
-    def others(self, day):
-        rows = "".join(f'<li><a href="{self.link("brief-" + d)}">{self.day(d)}</a></li>' for d in reversed(self.issues) if d != day)
-        return f'<section><h2>{self.t('other-briefs')}</h2><ul class="lines">{rows}</ul></section>' if rows else ""
-
-    def bulletin_page(self, day):
-        title, period, inside = self.paper(day)
-        return self.shell("brief-" + day, self.bulletins[day][self.lang].title, self.top(title, period) + f'<div class="w paper">{inside}{self.ask(day)}{self.others(day)}</div>\n')
-
-    def brief_page(self, day):
-        title, sections = self.briefs[day][self.lang]
-        body = self.top(self.t('weekly-brief'), _(title.partition(", ")[2] or title)) + '<div class="w b">'
-        return self.shell("brief-" + day, title, body + self.sections(sections) + self.ask(day) + self.others(day) + "</div>\n")
 
     def sections(self, sections):
         """The text of a brief that the program wrote by rules."""

@@ -51,18 +51,22 @@ Short is the point: a reader should be able to act after two minutes. Leave the 
 
 ## Головне цього тижня
 
-- [ ] **Оновити першими й перевірити, чи не зламали раніше**, бо їх уже атакують: ...
-- [ ] **Оновити далі:** ...
+- [ ] **Оновити першими й перевірити, чи не зламали раніше**, бо їх уже атакують: SonicWall SMA1000, ...
+- [ ] **Оновити далі:** iOS, ...
 
 ## GIR-1. Атаки на Україну
 
 ### [Headline that says what happened](https://address-of-the-original) - Source [B2]
+
+**На мапі:** ZR Agent - троян
 
 Who was attacked, how, and what the attacker gets. Two or three sentences.
 
 **Оцінка.** How sure the author is, who confirms it, and what that means for the reader.
 
 - [ ] **Що робити:** ...
+- [ ] **Якщо є сліди чужого входу:**
+  - one step on a line;
 - [ ] **IOC:** [AlienVault OTX](https://otx.alienvault.com/pulse/...).
 - [ ] **Полювання:** ...
 - [ ] **Правила виявлення:** ...
@@ -82,6 +86,8 @@ Who was attacked, how, and what the attacker gets. Two or three sentences.
 
 | Продукт | Що зробити | Вразливості |
 | --- | --- | --- |
+| **Мережеві пристрої** | | |
+| [SonicWall SMA1000](https://notice-of-the-vendor) [B1] | **Оновити** до 12.4.3. **До оновлення:** закрити SSH | Обхід автентифікації ([CVE-2026-152654](https://www.cve.org/CVERecord?id=CVE-2026-152654)) **Атакують**; повідомляє вендор |
 | **Операційні системи** | | |
 | [Apple iOS, iPadOS](https://notice-of-the-vendor) [B1] | **Оновити** до 27.3.1 | Виконання коду через SQLite ([CVE-2026-145459](https://www.cve.org/CVERecord?id=CVE-2026-145459), **KEV**) |
 | **Цього тижня немає:** СУБД, поштові сервери, ... | | |
@@ -90,7 +96,13 @@ Who was attacked, how, and what the attacker gets. Two or three sentences.
 ```
 
 - **Order:** the week's main actions, GIR-1, GIR-2, and flaws last. A requirement with nothing to report stays, with one sentence that says so.
-- **The table** has a row for each type of `content/products.yaml` that has a flaw this week: operating systems, databases, network devices, security systems and mail servers first, then the rest in the order of that file. The types without one stand together in the last row, so the reader sees that they were looked at. Write "none" only after you have been through the news leads as well.
+- **The table** has a row for each type of `content/products.yaml` that has a flaw this week: first the types with something to update first, then the rest, both in the order of that file. The types without one stand together in the last row, so the reader sees that they were looked at. Write "none" only after you have been through the news leads as well.
+- **The page is built from the wording**, so keep these words exact; they are in `content/bulletin.yaml` in both languages.
+  - **Оновити першими, Оновити далі** (Update first, Update next) begin the two main points about products. Name each product as in its row of the table, or by a part of that name: the row then gets the same label, the name becomes a link to it, and the page counts them.
+  - **На мапі** (On the map) stands under a news heading: a short name, a hyphen and one to three words. It puts a flag on the front page: at home for GIR-1, around it for the rest. Up to three flags at home and four around fit.
+  - **IOC, Полювання, Правила виявлення, NIST SP 800-53** (Hunting, Detection rules) are what to look up. They become a list under the steps, so nothing to do may hide there.
+  - In a cell of the table, each step that begins with a bold word gets a line of its own.
+- **Three marks for flaws**, after the bracket with the CVE or inside it. **KEV:** CISA says it is used in attacks. **Атакують** (Attacked): the vendor or researchers report attacks, but it isn't in KEV yet; say after it who reports them. **PoC:** attack code is public. File names, paths and settings go in `backquotes`.
 - **What to do comes before where to look.** If something was stolen or a product was attacked, say how to contain it, in the item and in the main actions. Products that are already attacked stand first and apart, with a check for earlier compromise. Read the vendor's notice to the end: a second patch, a password to change after the update and a place to get signs of compromise all belong in the row. If the report has rules or queries, say what they were tested on and which period they cover. If logs may be gone by the day of publication, say that an empty search proves nothing.
 - **Above the table** say what gets into it, and which of the flaws were used against Ukraine, or that the sources don't say.
 - **Every product and system you name as affected** needs a source that says so. If the flaw is in a component, tell those who run it without the product in the row.
