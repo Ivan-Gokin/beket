@@ -1,14 +1,17 @@
-"""The pages that show how the programme is built: requirements, products, sources and scales. Made from the same files that the program works by, so they can't drift apart."""
+"""The pages that show how the programme is built: the pipeline step by step, requirements, products, sources and scales. Made from the same files that the program works by, so they can't drift apart."""
 import csv
 import io
+import re
 from urllib.parse import urlsplit
 
 from . import language, sources
-from .content import read
+from .content import ENGINE, read
 from .guide import _, _url
 from .landscape import _cell
 
-PAGES = ("requirements", "products", "sources", "scales")
+PAGES = ("pipeline", "requirements", "products", "sources", "scales")
+WHO = ("rules", "ai", "person")
+MARKS = {"sources", "girs", "types", "all_types"}
 GROUPS = ("team", "vendor", "social", "news", "data")
 
 
@@ -23,6 +26,13 @@ def load(folder):
         p = data.get(page)
         if not isinstance(p, dict) or not pair(p.get("title"), str) or not pair(p.get("intro"), str) or not all(map(two, p.get("how") or [None])):
             raise SystemExit(f"method.yaml: {page} needs title, intro and how, each in {' and '.join(language.LANGUAGES)}; a step in how is a rule and why")
+    flow = data["pipeline"]
+    for s in flow.get("steps") or [{}]:
+        if not isinstance(s, dict) or set(s) != {"name", "by", "what", "without", "see"} or not all(pair(s[k], str) for k in ("name", "what", "without")) or not s["by"] or set(s["by"]) - set(WHO) \
+                or not all(x in PAGES or (ENGINE / x).is_file() or (folder.parent / x).is_file() for x in s["see"]) or any(set(re.findall(r"{(\w+)}", t)) - MARKS for t in s["what"].values()):
+            raise SystemExit(f"method.yaml: a step of the pipeline needs name, by ({', '.join(WHO)}), what, without, and see with pages or files that exist: {s.get('name') if isinstance(s, dict) else s}")
+    if not str(flow.get("repo", "https://")).startswith("https://"):
+        raise SystemExit("method.yaml: repo must start with https://")
     s = data["scales"]
     tlp = s.get("tlp") or {}
     if set(s.get("letters") or ()) != set("ABCDEF") or set(s.get("numbers") or ()) != set("123456") or not all(map(two, (*s["letters"].values(), *s["numbers"].values()))) \
@@ -60,11 +70,11 @@ class Method:
         return s.get("name") or urlsplit(s["url"]).hostname.removeprefix("www.")
 
     def method_shelf(self):
-        there = {"requirements": self.needs.girs, "products": self.kinds, "sources": self.sources, "scales": True}
+        there = {"pipeline": True, "requirements": self.needs.girs, "products": self.kinds, "sources": self.sources, "scales": True}
         return [p for p in PAGES if self.method and there[p] and self.page_ok(p)]
 
     def method_pages(self):
-        make = {"requirements": self.requirements_page, "products": self.products_page, "sources": self.sources_page, "scales": self.scales_page}
+        make = {"pipeline": self.pipeline_page, "requirements": self.requirements_page, "products": self.products_page, "sources": self.sources_page, "scales": self.scales_page}
         return {p: make[p]() for p in self.method_shelf()}
 
     def _page(self, page, body, sheet=True):
@@ -73,7 +83,7 @@ class Method:
         steps = "".join(f"<li><b>{_(rule)}</b> {_(why)}</li>" for rule, why in (h[self.lang] for h in own["how"]))
         get = f'<p class="text"><a href="{up}data/{page}.csv">{self.t("method-csv")}</a></p>' if sheet else ""
         return self.shell(page, own["title"][self.lang], self.top(_(own["title"][self.lang]), _(own["intro"][self.lang])) + body
-                          + f'<section class="w"><h2>{self.t("method-how" if sheet else "scale-how")}</h2><ol class="lines">{steps}</ol>{get}</section>\n')
+                          + f'<section class="w"><h2>{self.t({"scales": "scale-how", "pipeline": "flow-how"}.get(page, "method-how"))}</h2><ol class="lines">{steps}</ol>{get}</section>\n')
 
     @staticmethod
     def _table(head, rows):
@@ -86,6 +96,17 @@ class Method:
         """Who answers a question: the program, the program in part, or a person, and why."""
         how, _sep, why = part["answer"].partition(": ")
         return self.t("answer-" + (how if how in ("no", "partly") else "rules")), self.say(why)
+
+    def pipeline_page(self):
+        flow, shown, repo = self.method["pipeline"], self.method_shelf(), self.method["pipeline"].get("repo", "").rstrip("/")
+        n = {"sources": len(self.sources), "girs": len(self.needs.girs), "types": sum(bool(c.get("bulletin")) for c in self.kinds), "all_types": len(self.kinds)}
+        steps = ""
+        for s in flow["steps"]:
+            who = "".join(f'<span class="tag by-{k}">{self.t("by-" + k)}</span>' for k in s["by"])
+            see = [f'<a href="{self.link(x)}">{self.t("base-" + x)}</a>' if x in PAGES else f'<a href="{_url(repo)}/blob/main/{_(x)}"><code>{_(x)}</code></a>' for x in s["see"] if (x in shown if x in PAGES else repo)]
+            steps += f'''<li><h2>{_(s["name"][self.lang])}</h2><p class="who">{who}</p><p>{_(s["what"][self.lang].format(**n))}</p><p class="s">{_(s["without"][self.lang])}</p>{f'<p class="s">{self.t("flow-see")}: {", ".join(see)}</p>' if see else ""}</li>
+'''
+        return self._page("pipeline", f'<section class="w"><ol class="flow">\n{steps}</ol></section>\n', sheet=False)
 
     def requirements_page(self):
         body = ""

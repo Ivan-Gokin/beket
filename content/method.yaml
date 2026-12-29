@@ -1,6 +1,60 @@
 # The pages that show how the programme is built: requirements, products, sources, scales. Others can take them as a pattern.
 # The lists themselves stay in girs.yaml, products.yaml and sources.yaml, and the pages are made from them. Only the words around them are here.
 #   how   the steps under "How to build your own": a short rule and why
+# The steps of the pipeline, in order. {sources}, {girs}, {types} and {all_types} are counted from the lists.
+#   by     rules (the program), ai or person. More than one is fine
+#   see    where to look: pages of the site, or files of the repo
+pipeline:
+  title: {en: "How the pipeline works", uk: "Як працює конвеєр"}
+  intro: {en: "This site does two things: it tells who attacks, and it shows how to build a service that finds out. Here is every step, with the files behind it.",
+          uk: "Цей сайт робить дві речі: розповідає, хто атакує, і показує, як побудувати службу, що це з'ясовує. Ось усі кроки й файли, які за ними стоять."}
+  repo: "https://github.com/Ivan-Gokin/beket"          # change it in your copy
+  steps:
+    - name: {en: "Requirements", uk: "Вимоги"}
+      by: [person]
+      what: {en: "Decide which questions are worth answering. There are {girs} here, each tied to a decision. Everything below serves them.", uk: "Вирішити, на які питання варто відповідати. Тут вимог {girs}, і за кожною стоїть рішення. Усе далі працює на них."}
+      without: {en: "Without it you collect everything and answer nothing.", uk: "Без цього збираєш усе й не відповідаєш ні на що."}
+      see: [requirements, content/girs.yaml]
+    - name: {en: "Collection", uk: "Збір"}
+      by: [rules]
+      what: {en: "Twice a day the program reads {sources} public sources. Each has a rating and a normal number of quiet days.", uk: "Двічі на день програма читає відкриті джерела, їх {sources}. Для кожного записано оцінку й те, скільки днів тиші для нього нормальні."}
+      without: {en: "Without ratings a rumour weighs as much as research.", uk: "Без оцінок чутка важить стільки ж, скільки дослідження."}
+      see: [sources, content/sources.yaml, .github/workflows/collect.yml]
+    - name: {en: "Processing", uk: "Обробка"}
+      by: [rules]
+      what: {en: "The program picks out CVEs, ATT&CK techniques, IOCs and names of groups, and counts one address once.", uk: "Програма виділяє CVE, техніки ATT&CK, IOC і назви груп, а одну адресу враховує один раз."}
+      without: {en: "Without it a person copies all this by hand.", uk: "Без цього все це людина переписує вручну."}
+      see: [content/rules.yaml, cti/extract.py]
+    - name: {en: "Selection", uk: "Відбір"}
+      by: [rules]
+      what: {en: "Each report goes to one requirement or to none. Flaws are matched against a list of products: {all_types} types, {types} of them for the bulletin.", uk: "Кожен звіт потрапляє до однієї вимоги або до жодної. Вразливості звіряються з переліком софту: типів {all_types}, із них для бюлетеня {types}."}
+      without: {en: "Without it the bulletin grows until nobody reads it.", uk: "Без цього бюлетень росте, доки його не перестають читати."}
+      see: [products, content/products.yaml, cti/girs.py]
+    - name: {en: "Assessment", uk: "Оцінка"}
+      by: [ai, person]
+      what: {en: "Who attacks whom, how groups are linked, and how sure we are. AI drafts the descriptions from the reports, and each relationship carries an Admiralty mark and a source. A person has the last word.", uk: "Хто кого атакує, як пов'язані групи і наскільки ми в цьому певні. Описи за звітами готує ШІ, а кожен зв'язок має адміралтейську оцінку й джерело. Останнє слово за людиною."}
+      without: {en: "Without marks the reader can’t tell a fact from a guess.", uk: "Без оцінок читач не відрізнить факт від припущення."}
+      see: [scales, content/landscape.yaml, content/relations.yaml]
+    - name: {en: "Brief", uk: "Бюлетень"}
+      by: [rules]
+      what: {en: "Once a week the program drafts a brief: a section for each requirement, an answer for each question, and a plain line where there is no answer.", uk: "Раз на тиждень програма складає чернетку: розділ на кожну вимогу, відповідь на кожне питання і прямий рядок там, де відповіді немає."}
+      without: {en: "Without a fixed form every issue has to be invented again.", uk: "Без сталої форми кожен випуск доводиться вигадувати наново."}
+      see: [cti/brief.py]
+    - name: {en: "Review and release", uk: "Перевірка й випуск"}
+      by: [person]
+      what: {en: "A person reads the draft and approves it. Until then nothing reaches the site. Then it goes out here and by RSS, marked TLP:CLEAR.", uk: "Людина читає чернетку й затверджує. До того на сайт не потрапляє нічого. Далі випуск виходить тут і через RSS із позначкою TLP:CLEAR."}
+      without: {en: "Without it one mistake of a rule becomes a published fact.", uk: "Без цього одна помилка правила стає опублікованим фактом."}
+      see: [scales, content/my_site.yaml]
+    - name: {en: "Feedback", uk: "Зворотний зв'язок"}
+      by: [rules, person]
+      what: {en: "With each brief comes a check list: which requirement got nothing for 30 days, which source has gone quiet, which important reports fitted nowhere. That changes the lists, and the circle starts again.", uk: "Разом із чернеткою приходить перелік для перевірки: яка вимога 30 днів без звітів, яке джерело замовкло, які важливі звіти нікуди не підійшли. За ним змінюють переліки, і коло починається знову."}
+      without: {en: "Without it the lists grow old and nobody notices.", uk: "Без цього переліки старіють, і ніхто не помічає."}
+      see: [cti/brief.py]
+  how:
+    - {en: ["Begin with the requirements, not the tools.", "Three questions and ten sources are enough for the first month."], uk: ["Почніть із вимог, а не з інструментів.", "На перший місяць вистачить трьох питань і десяти джерел."]}
+    - {en: ["Give rules what can be counted.", "Collecting, sorting and matching names need no AI. Keep it for text, and read what it writes."], uk: ["Правилам віддайте те, що можна порахувати.", "Для збору, сортування й пошуку назв ШІ не потрібен. Залиште йому тексти й перечитуйте їх."]}
+    - {en: ["Keep the program and the content apart.", "Then an analyst can change a list without touching the code."], uk: ["Тримайте програму й наповнення окремо.", "Тоді аналітик змінить перелік, не торкаючись коду."]}
+    - {en: ["Or take this one.", "The code is open and free to copy: change the lists and the country, and it is yours."], uk: ["Або візьміть цей.", "Код відкритий, його можна вільно скопіювати: змініть переліки й країну, і він ваш."]}
 requirements:
   title: {en: "Intelligence requirements (GIR)", uk: "Вимоги до розвідки (GIR)"}
   intro: {en: "The questions this programme answers. A report belongs to one requirement only.", uk: "Питання, на які відповідає ця програма. Кожен звіт належить лише до однієї вимоги."}

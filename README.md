@@ -4,6 +4,8 @@
 
 Collects 35 public feeds, 3 watched pages and 6 Mastodon accounts, plus CISA KEV and EPSS, twice a day, extracts CVEs, ATT&CK IDs and IOCs with fixed rules, and once a week sends you one brief in English or Ukrainian, built around your intelligence requirements. You can add single reports by hand and follow Mastodon accounts. It also keeps a list of who attacks Ukraine and with what, how those groups are linked, with a source and an Admiralty rating for each link, and a table of CERT-UA's reports. Data you no longer need is deleted by itself. No server, no database, no AI.
 
+It has a second purpose: to show how such a pipeline should work. Every list it works by can be read, changed and copied, and the site has pages that explain each step, from requirements to feedback.
+
 Everything lives in one GitHub repo, in three separate parts, see below. There is no other account to set up. Put nothing from an employer in it: no asset names, internal IOCs or TLP:AMBER material.
 
 ## Engine, content and data
@@ -21,7 +23,7 @@ These files describe the place and the words:
 - `content/place.yaml`: the country, and the national team whose reports get their own table
 - `content/rules.yaml`: the words the program looks for in reports
 - `content/ways.yaml`: how attackers get in and what to watch for; `content/measures.yaml`: the plan, five basics for everyone and steps for some fields and products; `content/tools.yaml`: tools that many groups share
-- `content/method.yaml`: the words around four pages that show how the programme is built, so that others can use it as a pattern: requirements (from `girs.yaml`), software (`products.yaml`), sources with their ratings (`sources.yaml`), and the scales, Admiralty and TLP. The lists are the files the program works by, so change the file and the page follows. Each page has its lists as CSV and stays hidden until you approve it in `my_site.yaml`
+- `content/method.yaml`: the words of five pages that show how the programme is built, so that others can use it as a pattern: the pipeline step by step, requirements (from `girs.yaml`), software (`products.yaml`), sources with their ratings (`sources.yaml`), and the scales, Admiralty and TLP. The lists are the files the program works by, so change the file and the page follows. Each page has its lists as CSV and stays hidden until you approve it in `my_site.yaml`
 - `content/site.yaml`: every text of the site, in both languages. If one is missing, the site isn't built
 
 ## Get your own copy

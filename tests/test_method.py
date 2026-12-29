@@ -24,7 +24,7 @@ def folder(tmp_path):
 
 
 def test_each_page_needs_its_own_approval(store, folder):  # noqa: F811
-    hidden = [f"{p}.html" for p in method.PAGES] + [f"data/{p}.csv" for p in method.PAGES]
+    hidden = [f"{p}.html" for p in method.PAGES] + [f"data/{p}.csv" for p in method.PAGES]      # not every page has a table
     files = build(store, folder)
     assert not set(hidden) & set(files) and "TLP" not in files["index.html"]
     (folder / "my_site.yaml").write_text("pages: {products: 2026-12-29}")
@@ -51,6 +51,15 @@ def test_the_pages_show_what_the_program_uses(store, folder):  # noqa: F811
     assert 'href="scales.html#tlp">TLP:CLEAR' in files["en/index.html"] and "TLP:AMBER+STRICT" in files["scales.html"]
 
 
+def test_the_pipeline_counts_and_links(store, folder):  # noqa: F811
+    (folder / "my_site.yaml").write_text("pages: {pipeline: 2026-12-29, sources: 2026-12-29}")
+    files = build(store, folder)
+    page, n = files["en/pipeline.html"], len(sources.load_config(folder)[0])
+    assert f"reads {n} public sources" in page and "{" not in page.partition('class="flow"')[2].partition("</ol>")[0]
+    assert 'href="sources.html"' in page and 'href="requirements.html"' not in page and "/blob/main/content/girs.yaml" in page
+    assert 'href="pipeline.html"><b>' in files["en/index.html"]
+
+
 def test_every_source_has_a_name_and_a_page():
     for s in sources.load_config()[0]:
         assert s.get("name") and method.home(s).startswith("https://"), s["id"]
@@ -63,7 +72,7 @@ def test_a_copy_can_do_without_these_pages(store, folder):  # noqa: F811
 
 
 @pytest.mark.parametrize("change", [lambda d: d.pop("sources"), lambda d: d["products"]["title"].pop("uk"), lambda d: d["scales"]["letters"].pop("E"), lambda d: d["requirements"]["how"][0]["en"].pop(),
-                                    lambda d: d["scales"]["tlp"].update(ours="TLP:WHITE"), lambda d: d["scales"].pop("tlp")])
+                                    lambda d: d["scales"]["tlp"].update(ours="TLP:WHITE"), lambda d: d["scales"].pop("tlp"), lambda d: d["pipeline"]["steps"][0].update(see=["content/no.yaml"]), lambda d: d["pipeline"]["steps"][0].update(by=["magic"]), lambda d: d["pipeline"].pop("steps")])
 def test_mistakes_in_method_yaml_are_explained(folder, change):
     data = yaml.safe_load((folder / "method.yaml").read_text("utf-8"))
     change(data)

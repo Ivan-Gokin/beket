@@ -101,3 +101,5 @@ ol.plan{list-style:none;padding:0;counter-reset:n}.plan .card{counter-increment:
 @media print{.guide .step[hidden]{display:block!important}.turn,.steps{display:none}}
 @media print{.tools,footer{display:none}}
 .tlp{display:inline-block;background:#000;color:#fff;font-weight:700;padding:3px 10px;white-space:nowrap}.tlp.red{color:#ff2b2b}.tlp.amber{color:#ffc000}.tlp.green{color:#33ff00}
+.flow{list-style:none;counter-reset:f;margin:0;padding:0;max-width:860px}.flow li{counter-increment:f;position:relative;padding:0 0 30px 62px}.flow li::before{content:counter(f);position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:grid;place-items:center;z-index:1}
+.flow li:not(:last-child)::after{content:"";position:absolute;left:18px;top:38px;bottom:0;width:2px;background:var(--line)}.flow h2{display:inline;font-size:25px;margin:0 12px 0 0}.flow p{margin:8px 0 0}.flow .who{display:inline;margin:0}.flow .who .tag{margin:0 6px 0 0;vertical-align:4px}.flow code{font-size:14px;overflow-wrap:anywhere}

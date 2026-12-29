@@ -312,7 +312,7 @@ class Site(guide.Guide, method.Method):
             title, sections = self.briefs[max(self.briefs)][self.lang]
             asks = "".join(f'<p class="q"><a href="{self.link(self.newest())}#s{k}">{_(h)}</a></p>' for k, (h, intro, _parts) in enumerate(sections) if intro)
             body += f'<section class="w"><div class="black"><h2>{self.t('weekly-brief')}</h2><p>{_(title)}</p>{asks}<a class="button" href="{self.link(self.newest())}">{self.t('read-the-brief')}</a></div></section>\n'
-        body += f'''<section id="how" class="how"><div class="w"><h2>{self.t('how-title')}</h2>
+        body += f'''<section id="how" class="how"><div class="w"><h2>{self.t('how-title')}</h2>{f'<p><a href="{self.link("pipeline")}"><b>{self.t("how-pipeline")}</b></a></p>' if "pipeline" in self.method_shelf() else ""}
 <p><b>{self.t('how-rules-title')}</b> {self.t('how-rules')}</p>
 <p><b>{self.t('how-person-title')}</b> {self.t('how-person')}</p>
 <p><b>{self.t('how-tracking-title')}</b> {self.t('how-tracking')}</p></div></section>
