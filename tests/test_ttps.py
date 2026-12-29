@@ -82,7 +82,7 @@ def test_reports_stand_under_their_requirement(made):
     store, _folder, build = made
     store.put("brief/20261224T120000Z.en.md", b"# Weekly brief, a to b\n")
     store.put("brief/20261224T120000Z.uk.md", b"# Weekly brief, a to b\n")
-    store.put("brief/links.csv", b"brief,requirement,published,source,title,url,sectors\n2026-12-24,GIR-3,2026-12-23,x,Far away,https://x.example/far,\n2026-12-24,GIR-2,2026-12-23,x,Zimbra flaw,https://x.example/flaw,\n")
+    store.put("brief/links.csv", b"brief,requirement,published,source,title,url,sectors\n2026-12-24,GIR-2,2026-12-23,x,Far away,https://x.example/far,\n2026-12-24,GIR-3,2026-12-23,x,Zimbra flaw,https://x.example/flaw,\n")
     last = build(preview=True)["start.html"].split('id="s4"')[1]
-    order = [last.index(x) for x in ("GIR-1:", "GIR-2:", "x.example/flaw", "GIR-3:", "x.example/far")]
+    order = [last.index(x) for x in ("GIR-1:", "GIR-2:", "x.example/far", "GIR-3:", "x.example/flaw")]
     assert order == sorted(order) and 'data-use="mail"' in last

@@ -64,11 +64,11 @@ def test_the_shipped_links(links):
 
 @pytest.mark.parametrize("title, text, section, ukraine, extra, expected", [
     ("APT28 uses a webmail flaw CVE-2026-1 against Ukrainian ministries", "", "research", True, {}, "GIR-1"),       # Ukraine wins over the flaw
-    ("CVE-2026-1 in webmail is exploited", "", "news", False, {}, "GIR-2"),
-    ("CVE-2026-1 Acme VPN", "", "kev", False, {}, "GIR-2"),
-    ("Worm in npm packages", "A supply chain attack", "research", False, {}, "GIR-3"),
-    ("New infostealer sold on forums", "", "news", False, {}, "GIR-3"),
-    ("A look at a loader", "x", "research", False, {"iocs": 12}, "GIR-3"),
+    ("CVE-2026-1 in webmail is exploited", "", "news", False, {}, "GIR-3"),
+    ("CVE-2026-1 Acme VPN", "", "kev", False, {}, "GIR-3"),
+    ("Worm in npm packages", "A supply chain attack", "research", False, {}, "GIR-2"),
+    ("New infostealer sold on forums", "", "news", False, {}, "GIR-2"),
+    ("A look at a loader", "x", "research", False, {"iocs": 12}, "GIR-2"),
     ("Company appoints a new CISO", "", "news", False, {}, "")])
 def test_the_first_yes_wins(title, text, section, ukraine, extra, expected):
     assert girs.Requirements().assign(title, text, section, ukraine, **extra) == expected
@@ -79,9 +79,9 @@ def test_your_products_and_wording(tmp_path):
     (tmp_path / "my_girs.yaml").write_text("products: [Exchange]\ngirs: [{id: GIR-1, question: \"Who attacks us?\"}]")
     needs = girs.Requirements(tmp_path)
     assert needs.girs[0]["question"] == "Who attacks us?" and needs.girs[0]["parts"]
-    assert needs.assign("Exchange flaw CVE-2026-1", "", "news", False) == "GIR-2"
+    assert needs.assign("Exchange flaw CVE-2026-1", "", "news", False) == "GIR-3"
     assert needs.assign("CVE-2026-2 Acme VPN", "", "kev", False) == ""
-    assert needs.assign("Zero-day in Acme VPN used by ransomware gang", "", "news", False) == "GIR-3"
+    assert needs.assign("Zero-day in Acme VPN used by ransomware gang", "", "news", False) == "GIR-2"
     for bad in ("girs: [{id: GIR-9}]", "product: [x]", "products: [1]", "- x", "{"):
         (tmp_path / "my_girs.yaml").write_text(bad)
         with pytest.raises(SystemExit):
@@ -105,12 +105,12 @@ def test_links_and_requirements_in_a_real_run(store, monkeypatch):  # noqa: F811
     web.pages["https://blog.test/t"] = "<article><p>APT28 handed over its access to Turla. It exploited CVE-2026-1111 with the NEWTOAD backdoor.</p></article>"
     text, uk, check = publish(NOW + timedelta(days=1))
     assert "APT28 and Turla: " in check and "APT28 and Turla: " not in text        # a guess is for you, not for readers
-    first, second = text.split("## GIR-2")
-    assert "Turla targets Ukrainian ministries" in first and "CVE-2026-1111" in second.split("EEI-2.3")[1] and "Spearphishing Link (T1566.002): " in first
+    first, second = text.split("## GIR-3")
+    assert "Turla targets Ukrainian ministries" in first and "CVE-2026-1111" in second.split("EEI-3.3")[1] and "Spearphishing Link (T1566.002): " in first
     assert "Атаки на Україну" in uk and "ФСБ, Центр 16" in uk
     assert "Possible links to check" in store.get(landscape.PAGE).decode() and store.get(relations.TABLE)
     rows = {i["title"]: i["gir"] for i in pipeline.read_tables(store, "items")}
-    assert rows["Turla targets Ukrainian ministries"] == "GIR-1" and rows["Acme VPN RCE"] == "GIR-2"
+    assert rows["Turla targets Ukrainian ministries"] == "GIR-1" and rows["Acme VPN RCE"] == "GIR-3"
 
 
 def test_ratings(tmp_path):
@@ -163,15 +163,15 @@ def test_public_exploits(text, found):
 
 
 def test_a_public_exploit_and_the_decision_are_in_the_brief(store, monkeypatch):  # noqa: F811
-    item = {"section": "research", "gir": "GIR-2", "title": "Acme VPN flaw CVE-2026-1", "summary": "A proof of concept is online.", "published_at": NOW, "kev_cves": [], "cves": ["CVE-2026-1"],
+    item = {"section": "research", "gir": "GIR-3", "title": "Acme VPN flaw CVE-2026-1", "summary": "A proof of concept is online.", "published_at": NOW, "kev_cves": [], "cves": ["CVE-2026-1"],
             "ioc_count": 0, "epss_max": 0.02, "topics": [], "source_id": "blog", "kev_due": None, "ttps": [], "groups": []}
     quiet = {**item, "title": "Other flaw CVE-2026-2", "summary": ""}
     items = {n: {**i, "item_id": n, "url": f"https://u.test/{n}"} for n, i in (("a", item), ("b", quiet))}
     monkeypatch.setattr(brief, "week", lambda *a: (NOW, "", items))
     for lang, tag, helps in (("en", "mentions a public exploit", "Helps you decide: What to update first"), ("uk", "згадано публічний експлойт", "Допомагає вирішити: Що оновити насамперед")):
         sections = brief.build(store, {}, "r", girs.Requirements(), lang)["sections"]
-        _name, intro, parts = sections[1]
-        answer = next(lines for question, lines in parts if question.startswith("EEI-2.2"))
+        _name, intro, parts = sections[2]
+        answer = next(lines for question, lines in parts if question.startswith("EEI-3.2"))
         assert helps in intro and [url for _t, url in answer] == ["https://u.test/a"] and tag in answer[0][0]
 
 
@@ -193,9 +193,9 @@ def test_a_silent_requirement_is_pointed_out(store, monkeypatch):  # noqa: F811
 @pytest.mark.parametrize("title, category", [
     ("WinRAR Path Traversal", "Everyday programs"), ("Fortinet FortiMail Path Traversal", "Mail servers"), ("Fortinet FortiWeb Path Traversal", "Network devices"),
     ("Apple iOS and iPadOS SQL Injection", "Operating systems"), ("Cisco IOS Cross-Site Request Forgery", "Network devices"), ("Joomla Content Editor flaw", "Websites and their components"),
-    ("Quantum CatDV Server Missing Authentication", ""), ("Hackers exploit Coinbase deposit bug", ""), ("VMware vCenter Server Improper Authentication", "Virtualisation, backup and file servers"),
+    ("Quantum CatDV Server Missing Authentication", ""), ("Hackers exploit Coinbase deposit bug", ""), ("VMware vCenter Server Improper Authentication", "Virtualisation, backup, file and print servers"),
     ("MongoDB Ops Manager password reset flaw", "Databases"), ("Trellix HX flaw", "Security systems"), ("ESET finds a flaw in WinRAR", "Everyday programs"),       # a vendor that wrote the report is not the product
-    ("ConnectWise ScreenConnect Path Traversal", "Remote support and administration"), ("Mitel MiCollab SQL Injection", "")])       # telephony is off
+    ("ConnectWise ScreenConnect Path Traversal", "Remote support and administration"), ("Mitel MiCollab SQL Injection", "Office telephony"), ("PaperCut NG, MF servers targeted", "Virtualisation, backup, file and print servers")])
 def test_watched_products(title, category):
     assert girs.Requirements().product(title) == category
 
@@ -218,29 +218,29 @@ def test_switching_categories(tmp_path):
 def test_flaws_outside_the_list_are_named_in_one_line(store, monkeypatch):  # noqa: F811
     base = {"summary": "", "published_at": NOW, "kev_cves": [], "ioc_count": 0, "epss_max": None, "topics": [], "source_id": "blog", "kev_due": None, "ttps": [], "groups": []}
     kev = lambda title, gir: {**base, "section": "kev", "gir": gir, "title": title, "cves": ["CVE-2026-1"], "kev_cves": ["CVE-2026-1"], "kev_due": "2026-12-27"}
-    made = [kev("Linux Kernel Race Condition", "GIR-2"), kev("Roundcube Webmail XSS", "GIR-2"), kev("Quantum CatDV Injection", ""), {**base, "section": "research", "gir": "", "title": "Acme CRM flaw CVE-2026-9", "cves": []}]
+    made = [kev("Linux Kernel Race Condition", "GIR-3"), kev("Roundcube Webmail XSS", "GIR-3"), kev("Quantum CatDV Injection", ""), {**base, "section": "research", "gir": "", "title": "Acme CRM flaw CVE-2026-9", "cves": []}]
     items = {str(n): {**i, "item_id": str(n), "url": f"https://u.test/{n}"} for n, i in enumerate(made)}
     monkeypatch.setattr(brief, "week", lambda *a: (NOW, "", items))
     sections = brief.build(store, {}, "r", girs.Requirements())["sections"]
-    lines = next(found for question, found in sections[1][2] if question.startswith("EEI-2.1"))
+    lines = next(found for question, found in sections[2][2] if question.startswith("EEI-3.1"))
     assert [t.split(":")[0] for t, _u in lines] == ["Mail servers", "Operating systems", "Also exploited, but outside the products we watch"] and "Quantum CatDV Injection" in lines[2][0]
-    assert ("Other reports on flaws in products we don't watch: 1", None) in sections[1][2][-1][1]
+    assert ("Other reports on flaws in products we don't watch: 1", None) in sections[2][2][-1][1]
     assert not any(name == "Outside the requirements" for name, *_ in sections)
 
 
 @pytest.mark.parametrize("title, expected", [
-    ("Hackers signed in to Microsoft Tenants using app secrets", "GIR-3"), ("Attackers use stolen credentials to access Microsoft 365", "GIR-3"), ("GitHub tokens stolen from build servers", "GIR-3"),
-    ("GitHub adds a dark theme", ""), ("Critical flaw in GitHub Enterprise Server", ""), ("Microsoft warns of unpatched SMB flaw in Windows 11", "GIR-2"), ("Vulnérabilité dans Cisco ASA et FTD", "GIR-2")])
+    ("Hackers signed in to Microsoft Tenants using app secrets", "GIR-2"), ("Attackers use stolen credentials to access Microsoft 365", "GIR-2"), ("GitHub tokens stolen from build servers", "GIR-2"),
+    ("GitHub adds a dark theme", ""), ("Critical flaw in GitHub Enterprise Server", "GIR-3"), ("Microsoft warns of unpatched SMB flaw in Windows 11", "GIR-3"), ("Vulnérabilité dans Cisco ASA et FTD", "GIR-3")])
 def test_shared_services_and_flaws(title, expected):
     assert girs.Requirements().assign(title, "", "news", False) == expected
 
 
 def test_shared_services_have_their_own_answer(store, monkeypatch):  # noqa: F811
-    base = {"section": "research", "gir": "GIR-3", "summary": "", "published_at": NOW, "kev_cves": [], "cves": [], "ioc_count": 0, "epss_max": None, "topics": [], "source_id": "blog", "kev_due": None, "ttps": [], "groups": []}
+    base = {"section": "research", "gir": "GIR-2", "summary": "", "published_at": NOW, "kev_cves": [], "cves": [], "ioc_count": 0, "epss_max": None, "topics": [], "source_id": "blog", "kev_due": None, "ttps": [], "groups": []}
     items = {str(n): {**base, "item_id": str(n), "url": f"https://u.test/{n}", "title": t} for n, t in enumerate(("Phishing kit takes over Microsoft 365 accounts", "Ransomware hits a city"))}
     monkeypatch.setattr(brief, "week", lambda *a: (NOW, "", items))
-    parts = {q.split(".")[0] + q[6:7]: [u for _t, u in lines] for q, lines in brief.build(store, {}, "r", girs.Requirements())["sections"][2][2]}
-    assert parts["EEI-34"] == ["https://u.test/0"] and parts["EEI-33"] == ["https://u.test/1"]
+    parts = {q.split(".")[0] + q[6:7]: [u for _t, u in lines] for q, lines in brief.build(store, {}, "r", girs.Requirements())["sections"][1][2]}
+    assert parts["EEI-24"] == ["https://u.test/0"] and parts["EEI-23"] == ["https://u.test/1"]
 
 
 def test_the_requirements_fit_any_organisation():

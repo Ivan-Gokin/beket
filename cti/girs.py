@@ -6,14 +6,17 @@ import yaml
 from .content import CONTENT, WORDS, read
 from .topics import OPENING
 
-FLAW, SUPPLY, MASS, THREAT, PEOPLE, EXPLOIT, ABUSE = (WORDS(name) for name in ("flaw", "supply", "mass", "threat", "people", "exploit", "abuse"))
+# What the rules sort by. The words for each are in girs.yaml; flaws stand last, as in the bulletin
+ATTACKS, ELSEWHERE, FLAWS = "GIR-1", "GIR-2", "GIR-3"
+
+FLAW, SUPPLY, MASS, THREAT, PEOPLE, EXPLOIT, ABUSE, ATTACKED = (WORDS(name) for name in ("flaw", "supply", "mass", "threat", "people", "exploit", "abuse", "attacked"))
 ENTRY = set(WORDS.plain("ways_in"))
 ANSWERS = ("groups", "entry", "fresh", "people", "kev", "epss", "cves", "supply", "mass", "shared", "no", "partly")
 CVE = re.compile(r"CVE-\d{4}-\d{4,}")
 
 
 def load(folder=CONTENT):
-    """(requirements, [(category name, pattern)] that count for GIR-2, first match wins, pattern of shared online services, names of the categories whose flaws go into the bulletin). No categories at all means that every flaw counts."""
+    """(requirements, [(category name, pattern)] that count for GIR-3, first match wins, pattern of shared online services, names of the categories whose flaws go into the bulletin). No categories at all means that every flaw counts."""
     def read(name):
         path = folder / name
         try:
@@ -82,9 +85,9 @@ class Requirements:
         """The first yes wins, so the requirements never overlap."""
         opening = f"{title}\n{text[:OPENING]}"
         if at_home:
-            return "GIR-1"
+            return ATTACKS
         if self.flaw(title, section) and self.counts(title):
-            return "GIR-2"
+            return FLAWS
         if section != "kev" and (self.through_shared(title) or iocs >= 3 or ttps or SUPPLY.search(opening) or MASS.search(opening) or THREAT.search(title)):
-            return "GIR-3"
+            return ELSEWHERE
         return ""

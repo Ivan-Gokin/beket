@@ -9,9 +9,9 @@ from urllib.parse import urlsplit
 
 from . import topics, ttps
 from .bulletin import LINK, flaws
+from .girs import FLAWS
 from .landscape import _fold
 
-FLAWS = "GIR-2"
 
 
 class Guide:

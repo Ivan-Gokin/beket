@@ -1,10 +1,10 @@
-# Vulnerabilities we care about, by type of product. GIR-2 counts a flaw only if its title names a product from a category that is on.
+# Vulnerabilities we care about, by type of product. GIR-3 counts a flaw only if its title names a product from a category that is on.
 # The rest isn't lost: the brief names exploited flaws outside the list in one line, and the items table keeps everything.
 # A flaw used against Ukraine always counts, whatever the product: it belongs to GIR-1.
 #
 # The categories are types of product that attackers of Ukrainian organisations use or that everybody runs. They say nothing about any one organisation.
 # In my_girs.yaml you can switch a category on or off, or add names. Order matters: a title that fits several goes to the first.
-#   bulletin  true for the types whose flaws go into the bulletin's table. Readers follow the others on their own
+#   bulletin  true for the types whose flaws go into the bulletin's table. All of them do now; take the line out to leave a type to the readers
 #   words     names of products, shown on the page "Software". Exact spelling, capitals included, because "iOS" and Cisco's "IOS" differ
 #   also      other spellings and general words that count too, but aren't shown. "Forti*" covers every name that starts so
 #             Security products need their full names here: a bare vendor's name would catch every report that this vendor wrote
@@ -43,30 +43,35 @@
 
 - key: apps
   name: Everyday programs
+  bulletin: true
   words: [WinRAR, 7-Zip, Microsoft Office, Microsoft Word, Microsoft Excel, Microsoft Outlook, Adobe Reader, Foxit, LibreOffice, OpenOffice, Notepad++, Chrome, Firefox, Microsoft Edge, Internet Explorer, Thunderbird,
           WhatsApp, Signal Desktop, Telegram, Viber, Zoom, Microsoft Teams, PuTTY, WinSCP, FileZilla, KeePass, VLC, Daemon Tools, TrueConf, M.E.Doc]
   also: [UnRAR, Visual Basic for Applications, Acrobat, Chromium, Google Dawn, Google Skia, "Daemon Tools*", DAEMON Tools]
 - key: web
   name: Websites and their components
+  bulletin: true
   words: [WordPress, Joomla, Drupal, Magento, Adobe Commerce, TYPO3, Craft CMS, OpenCart, Bitrix, MODX, SharePoint, Microsoft IIS, ASP.NET, PHP, phpMyAdmin, Adminer, Apache HTTP Server, Tomcat, Struts, NGINX, LiteSpeed,
-          cPanel, Plesk, Node.js, React, Next.js, Laravel, jQuery, OpenSSL, OpenJDK, Log4j, Spring Framework, Spring Boot]
+          cPanel, Plesk, Node.js, React, Next.js, Laravel, jQuery, OpenSSL, OpenJDK, Log4j, Spring Framework, Spring Boot, Movable Type]
   also: [Page Builder, iCagenda, Balbooa, IIS, Internet Information Services, .NET Framework, NemesIIS, nginx, Livewire]
 - key: remote
   name: Remote support and administration
-  words: [ConnectWise ScreenConnect, SimpleHelp, TeamViewer, AnyDesk, BeyondTrust, N-able N-central, RustDesk, MeshCentral, Remote Utilities, Ivanti Endpoint Manager, SolarWinds Web Help Desk, Zammad, Omnissa]
+  bulletin: true
+  words: [ConnectWise ScreenConnect, SimpleHelp, TeamViewer, AnyDesk, BeyondTrust, N-able N-central, RustDesk, MeshCentral, Remote Utilities, Ivanti Endpoint Manager, SolarWinds Web Help Desk, Zammad, Omnissa, HaloPSA, ServiceNow]
   also: [ScreenConnect, N-able, N-central, Web Help Desk, ConnectWise]
 - key: servers
-  name: Virtualisation, backup and file servers
-  words: [VMware vCenter, VMware ESXi, Proxmox, Hyper-V, Veeam, Acronis, Synology, QNAP, Nextcloud, ownCloud, MOVEit, Serv-U, Wing FTP Server, ProFTPD]
+  name: Virtualisation, backup, file and print servers
+  bulletin: true
+  words: [VMware vCenter, VMware ESXi, Proxmox, Hyper-V, Veeam, Acronis, Synology, QNAP, Nextcloud, ownCloud, MOVEit, Serv-U, Wing FTP Server, ProFTPD, PaperCut]
   also: [VMware, VMWare, vCenter, ESXi]
-# Services that many organisations share. There is seldom anything to patch, so besides flaws, EEI-3.4 lists attacks through them: stolen tokens, taken over accounts, abused apps
+# Services that many organisations share. There is seldom anything to patch, so besides flaws, EEI-2.4 lists attacks through them: stolen tokens, taken over accounts, abused apps
 - key: shared
   name: Shared online services
+  bulletin: true
   words: [GitHub, GitLab, Bitbucket, Microsoft Azure, Microsoft Entra ID, Microsoft 365, OneDrive, Google Workspace, Google Cloud, Gmail, Amazon Web Services, Okta, Cloudflare, Salesforce, Slack, Jira, Confluence, Dropbox]
   also: [Azure, Entra, Office 365, M365, Microsoft Graph, Microsoft Tenant, Microsoft Tenants, App Secrets, AWS, Atlassian, OAuth]
 
 # Off for now. Switch it on if you run your own telephony
 - key: phones
   name: Office telephony
-  active: false
+  bulletin: true
   words: [Mitel, FreePBX, 3CX, Asterisk, Unified Communications, Switchvox, FreeSwitch]

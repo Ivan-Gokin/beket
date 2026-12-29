@@ -1,6 +1,7 @@
 """One run: fetch, store the raw responses, then parse, extract and save tables."""
 import base64
 import gzip
+import csv
 import io
 import json
 import logging
@@ -19,6 +20,7 @@ from .fetch import FetchError, Response, fetch, host_allowed
 log = logging.getLogger("cti")
 LISTS = ("rss", "page")               # kinds that list articles
 STATE_KEY = "state/state.json"
+NUMBERS = 2             # how the requirements are numbered, see renumber()
 TEASER = 300
 RECENT = timedelta(days=14)          # older items are listed in the table but not analysed
 FORGET = timedelta(days=200)         # drop items that left their feed this long ago
@@ -130,6 +132,30 @@ def shorten(store):
             store.put(key, buf.getvalue())
 
 
+def renumber(store, state):
+    """Before 30 December 2026 flaws were GIR-2 and threats from elsewhere GIR-3. Rows stored under the old numbers change once."""
+    if state.get("numbers") == NUMBERS:
+        return
+    new = {"GIR-2": "GIR-3", "GIR-3": "GIR-2"}
+    for key in store.list("items/"):
+        if key.endswith(".parquet"):
+            table = pq.read_table(io.BytesIO(store.get(key)), partitioning=None)
+            if "gir" in table.column_names:
+                rows = [{**r, "gir": new.get(r["gir"], r["gir"])} for r in table.to_pylist()]
+                buf = io.BytesIO()
+                pq.write_table(pa.Table.from_pylist(rows, table.schema), buf, compression="zstd")
+                store.put(key, buf.getvalue())
+    if links := store.get("brief/links.csv"):
+        rows = list(csv.DictReader(io.StringIO(links.decode())))
+        out = io.StringIO()
+        write = csv.DictWriter(out, list(rows[0]) if rows else ["brief"], lineterminator="\n")
+        write.writeheader()
+        write.writerows({**r, "requirement": new.get(r["requirement"], r["requirement"])} for r in rows)
+        store.put("brief/links.csv", out.getvalue().encode())
+    state["numbers"] = NUMBERS
+    save_state(store, state)       # at once: a second pass would change the rows back
+
+
 # ---------- the run ----------
 
 def run(store, client, sources, ignore, now=None, sleep=time.sleep):
@@ -137,6 +163,7 @@ def run(store, client, sources, ignore, now=None, sleep=time.sleep):
     now = (now or datetime.now(timezone.utc)).replace(microsecond=0)
     run_id = f"{now:%Y%m%dT%H%M%SZ}"
     state = load_state(store)
+    renumber(store, state)
     active = [s for s in sources if s["kind"] != "epss"]
 
     here = {kind for kind, key in REFERENCE.items() if _intact(store.get(key))}        # otherwise ask for the whole list again

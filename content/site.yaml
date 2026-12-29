@@ -34,9 +34,6 @@ texts:
   newest-report:
     en: "Newest report"
     uk: "Найновіший звіт"
-  how-link:
-    en: "How it’s made"
-    uk: "Як це зроблено"
   groups-csv:
     en: "Groups, CSV"
     uk: "Групи, CSV"
@@ -67,9 +64,18 @@ texts:
   read-the-brief:
     en: "Read the bulletin"
     uk: "Читати бюлетень"
-  how-title:
-    en: "How the site is made"
-    uk: "Як зроблено сайт"
+  about:
+    en: "About the project"
+    uk: "Про проєкт"
+  about-text:
+    en: "Once a week: who attacks Ukraine, which threats from elsewhere could work here, and which flaws to fix first. The site also shows how such a service is made, so that you can build your own."
+    uk: "Раз на тиждень: хто атакує Україну, які загрози з інших країн можуть спрацювати й тут і які вразливості виправити першими. А ще сайт показує, як зроблено таку службу, щоб ви могли побудувати власну."
+  subscribe:
+    en: "Subscribe by RSS"
+    uk: "Підписатися через RSS"
+  earlier-briefs:
+    en: "Earlier issues"
+    uk: "Попередні випуски"
   how-rules-title:
     en: "Collected by fixed rules."
     uk: "Збирають фіксовані правила."
@@ -778,6 +784,15 @@ texts:
   menu-method:
     en: "Method"
     uk: "Методика"
+  theme:
+    en: "Colour theme"
+    uk: "Тема"
+  theme-light:
+    en: "Light theme"
+    uk: "Світла тема"
+  theme-dark:
+    en: "Dark theme"
+    uk: "Темна тема"
   feedback-link:
     en: "Leave feedback"
     uk: "Залишити відгук"
@@ -812,8 +827,8 @@ texts:
     en: "Contents"
     uk: "Зміст"
   how-pipeline:
-    en: "The whole pipeline, step by step"
-    uk: "Увесь конвеєр, крок за кроком"
+    en: "How it works, step by step"
+    uk: "Як це працює, крок за кроком"
   base-pipeline:
     en: "Pipeline"
     uk: "Конвеєр"
@@ -908,8 +923,8 @@ texts:
     en: "In the bulletin"
     uk: "У бюлетені"
   products-in-note:
-    en: "The most widespread and most critical types of system."
-    uk: "Найпоширеніші й найкритичніші типи систем."
+    en: "The most widespread and most critical products, by type. If yours isn’t here, follow it yourself: see how below."
+    uk: "Найпоширеніші й найкритичніші продукти за типами. Якщо вашого тут немає, стежте за ним самостійно: нижче є інструкція."
   products-out:
     en: "Not in the bulletin"
     uk: "Поза бюлетенем"

@@ -13,7 +13,7 @@ The reader should be able to act after two minutes.
 - **Or links and files:** write from those, and look up fixed versions and the CISA KEV status yourself.
 - **Or one report:** write one item, without the rest of the bulletin.
 
-Ask once, in one message, only for what is missing: the language, the country or field of the readers, the types of software to cover. Without an answer take the language of the request, no particular country, and the five types in `references/format.md`.
+Ask once, in one message, only for what is missing: the language, the country or field of the readers, the types of software to cover. Without an answer take the language of the request, no particular country, and widely used products.
 
 ## What you deliver
 
@@ -22,7 +22,7 @@ A draft that the person can edit, and a short message about what is not in it. N
 ## Steps
 
 1. Read `references/format.md`. It holds the form, the selection rules and the commands.
-2. **Requirements first.** The form has three groups: GIR-1 attacks on the readers' country or field, GIR-3 threats from elsewhere that could work there too, GIR-2 exploited flaws. If the readers have their own requirements, use those. An item that answers no requirement is left out, however interesting it is.
+2. **Requirements first.** The form has three groups: GIR-1 attacks on the readers' country or field, GIR-2 threats from elsewhere that could work there too, GIR-3 exploited flaws. If the readers have their own requirements, use those. An item that answers no requirement is left out, however interesting it is.
 3. Get the material (section 1 of the format), or take what you were given.
 4. Choose the items (section 2), then open every original.
 5. Write (section 3) and show the draft (section 4).

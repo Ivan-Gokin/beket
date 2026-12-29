@@ -2,7 +2,7 @@
 
 *Бекет* was a Cossack watch post on the steppe that lit a fire when raiders came. This one watches public reports on cyberattacks against Ukraine.
 
-Collects 35 public feeds, 3 watched pages and 6 Mastodon accounts, plus CISA KEV and EPSS, twice a day, and extracts CVEs, ATT&CK IDs and IOCs with fixed rules. Once a week it gathers the material for a short bulletin built around your intelligence requirements; an AI assistant or a person writes it, and a person approves it. It can also write a longer brief by rules alone. You can add single reports by hand and follow Mastodon accounts. It also keeps a list of who attacks Ukraine and with what, how those groups are linked, with a source and an Admiralty rating for each link, and a table of CERT-UA's reports. Data you no longer need is deleted by itself. No server and no database, and the pipeline itself works without AI.
+Collects 34 public feeds, 3 watched pages and one Mastodon account, plus CISA KEV and EPSS, twice a day, and extracts CVEs, ATT&CK IDs and IOCs with fixed rules. Once a week it gathers the material for a short bulletin built around your intelligence requirements; an AI assistant or a person writes it, and a person approves it. It can also write a longer brief by rules alone. You can add single reports by hand and follow Mastodon accounts. It also keeps a list of who attacks Ukraine and with what, how those groups are linked, with a source and an Admiralty rating for each link, and a table of CERT-UA's reports. Data you no longer need is deleted by itself. No server and no database, and the pipeline itself works without AI.
 
 **To make your own copy, go to [docs/copy.md](docs/copy.md).** It takes about an hour.
 
@@ -168,7 +168,7 @@ Without `--only`, the test tells you when a page has no feed and suggests a path
 - **Redesign:** if the article links disappear, the source shows up under "Feeds needing attention". If every address changes at once, undated articles are noted again, so your brief isn't flooded.
 - **Limits:** the program doesn't run JavaScript, so it can't see articles a page loads that way. It refuses a page whose robots.txt disallows it when you add it, and waits 10 seconds between requests to a watched site.
 
-To switch off or change a shared source, name it without an address: `- {id: bleepingcomputer, enabled: false}`.
+To switch off or change a shared source, name it without an address: `- {id: trendmicro, enabled: false}`.
 
 ## Your topics
 
@@ -208,12 +208,12 @@ New groups and new tools appear in the weekly brief under GIR-1.
 
 ### Which vulnerabilities count
 
-`content/products.yaml` lists the products we watch, by category: mail servers and webmail; firewalls, VPN and routers; operating systems and phones; everyday programs such as WinRAR; websites and their components; remote support; virtualisation with backup and file servers; and shared online services such as Microsoft 365, Entra ID and GitHub. GIR-2 counts a flaw only if its title names one of them. That is about two thirds of what CISA adds.
+`content/products.yaml` lists the products we watch, by category: mail servers and webmail; firewalls, VPN and routers; operating systems and phones; everyday programs such as WinRAR; websites and their components; remote support; virtualisation with backup and file servers; office telephony; and shared online services such as Microsoft 365, Entra ID and GitHub. GIR-3 counts a flaw only if its title names one of them.
 
 - **Nothing is hidden.** The brief names exploited flaws in other products in one line, and counts the other reports. The items table keeps them all.
-- **Attacks through shared services have their own question,** EEI-3.4: stolen tokens, taken over accounts and abused apps rarely come with a patch, so GIR-2 would miss them.
+- **Attacks through shared services have their own question,** EEI-2.4: stolen tokens, taken over accounts and abused apps rarely come with a patch, so GIR-3 would miss them.
 - **A flaw used against Ukraine always counts,** whatever the product, under GIR-1.
-- **Office telephony is ready but off.** Switch a category on or off in `content/my_girs.yaml` with `categories: {phones: true}`, or add names there with `products`.
+- **All of them go into the bulletin.** Switch a category off in `content/my_girs.yaml` with `categories: {phones: false}`, or add names there with `products`.
 
 ### Who could attack you
 
@@ -261,11 +261,13 @@ The program never adds a link by itself. When a report names two groups in one s
 
 ### Intelligence requirements
 
-`content/girs.yaml` holds three general requirements. Each item gets exactly one, the first yes from the top, so counts never overlap:
+`content/girs.yaml` holds three general requirements. Each item gets one at most, so counts never overlap:
 
-1. **GIR-1:** Ukraine is among the targets.
-2. **GIR-2:** it is mainly about a vulnerability in a type of product we watch, see below.
-3. **GIR-3:** it is a threat seen elsewhere that could work here too.
+- **GIR-1:** Ukraine is among the targets. This goes before the other two.
+- **GIR-2:** it is a threat seen elsewhere that could work here too.
+- **GIR-3:** it is mainly about a vulnerability in a type of product we watch, see below. Flaws stand last in the bulletin, because readers look them up rather than read them.
+
+Until 29 December 2026 GIR-2 and GIR-3 were the other way round. The next collection changes the rows stored before that by itself, once.
 
 The weekly brief has one section per requirement. Each sub-question is answered by a fixed rule, and those no rule can answer are listed at the end. Under each requirement stands the decision it helps with. A public exploit counts only if a report mentions one, because no feed here tracks exploits. If three or more important reports in 30 days fit no requirement, your check list asks whether one is missing. It doesn't say what was seen in your own network: internal sightings must stay out of this pipeline. In a public repo, `my_girs.yaml` is public as well, so keep a product list only in a private copy.
 
@@ -355,7 +357,7 @@ Authors who don't defang their IOCs end up under `mention`. Check that table if 
 
 The program can write a public site in Ukrainian and English: who attacks Ukraine, how the groups are linked, CERT-UA's reports in one table, your weekly briefs and an archive. It's plain pages with no cookies, and nothing is loaded from other sites.
 
-**The newest bulletin stands first**, on the front page and in the menu. The "Method" pages follow the intelligence cycle in the same order: the bulletin, readers' answers, and then, for those who want to know more, planning, collection, processing and analysis. The phases and their texts are in `content/method.yaml`.
+**The newest bulletin is the front page**, whole, with the three before it and their headlines below, and "About the project" at the end. The same list goes out as RSS. The "Method" pages follow the intelligence cycle in the same order: the bulletin, readers' answers, and then, for those who want to know more, planning, collection, processing and analysis. The phases and their texts are in `content/method.yaml`.
 
 Below the bulletin the site starts from the reader, in four steps:
 
@@ -409,6 +411,8 @@ After that the site updates itself after each collection and each change of your
 | A weekly brief | The label `approved` on its issue, or Actions > site > *approve the newest brief* |
 
 **The two languages** hold the same pages: Ukrainian at the main address, English under `/en/`, with a switch at the top of each page. Titles of reports stay in their own language.
+
+**Light and dark:** the site follows the reader's system, and a switch in the header overrides that. The choice stays in the reader's browser. The switch appears only if `look.css` has rules for `[data-theme="dark"]`.
 
 **The look** is in `content/look/`: `look.css`, the fonts and `icon.svg`. It is loaded after the plain style in `site/`. Replace it with your own, or delete the folder to get the plain style. The fonts, Tektur and IBM Plex Sans, are under the SIL Open Font License, see the files beside them.
 

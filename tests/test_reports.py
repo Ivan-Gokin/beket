@@ -191,7 +191,7 @@ def test_posts_are_matched_to_reports_and_added_reports_are_filed(tmp_path):
     reports.queue(store, record)
     store.put("inbox/broken.json", b"{")
     run_id, text = go(store, Web(pages()))
-    assert "Mine (vendor) · CVE-2026-1111 · 1 IOC\n" in text.split("GIR-3:")[1]      # even without a date
+    assert "Mine (vendor) · CVE-2026-1111 · 1 IOC\n" in text.split("GIR-2:")[1]      # even without a date
     private = text.split("WHERE YOU CAME ACROSS THEM")[1]
     assert "Mine · found at www.linkedin.com · shared by m_bob" in private and "Vendor post · shared by m_anna" in private
     assert "linkedin" not in text.split("WHERE YOU CAME ACROSS THEM")[0] and "m_bob" not in text.split("WHERE YOU CAME ACROSS THEM")[0]

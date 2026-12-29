@@ -45,7 +45,7 @@
 - {id: nukib, name: NÚKIB, kind: page, only: /en/infoservis-en/news/, section: alerts, article: page, hosts: [nukib.gov.cz], grade: A, max_quiet: 60, checked: 2026-12-27,
    url: "https://nukib.gov.cz/en/infoservis-en/news/"}     # Czechia; analyses of Russian state groups, among other news
 - {id: jpcert, name: JPCERT/CC, home: "https://blogs.jpcert.or.jp/en/", kind: rss, section: alerts, article: feed, hosts: [jpcert.or.jp], grade: A, max_quiet: 60, checked: 2026-12-27,
-   url: "https://blogs.jpcert.or.jp/en/atom.xml"}          # Japan; its own malware analyses, for GIR-3
+   url: "https://blogs.jpcert.or.jp/en/atom.xml"}          # Japan; its own malware analyses, for GIR-2
 # These four, recorded_future and withsecure come from FIRST's list of members (first.org/members/teams, read on 2026-12-27).
 # Only national teams and research vendors were looked at, because the internal teams of companies rarely report in public. MIL.CERT-UA is a member too, but its site has no reports or feed yet.
 
@@ -93,9 +93,12 @@
 - {id: withsecure, name: WithSecure W/Labs, kind: page, only: /resources-hub/w-labs/, section: research, article: page, hosts: [withsecure.com], grade: B, max_quiet: 120, checked: 2026-12-27,
    url: "https://www.withsecure.com/en/resources-hub/w-labs/"}      # found GREYVIBE; the page shows no dates
 - {id: proofpoint, name: Proofpoint Threat Insight, kind: page, only: /blog/threat-insight/, section: research, article: page, hosts: [proofpoint.com], grade: B, max_quiet: 120,
-   checked: 2026-12-26, url: "https://www.proofpoint.com/us/blog/threat-insight"}   # shows only featured and popular reports without JavaScript
+   checked: 2026-12-26, url: "https://www.proofpoint.com/us/blog/threat-insight"}   # shows only featured and popular reports without JavaScript; its feed has no research
 - {id: trendmicro, name: Trend Micro Research, kind: rss, section: research, article: page, hosts: [trendmicro.com], grade: B, max_quiet: 45, checked: 2026-12-25,
    url: "https://feeds.feedburner.com/TrendMicroResearch"}
+
+- {id: doublepulsar, name: Kevin Beaumont, home: "https://doublepulsar.com/", kind: rss, section: research, article: feed, hosts: [doublepulsar.com], grade: F, max_quiet: 90, checked: 2026-12-29,
+   url: "https://doublepulsar.com/feed"}                # DoublePulsar, a personal blog on attacks under way
 
 # Vulnerabilities: exploitation seen in the wild, and vendors' own advisories
 - {id: greynoise, name: GreyNoise, kind: rss, section: research, article: page, hosts: [greynoise.io], grade: B, max_quiet: 45, checked: 2026-12-25,
@@ -107,24 +110,17 @@
 - {id: cisco, name: Cisco PSIRT, home: "https://sec.cloudapps.cisco.com/security/center/publicationListing.x", kind: rss, section: alerts, article: feed, hosts: [cloudapps.cisco.com], grade: B, max_quiet: 45, checked: 2026-12-25,
    url: "https://sec.cloudapps.cisco.com/security/center/psirtrss20/CiscoSecurityAdvisory.xml"}
 
-# Mastodon. The accounts exist and were active in December 2026; only campuscodi's feed itself was opened.
-- {id: m_esetresearch, name: "ESET Research, Mastodon", kind: rss, section: social, article: post, hosts: [infosec.exchange], grade: B, max_quiet: 45,
-   url: "https://infosec.exchange/@ESETresearch.rss"}
-- {id: m_threatinsight, name: "Proofpoint Threat Insight, Mastodon", kind: rss, section: social, article: post, hosts: [infosec.exchange], grade: B, max_quiet: 45,
-   url: "https://infosec.exchange/@threatinsight.rss"}   # Proofpoint; fills the gaps in the watched page above
+# One publisher, one channel: its site if the program can read it, a social network only if it can't. So on 29 December 2026 the Mastodon accounts of
+# ESET and Proofpoint gave way to their sites, and Kevin Beaumont's to his blog. Two personal accounts went because in the data none of their posts led to a report.
+# Shadowserver's site has no feed and doesn't let the program in, so its account stays.
 - {id: m_shadowserver, name: "Shadowserver, Mastodon", kind: rss, section: social, article: post, hosts: [infosec.exchange], grade: B, max_quiet: 30,
    url: "https://infosec.exchange/@shadowserver.rss"}
-- {id: m_campuscodi, name: "Catalin Cimpanu, Mastodon", kind: rss, section: social, article: post, hosts: [mastodon.social], grade: F, max_quiet: 30, checked: 2026-12-25,
-   url: "https://mastodon.social/@campuscodi.rss"}       # Catalin Cimpanu, Risky Business
-- {id: m_gossithedog, name: "Kevin Beaumont, Mastodon", kind: rss, section: social, article: post, hosts: [cyberplace.social], grade: F, max_quiet: 30,
-   url: "https://cyberplace.social/@GossiTheDog.rss"}    # Kevin Beaumont
-- {id: m_wdormann, name: "Will Dormann, Mastodon", kind: rss, section: social, article: post, hosts: [infosec.exchange], grade: F, max_quiet: 30,
-   url: "https://infosec.exchange/@wdormann.rss"}        # Will Dormann
 
-# News
-- {id: therecord, name: The Record, kind: rss, section: news, article: none, hosts: [therecord.media], grade: F, max_quiet: 7, checked: 2026-12-25,
+# News. These are hints where to find an original, never sources, and they retell the same events. In the week of 22-29 December 2026 The Hacker News had every flaw and
+# attack that served a requirement here, so one is enough. The other two stay switched off; the check of a bulletin still knows them as news sites.
+- {id: therecord, enabled: false, name: The Record, kind: rss, section: news, article: none, hosts: [therecord.media], grade: F, max_quiet: 7, checked: 2026-12-25,
    url: "https://therecord.media/feed"}                  # holds only about a day of items
-- {id: bleepingcomputer, name: BleepingComputer, kind: rss, section: news, article: none, hosts: [bleepingcomputer.com], grade: F, max_quiet: 7, checked: 2026-12-24,
+- {id: bleepingcomputer, enabled: false, name: BleepingComputer, kind: rss, section: news, article: none, hosts: [bleepingcomputer.com], grade: F, max_quiet: 7, checked: 2026-12-24,
    url: "https://www.bleepingcomputer.com/feed/"}
 - {id: hackernews, name: The Hacker News, kind: rss, section: news, article: none, hosts: [thehackernews.com], grade: F, max_quiet: 7, checked: 2026-10-27,
    url: "https://feeds.feedburner.com/TheHackersNews"}

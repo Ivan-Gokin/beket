@@ -58,7 +58,7 @@
 "Which mass campaigns could reach staff and accounts?": "Які масові кампанії можуть дістатися працівників та акаунтів?"
 "Is Ukraine among the confirmed targets?": "Чи є Україна серед підтверджених цілей?"
 "Is it mainly about a vulnerability, in a product we watch?": "Чи йдеться передусім про вразливість у продукті, за яким ми стежимо?"
-"Is it a threat seen elsewhere that could work here too?": "Чи це загроза з іншої країни, яка може спрацювати й тут?"
+"Is it a threat seen elsewhere that could work here too, and not mainly a vulnerability?": "Чи це загроза з іншої країни, яка може спрацювати й тут, а не передусім вразливість?"
 
 # Topics (topics.yaml)
 "Ukraine": "Україна"
@@ -183,14 +183,14 @@
 "Other states": "Інші держави"
 "Nobody named": "Нікого не названо"
 
-# Types of product, for GIR-2
+# Types of product, for GIR-3
 "Mail servers": "Поштові сервери"
 "Network devices": "Мережеві пристрої"
 "Operating systems": "Операційні системи"
 "Everyday programs": "Повсякденні програми"
 "Websites and their components": "Сайти та їхні компоненти"
 "Remote support and administration": "Віддалена підтримка й адміністрування"
-"Virtualisation, backup and file servers": "Віртуалізація, резервні копії та файлові сервери"
+"Virtualisation, backup, file and print servers": "Віртуалізація, резервні копії, файлові сервери та друк"
 "Which attacks go through shared services: Microsoft 365 and Entra ID, GitHub, Google Workspace?": "Які атаки йдуть через спільні сервіси: Microsoft 365 та Entra ID, GitHub, Google Workspace?"
 "Shared online services": "Спільні онлайн-сервіси"
 "Security systems": "Системи кібербезпеки"

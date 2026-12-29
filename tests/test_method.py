@@ -37,19 +37,21 @@ def test_each_page_needs_its_own_approval(store, folder):  # noqa: F811
 
 def test_the_pages_show_what_the_program_uses(store, folder):  # noqa: F811
     (folder / "my_site.yaml").write_text("pages: {" + ", ".join(f"{p}: 2026-12-29" for p in method.PAGES) + "}")
-    (folder / "my_sources.yaml").write_text("- {id: bleepingcomputer, enabled: false}\n- {id: synaptic, grade: B}")
+    (folder / "my_sources.yaml").write_text("- {id: trendmicro, enabled: false}\n- {id: synaptic, grade: B}")
     files = build(store, folder)
     listed = files["en/sources.html"]
-    assert "BleepingComputer" not in listed and re.search(r'>Synaptic Security</a></th><td[^>]*><span class="rate">B<', listed)
+    assert "Trend Micro Research" not in listed and "BleepingComputer" not in listed and re.search(r'>Synaptic Security</a></th><td[^>]*><span class="rate">B<', listed)
     rows = list(csv.DictReader(io.StringIO(files["data/sources.csv"].lstrip("\ufeff"))))
     assert len(rows) == len(sources.load_config(folder)[0]) and {r["grade"] for r in rows if r["kind"] == "team"} == {"A"}
     needs = girs.Requirements(folder)
     for lang, say in (("en/", str), ("", site.language.load("uk", folder))):
         page = files[lang + "requirements.html"]
         assert all(site._(say(p["question"])) in page for g in needs.girs for p in g["parts"])
-    inside, outside = files["en/products.html"].split("<h2>Not in the bulletin</h2>")
-    assert [n in inside for n in ("Mail servers", "Security systems", "Network devices", "Databases", "Operating systems", "Everyday programs")] == [True] * 5 + [False]
-    assert "Everyday programs" in outside and "Forti*" not in inside
+    assert "Not in the bulletin" not in files["en/products.html"] and "Forti*" not in files["en/products.html"]
+    kinds = yaml.safe_load((folder / "products.yaml").read_text("utf-8"))
+    (folder / "products.yaml").write_text(yaml.safe_dump([{k: v for k, v in c.items() if (c["key"], k) != ("apps", "bulletin")} for c in kinds]))
+    inside, outside = build(store, folder)["en/products.html"].split("<h2>Not in the bulletin</h2>")
+    assert [n in inside for n in ("Mail servers", "Office telephony", "Everyday programs")] == [True, True, False] and "Everyday programs" in outside
     assert 'href="scales.html#tlp">TLP:CLEAR' in files["en/index.html"] and "TLP:AMBER+STRICT" in files["scales.html"]
 
 
@@ -59,7 +61,7 @@ def test_the_pipeline_counts_and_links(store, folder):  # noqa: F811
     page, n = files["en/pipeline.html"], len(sources.load_config(folder)[0])
     assert f"reads {n} public sources" in page and "{" not in page.partition('class="flow"')[2].partition("</ol>")[0]
     assert 'href="sources.html"' in page and 'href="requirements.html"' not in page and "/blob/main/content/girs.yaml" in page
-    assert 'href="pipeline.html"><b>' in files["en/index.html"]
+    assert files["en/index.html"].count('href="pipeline.html"') == 2           # the menu and "About the project"
 
 
 def test_a_skill_can_be_downloaded(store, folder):  # noqa: F811
@@ -102,6 +104,14 @@ def test_every_source_has_a_name_and_a_page():
     for s in sources.load_config()[0]:
         assert s.get("name") and method.home(s).startswith("https://"), s["id"]
         assert not re.search(r"\.(rss|xml|json)$|/feed/?$", method.home(s)), s["id"]
+
+
+def test_one_publisher_has_one_channel():
+    used = sources.load_config()[0]
+    names = [s["name"].split(",")[0] for s in used if s["kind"] in ("rss", "page")]
+    assert len(names) == len(set(names)) and sum(s.get("section") == "news" for s in used) == 1
+    hosts = [h for s in used if s.get("section") in ("alerts", "research", "news") for h in s["hosts"]]
+    assert len(hosts) == len(set(hosts))
 
 
 def test_a_copy_can_do_without_these_pages(store, folder):  # noqa: F811

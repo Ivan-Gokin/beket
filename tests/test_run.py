@@ -119,7 +119,7 @@ def test_weekly_brief(store, web):
     assert "45[.]77[.]12[.]9" in text and "45.77.12.9" not in text
     assert "Old post" not in text and "CVE-2020-0001" not in text and "main.py" not in text
     first, second, third, rest = re.split(r"GIR-\d: ", text)[1:4] + [text.split("WHAT THIS BRIEF CAN'T ANSWER")[1]]
-    assert "Nothing in this week's reports." in first and "Acme VPN RCE" in second and "Worm in npm packages" in third.split("EEI-3.1")[1]
+    assert "Nothing in this week's reports." in first and "Acme VPN RCE" in third and "Worm in npm packages" in second.split("EEI-2.1")[1]
     assert text.count("Worm in npm packages") == 1 and "This needs an analyst." in rest and "Headline" not in text       # a news site is not an original
     uk = everything(store, SOURCES, run_id, "uk")
     assert "Тижневий огляд, 17.12.2026 - 24.12.2026" in uk and "строк 3 дн. (2026-12-26)" in uk and "Worm in npm packages" in uk
@@ -346,7 +346,7 @@ def test_links_outlive_the_brief(store, web, monkeypatch):
             cli.publish_brief(store, client, SOURCES, run_id)
     publish(NOW)
     worm = [r for r in links() if r["url"] == "https://blog.test/npm"]
-    assert worm == [{"brief": f"{NOW:%Y-%m-%d}", "requirement": "GIR-3", "published": worm[0]["published"], "source": "blog", "title": "'=Worm, in \"npm\" packages", "url": "https://blog.test/npm", "sectors": ""}]
+    assert worm == [{"brief": f"{NOW:%Y-%m-%d}", "requirement": "GIR-2", "published": worm[0]["published"], "source": "blog", "title": "'=Worm, in \"npm\" packages", "url": "https://blog.test/npm", "sectors": ""}]
     assert "https://blog.test/party" not in {r["url"] for r in links()}         # collected, but no brief mentioned it
     before = links()
     publish(NOW + timedelta(days=500))
@@ -381,3 +381,20 @@ def test_the_brief_leads_to_the_fix(store, web, monkeypatch):
     assert "https://acme.test/notice-2222" in lines["CVE-2026-2222"] and "break-in" in lines["CVE-2026-2222"]
     assert "https://acme.test/notice-1111" in lines["CVE-2026-1111"] and "break-in" not in lines["CVE-2026-1111"]
     assert "cve.org" in lines["CVE-2026-3333"] and "шукати ознаки зламу" in uk
+
+
+def test_old_numbers_change_once(store, web):
+    web.pages["https://blog.test/feed"] = feed(("Worm in npm packages", "https://blog.test/npm", day(2), "A supply chain attack"))
+    go(store, web)
+    store.put(brief.LINKS, b"brief,requirement,published,source,title,url,sectors\n2026-12-24,GIR-2,2026-12-23,x,\"Flaw, a\",https://x.example/f,\n2026-12-24,GIR-1,2026-12-23,x,T,https://x.example/t,\n")
+    now = lambda: {i["title"]: i["gir"] for i in pipeline.read_tables(store, "items")}
+    before = now()
+    assert before["Worm in npm packages"] == "GIR-2" and before["Acme VPN RCE"] == "GIR-3"
+    state = pipeline.load_state(store)
+    assert state.pop("numbers") == pipeline.NUMBERS             # as if stored by the old program
+    pipeline.save_state(store, state)
+    for _twice in range(2):
+        pipeline.renumber(store, pipeline.load_state(store))
+        after, links = now(), store.get(brief.LINKS).decode()
+        assert after["Worm in npm packages"] == "GIR-3" and after["Acme VPN RCE"] == "GIR-2"
+        assert "GIR-3,2026-12-23,x,\"Flaw, a\"" in links and "GIR-1,2026-12-23" in links

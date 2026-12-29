@@ -10,7 +10,7 @@ from . import bulletin, parse
 from .brief import judge
 from .content import read
 from .fetch import FetchError, fetch, host_allowed
-from .girs import EXPLOIT, FLAW
+from .girs import ATTACKED, EXPLOIT, FLAW
 from .parse import item_id
 from .pipeline import read_tables
 
@@ -115,6 +115,9 @@ def build(store, now, needs, sources, client=None):
     for f in flaws if client else ():
         f.update(look_up(client, f["cve"]))
 
+    # A news title often says that a product is attacked before any list or CVE number does
+    unlisted = [{"type": needs.product(i["title"]), "title": i["title"], "url": i["url"], "published": day(i)} for i in sorted(items.values(), key=day, reverse=True)
+                if i["section"] == "news" and not {f["cve"] for f in flaws} & set(i["cves"]) and needs.counts(i["title"]) and ATTACKED.search(i["title"])]
     known = [h for s in sources if s.get("section") in ("alerts", "research") for h in s["hosts"]]
     news = []
     for i in sorted((i for i in items.values() if i["section"] == "news"), key=rank, reverse=True):
@@ -123,4 +126,4 @@ def build(store, now, needs, sources, client=None):
             news.append({"title": i["title"], "url": i["url"], "published": day(i), "requirement": i.get("gir") or "", "original": links[:5]})
     return {"from": since.isoformat(), "to": f"{now:%Y-%m-%d}",
             "types": needs.bulletin, "requirements": [{k: g.get(k, "") for k in ("id", "name", "question", "decision")} for g in needs.girs], "reports": reports, "flaws": flaws,
-            "exploited_elsewhere": sorted(set(others)), "only_in_the_news": news[:NEWS]}
+            "flaws_to_look_up": unlisted[:NEWS], "exploited_elsewhere": sorted(set(others)), "only_in_the_news": news[:NEWS]}

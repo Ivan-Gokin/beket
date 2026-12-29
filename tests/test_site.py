@@ -47,7 +47,7 @@ def full(store):  # noqa: F811
     store.put(f"brief/{RUN}.en.md", BRIEF.encode())
     store.put(f"brief/{RUN}.uk.md", BRIEF.replace("Weekly brief", "Тижневий огляд").encode())
     store.put(f"brief/{RUN}.check.md", b"# For you to check\n\n- SECRET-CHECK 1.2.3.4\n")
-    store.put("brief/links.csv", b"brief,requirement,published,source,title,url\n2026-12-27,GIR-2,2026-12-26,blog,Flaw in Acme,https://v.test/flaw\n2026-12-20,GIR-2,2026-12-19,blog,Older thing,https://v.test/older\n")
+    store.put("brief/links.csv", b"brief,requirement,published,source,title,url\n2026-12-27,GIR-3,2026-12-26,blog,Flaw in Acme,https://v.test/flaw\n2026-12-20,GIR-3,2026-12-19,blog,Older thing,https://v.test/older\n")
     team.add(store, [team.row(7, "UAC-0099: SECRETTOOL", "Private words of the report with 5.6.7.8 and UAC-0099", NOW)])
     return store
 
@@ -67,7 +67,7 @@ def test_nothing_approved_means_no_site(full, folder, tmp_path, monkeypatch, cap
     pages = sorted(p.relative_to(tmp_path / "out").as_posix() for p in (tmp_path / "out").rglob("*.html"))
     assert pages == ["en/index.html", "index.html"]          # the address opens, says what is going on, and shows nothing unapproved
     page = (tmp_path / "out" / "index.html").read_text("utf-8")
-    assert "щойно їх перевірить людина" in page and not re.search(r"UAC-\d|Sandworm|<nav[^>]*>\s*<a", page) and "data/" not in page
+    assert "щойно їх перевірить людина" in page and not re.search(r"UAC-\d|Sandworm|lane axis", page) and "data/" not in page
 
 
 def test_only_approved_lines_get_out(full, folder):

@@ -47,6 +47,11 @@ def load_config(folder=CONTENT):
     return merge(shared, mine), ignore
 
 
+def news_hosts(folder=CONTENT):
+    """Sites that retell others, those switched off included: a bulletin may not cite them."""
+    return [h for s in (*_read(folder / "sources.yaml"), *_read(folder / "my_sources.yaml")) if s.get("section") == "news" for h in s.get("hosts") or []]
+
+
 def _read(path):
     if not path.is_file():
         return []

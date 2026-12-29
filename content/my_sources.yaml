@@ -5,5 +5,5 @@
 # Both test the source first and write the entry here.
 #
 # To change a shared source, or switch it off, name it without a url:
-#   - {id: bleepingcomputer, enabled: false}
+#   - {id: trendmicro, enabled: false}
 #   - {id: talos, grade: B, max_quiet: 45}

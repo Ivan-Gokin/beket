@@ -16,7 +16,7 @@ from . import language
 from .content import PLACE
 from .extract import defang
 from .fetch import FetchError, host_allowed
-from .girs import ENTRY, EXPLOIT, MASS, PEOPLE, SUPPLY
+from .girs import ATTACKS, ELSEWHERE, ENTRY, EXPLOIT, FLAWS, MASS, PEOPLE, SUPPLY
 from .landscape import _cell
 from .parse import CHECK_FIRST, item_id
 from .pipeline import RECENT, read_tables, run_time
@@ -65,7 +65,7 @@ def judge(items, needs):
     for i in items.values() if needs else ():
         if i["section"] == "kev":
             i["gir"] = needs.assign(i["title"], "", "kev", False)
-        elif i.get("gir") == "GIR-2" and not needs.counts(i["title"]):
+        elif i.get("gir") == FLAWS and not needs.counts(i["title"]):
             i["gir"] = ""
     return items
 
@@ -103,7 +103,7 @@ def build(store, state, run_id, needs, lang="en", attackers=None, attacks=(), de
 
     def people():
         seen = {r["url"]: (f"{', '.join(r['groups']) or PLACE.team}: {r['title']}", r["url"]) for r in cert_now if r["people"]}
-        seen.update({i["url"]: line(i) for i in by_need.get("GIR-1", []) if PEOPLE.search(f"{i['title']} {i['summary']}")})
+        seen.update({i["url"]: line(i) for i in by_need.get(ATTACKS, []) if PEOPLE.search(f"{i['title']} {i['summary']}")})
         return list(seen.values())
 
     def tools():
@@ -116,7 +116,7 @@ def build(store, state, run_id, needs, lang="en", attackers=None, attacks=(), de
 
     def cves():
         found = {}
-        for i in by_need.get("GIR-1", []):
+        for i in by_need.get(ATTACKS, []):
             for c in i["cves"]:
                 found.setdefault(c, i["url"])
         for r in cert_now:
@@ -124,7 +124,7 @@ def build(store, state, run_id, needs, lang="en", attackers=None, attacks=(), de
                 found.setdefault(c, r["url"])
         return sorted(found.items(), reverse=True)
 
-    flaws, elsewhere = by_need.get("GIR-2", []), by_need.get("GIR-3", [])
+    flaws, elsewhere = by_need.get(FLAWS, []), by_need.get(ELSEWHERE, [])
     unwatched = [i for i in rows if not i.get("gir") and needs.flaw(i["title"], i["section"]) and i["section"] != "manual" and not i.get("topics")]
     order = [name for name, _pattern in needs.watched]
     kind = lambda i: needs.product(i["title"])
@@ -163,7 +163,7 @@ def build(store, state, run_id, needs, lang="en", attackers=None, attacks=(), de
                 parts.append((question, (lines if p["answer"] == "kev" else _cut(lines, ANSWER_LIMIT, _)) or [(_("Nothing in this week's reports."), None)]))
         if rest := [line(i) for i in by_need[g["id"]] if i["url"] not in shown]:
             parts.append((_("Other reports"), _cut(rest, REPORT_LIMIT, _)))
-        if g["id"] == "GIR-2" and (others := sum(i["section"] != "kev" for i in unwatched)):
+        if g["id"] == FLAWS and (others := sum(i["section"] != "kev" for i in unwatched)):
             parts.append(("", [(_("Other reports on flaws in products we don't watch: {n}").format(n=others), None)]))
         sections.append((f"{g['id']}: {_(g['name'])}", _(g["question"]) + (f" {_('Helps you decide')}: {_(g['decision'])}" if g.get("decision") else ""), parts))
     outside = [i for i in rows if not i.get("gir") and i not in unwatched]
@@ -183,7 +183,7 @@ def remember(store, state, run_id, content, attacks=()):
     shown = {url for _h, _i, parts in content["sections"] for _q, lines in parts for _t, url in lines if url}
     old = list(csv.DictReader(io.StringIO((store.get(LINKS) or b"").decode())))
     known = {r["url"] for r in old if r["brief"] == f"{_now:%Y-%m-%d}"}
-    new = {r["url"]: ("GIR-1", r["date"], r["source"], r["title"], r["url"], " ".join(r.get("sectors") or [])) for r in attacks}
+    new = {r["url"]: (ATTACKS, r["date"], r["source"], r["title"], r["url"], " ".join(r.get("sectors") or [])) for r in attacks}
     new.update({i["url"]: (i.get("gir") or "", f"{i['published_at']:%Y-%m-%d}" if i["published_at"] else "", i["source_id"], i["title"], i["url"], " ".join(i.get("sectors") or [])) for i in items.values()})
     out = io.StringIO()
     write = csv.writer(out, lineterminator="\n")

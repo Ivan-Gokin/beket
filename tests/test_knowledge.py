@@ -123,14 +123,14 @@ def test_the_guide_in_both_languages(full):
 def test_a_report_carries_its_field_to_the_site(full):
     """From a row of the links table to the mark that sorts it."""
     store, folder = full
-    store.put("brief/20261224T120000Z.en.md", b"# Weekly brief, a to b\n\n## GIR-2: Flaws\n\n**Q**\n\n- CVE-2026-1 FortiGate flaw [open](https://x.example/fw)\n- Clinic hit [open](https://x.example/clinic)\n")
+    store.put("brief/20261224T120000Z.en.md", b"# Weekly brief, a to b\n\n## GIR-3: Flaws\n\n**Q**\n\n- CVE-2026-1 FortiGate flaw [open](https://x.example/fw)\n- Clinic hit [open](https://x.example/clinic)\n")
     store.put("brief/20261224T120000Z.uk.md", store.get("brief/20261224T120000Z.en.md"))
-    store.put(brief.LINKS, b"brief,requirement,published,source,title,url,sectors\n2026-12-24,GIR-3,2026-12-23,x,Clinic hit,https://x.example/clinic,health it\n2026-12-24,GIR-2,2025-01-01,x,Old,https://x.example/old,finance\n")
+    store.put(brief.LINKS, b"brief,requirement,published,source,title,url,sectors\n2026-12-24,GIR-2,2026-12-23,x,Clinic hit,https://x.example/clinic,health it\n2026-12-24,GIR-3,2025-01-01,x,Old,https://x.example/old,finance\n")
     pages = build(store, folder, True)
     assert 'data-own="health it"><a href="https://x.example/clinic"' in pages["brief-2026-12-24.html"] and 'data-use="edge"><a href="https://x.example/fw"' in pages["brief-2026-12-24.html"]
     last = pages["start.html"].split('id="s4"')[1]
     assert "x.example/clinic" in last and "x.example/old" not in last and "x.example/old" in pages["archive.html"]
-    store.put(brief.LINKS, b"brief,requirement,published,source,title,url\n2026-12-24,GIR-3,2026-12-23,x,Hospital hit,https://x.example/clinic\n")      # stored before the column existed
+    store.put(brief.LINKS, b"brief,requirement,published,source,title,url\n2026-12-24,GIR-2,2026-12-23,x,Hospital hit,https://x.example/clinic\n")      # stored before the column existed
     assert 'data-own="health"' in build(store, folder, True)["archive.html"]
 
 
@@ -161,7 +161,7 @@ def test_unwatched_products_leave_the_brief_at_once(tmp_path):
     """Which products count is a setting; a flaw stored under an older one is judged again."""
     store, run = LocalStore(tmp_path), "20261227T120000Z"
     row = lambda n, title: {**{f.name: None for f in pipeline.ITEMS}, "item_id": f"kev:{n}", "run_id": run, "source_id": "cisa_kev", "section": "kev", "title": title, "url": f"https://x.example/{n}", "summary": "", "cves": [f"CVE-2026-{n}"],
-                            "kev_cves": [], "ttps": [], "uacs": [], "groups": [], "topics": [], "ioc_count": 0, "gir": "GIR-2", "published_at": NOW - timedelta(days=1), "kev_due": "2026-12-30"}
+                            "kev_cves": [], "ttps": [], "uacs": [], "groups": [], "topics": [], "ioc_count": 0, "gir": "GIR-3", "published_at": NOW - timedelta(days=1), "kev_due": "2026-12-30"}
     pipeline._save_table(store, "items", run, [row(1, "Quantum CatDV Server Flaw"), row(2, "Fortinet FortiOS Flaw")], pipeline.ITEMS)
     text = brief.to_markdown(brief.build(store, {}, run, girs.Requirements()))
     assert "x.example/2" in text and "x.example/1)" not in text and "outside the products we watch" in text and "Quantum CatDV" in text

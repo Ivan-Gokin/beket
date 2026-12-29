@@ -17,7 +17,6 @@ NEWS = re.compile(r"\[(?P<title>[^\[\]]+)\]\((?P<url>[^()\s]+)\) - (?P<source>[^
 LINK = re.compile(r"\[([^\[\]]+)\]\(([^()\s]+)\)")
 PAGE = re.compile(r"[a-z]+\.html(#[a-z]+)?")
 IOC = re.compile(r"\b(?:\d{1,3}(?:\.|\[\.\])){3}\d{1,3}\b|\b[0-9a-f]{32,}\b", re.I)
-BOX = '<span class="box" aria-hidden="true"></span>'
 CVE = re.compile(r"CVE-\d{4}-\d{4,}")
 
 
@@ -106,19 +105,6 @@ def news(b):
     return out
 
 
-def main_things(b):
-    """(heading, [what to do]) from the top of the bulletin, for the front page."""
-    head = ""
-    for x in b.blocks:
-        if x[0] == "h2" and head or x[0] == "news":
-            break
-        if x[0] == "h2":
-            head = x[1]
-        elif x[0] == "todo":
-            return head, x[1]
-    return "", []
-
-
 def flaws(b):
     """[(the product cell, what to do, the flaw)] of the tables, without the rows that name a type."""
     return [r for x in b.blocks if x[0] == "table" for r in x[2] if len(r) > 2 and r[1]]
@@ -145,7 +131,7 @@ def problems(text, folder=CONTENT):
         out.append(f"square brackets are for marks such as [B2] only. If the report doesn't say something, say so in words: {left[0]}")
     if found := IOC.search(plain):
         out.append(f"an indicator stands in the text; link to the report or to a collection instead: {found[0][:12]}...")
-    aggregators = [h for s in sources.load_config(folder)[0] if s.get("section") == "news" for h in s["hosts"]] if (folder / "sources.yaml").is_file() else []
+    aggregators = sources.news_hosts(folder)
     out += [f"a news site is not an original source: {title}" for _need, title, url, *_rest in news(b) if host_allowed(url, aggregators)]
     if not news(b) and not flaws(b):
         out.append("there is nothing in it: no news and no table")
@@ -222,7 +208,7 @@ def render(b, scale=""):
                 out += f'<table class="t"><thead><tr>{head}</tr></thead><tbody>\n{rows}</tbody></table>\n'
             else:
                 tag = "ol" if kind == "ol" else "ul"
-                box = BOX if kind == "todo" else ""
+                box = '<span class="box" aria-hidden="true"></span>' if kind == "todo" else ""
                 out += f'<{tag} class="{"todo" if kind == "todo" else "lines"}">' + "".join(f"<li>{box}<span>{inline(t, scale)}</span></li>" if box else f"<li>{inline(t, scale)}</li>" for t in x[0]) + f"</{tag}>\n"
         return out
 

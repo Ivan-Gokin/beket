@@ -156,6 +156,14 @@ people:
 exploit:
   - '(?<!no )(?<!without a )(?:proof[- ]of[- ]concept|\bPoC\b|public(?:ly available)? exploit|exploit(?: code)? (?:(?:is|was) (?:now )?public|(?:(?:is|was) )?(?:now )?(?:released|published|available)\b)|публічн\w+ експлойт)'
 
+# A title says that a product is under attack, often before there is a CVE number
+attacked:
+  - '\bexploit(?:ed|ing|s|ation)?\b'
+  - 'zero-?day'
+  - '\b0-day'
+  - '\battack(?:s|ed)? (?:targeting|exploiting|against)|\btargeted\b|under attack|active attacks'
+  - '\b(?:attackers|hackers) (?:exploit|abuse|chain|use)'
+
 # An online service that many share was abused, not only mentioned
 abuse:
   - 'token'

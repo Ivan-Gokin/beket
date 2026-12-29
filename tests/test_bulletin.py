@@ -36,7 +36,7 @@ The report doesn't say who sent them.
 
 </details>
 
-## GIR-2. Exploited flaws
+## GIR-3. Exploited flaws
 
 The rest is up to you: [how to](products.html#follow).
 
@@ -58,20 +58,21 @@ def issued(folder):  # noqa: F811
 
 
 def test_a_bulletin_on_the_site(full, issued):  # noqa: F811
-    full.put("released/2026-12-27.json", b"{}")
+    site.approve(full)            # a brief written by rules, four days older
     (issued / "my_site.yaml").write_text("pages: {products: 2026-12-29, scales: 2026-12-29}")
     files = site.Site(full, topics.load(full), NOW, folder=issued).files()
     page = files["brief-2026-12-31.html"]
     assert '<a href="https://vendor.test/letters">Вигадана група надсилає вигадані листи</a>' in page and 'href="scales.html">[B2]</a>' in page
     assert page.count("<h2 id=") == page.count('<li class="h2">') == 3 and "Acme &lt; 2.1 &amp; others" in page and "<details" in page
     assert re.search(r'<tr class="kind"><th[^>]*colspan="3"><b>Operating systems</b>', page) and "**" not in page
-    assert 'id="follow"' in files["products.html"] and "Вигадана група" in files["index.html"] and "brief-2026-12-31.html" in files["index.html"]
+    assert 'id="follow"' in files["products.html"]
     assert "https://vendor.test/letters" in files["en/archive.html"] and "Weekly bulletin, 24-31.12.2026" in files["en/feed.xml"]
     (issued / "my_landscape.yaml").write_text("groups: [{name: Turla, reviewed: 2026-12-27}]")
     files = site.Site(full, topics.load(full), NOW, folder=issued).files()
     front = files["en/index.html"]
-    assert front.index("Weekly bulletin") < front.index("<b>Update</b> Acme") < front.index("A made-up group") < front.index("class=big") and front.count("<h1") == 1
-    assert front.count("<div") == front.count("</div>") and 'template=feedback-en.yml"' in files["en/brief-2026-12-31.html"] and 'template=feedback-uk.yml"' in files["brief-2026-12-31.html"]
+    assert front.index("<h1>Weekly bulletin") < front.index("<b>Update</b> Acme") < front.index('href="https://vendor.test/letters"') < front.index("Was it useful?") < front.index("Earlier issues") < front.index("class=big") < front.index('id="about"')
+    assert front.count("<h1") == 1 and front.count("<div") == front.count("</div>") and 'aria-current="page">Bulletin' in front and front.count('href="brief-2026-12-27.html"') == 1
+    assert 'template=feedback-en.yml"' in files["en/brief-2026-12-31.html"] and 'template=feedback-uk.yml"' in files["brief-2026-12-31.html"] and "<description>A made-up group sends made-up letters</description>" in files["en/feed.xml"]
     assert any("Acme OS" in files[p] and "Update to 2.1" in files[p] for p in files if p.startswith("en/") and p.endswith(".html") and "brief" not in p)
 
 
@@ -105,8 +106,9 @@ def item(n, section, title, days=1, **more):
 
 def test_the_material(store, monkeypatch):  # noqa: F811
     stored = [item("a", "research", "New letters", gir="GIR-1", ttps=["T1059.001"]), item("b", "news", "Letters again", gir="GIR-1", links=["https://blog.test/a"]),
-              item("c", "news", "MongoDB flaw CVE-2026-5555", gir="GIR-2", cves=["CVE-2026-5555"], summary="A proof of concept is public."),
+              item("c", "news", "MongoDB flaw CVE-2026-5555", gir="GIR-3", cves=["CVE-2026-5555"], summary="A proof of concept is public."),
               item("kev:CVE-2026-1", "kev", "Linux Kernel Race Condition", days=7.4, cves=["CVE-2026-1"], kev_cves=["CVE-2026-1"]), item("kev:CVE-2026-2", "kev", "Quantum CatDV Injection", cves=["CVE-2026-2"], kev_cves=["CVE-2026-2"]),
+              item("d", "news", "mailcow Warns of Attacks Targeting SOGo Flaw"), item("e", "news", "Hackers Exploit Coinbase Bug"), item("f", "news", "Kali Linux 2026.4 released"),
               item("old", "research", "Old letters", days=9, gir="GIR-1")]
     monkeypatch.setattr(material, "read_tables", lambda *a: stored)
     fresh = {"vulnerabilities": [{"cveID": c, "vendorProject": "SonicWall", "product": "SMA1000", "vulnerabilityName": "SonicWall SMA1000 Authentication Bypass Vulnerability", "dateAdded": d, "dueDate": "2027-01-03", "notes": ""}
@@ -121,6 +123,7 @@ def test_the_material(store, monkeypatch):  # noqa: F811
     assert {f["cve"]: f["why"] for f in found["flaws"]} == {"CVE-2026-1": ["in KEV"], "CVE-2026-3": ["in KEV"], "CVE-2026-5555": ["public exploit"]}
     by = {f["cve"]: f for f in found["flaws"]}
     assert by["CVE-2026-1"]["fixed"] == ["2.1"] and "error" in by["CVE-2026-3"] and by["CVE-2026-5555"]["notice"] == ""         # a news site is no notice
+    assert [(n["type"], n["title"][:7]) for n in found["flaws_to_look_up"]] == [("Mail servers", "mailcow")]
     assert found["exploited_elsewhere"] == ["Quantum CatDV Injection"] and [n["title"] for n in found["only_in_the_news"]] == ["MongoDB flaw CVE-2026-5555"]
 
 
@@ -139,7 +142,7 @@ def test_the_cycle_shows_where_a_page_belongs(full, issued):  # noqa: F811
     cycle = yaml.safe_load((issued / "method.yaml").read_text("utf-8"))["cycle"]
     for name in ("sources", "products", "scales"):
         strip = files[f"en/{name}.html"].partition('<ol class="cycle">')[2].partition("</ol>")[0]
-        assert strip.count("<li") == len(cycle["phases"]) and strip.count('class=now') == sum(name in p["pages"] for p in cycle["phases"]) and 'href="brief-2026-12-31.html"' in strip
+        assert strip.count("<li") == len(cycle["phases"]) and strip.count('class=now') == sum(name in p["pages"] for p in cycle["phases"]) and 'href="index.html"' in strip
     whole = files["en/pipeline.html"]
     assert [p["key"] for p in cycle["phases"]][:3] == ["release", "feedback", "planning"] and whole.index('id="feedback"') < whole.index('class="aside"') < whole.index('id="planning"')
     assert whole.count('class="arc"') == len(cycle["phases"]) == whole.count('<section id="')

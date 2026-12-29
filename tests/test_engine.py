@@ -31,7 +31,7 @@ def test_every_text_is_there_in_both_languages_and_used():
     used = set(re.findall(r"self\.t\([\"']([\w-]+)[\"'][,)]", source)) | {"aim-" + a for a in site.AIMS} | {"sure-" + s for s in ("high", "medium", "low")} \
         | {"link " + k for k in relations.KINDS if k != "none"} | {"back " + k for k in relations.KINDS if k != "none" and k not in relations.SAME} | {"name", "language", "site-readme", "for-you-brief", "for-you-campaigns", "stage-in", "stage-after"} \
         | {f"step-{k}" for k in (1, 2, 3, 4)} | {"base-" + p for p in ("names", "tools", "watch", "links", "reports", "techniques")} | {"known-gaps", "known-others", "known-nobody", "known-use"} | {f"letter-{x}" for x in "abcdef"} | {f"number-{x}" for x in "123456"} | {"level-" + x for x in knowledge.LEVELS} | {"cost-" + x for x in knowledge.COSTS}
-    used |= {"base-" + p for p in method.PAGES} | {"answer-" + x for x in ("rules", "partly", "no")} | {"skill-" + x for x in ("name", "phase", "what", "get")} | {f"sources-{g}{x}" for g in method.GROUPS for x in ("", "-note")} | {"products-in", "products-out", "products-in-note", "products-out-note", "req-decision", "req-test", "method-how", "scale-how", "flow-how", "coll-how"} | {"by-" + w for w in method.WHO}
+    used |= {"base-" + p for p in method.PAGES} | {"answer-" + x for x in ("rules", "partly", "no")} | {"theme-light", "theme-dark"} | {"skill-" + x for x in ("name", "phase", "what", "get")} | {f"sources-{g}{x}" for g in method.GROUPS for x in ("", "-note")} | {"products-in", "products-out", "products-in-note", "products-out-note", "req-decision", "req-test", "method-how", "scale-how", "flow-how", "coll-how"} | {"by-" + w for w in method.WHO}
     assert used == set(texts)
     same = {"new-ttp", "base-reports"} & set(texts)
     for key, text in texts.items():
@@ -75,8 +75,8 @@ team: {name: CERT-FD, about: Its own API, language: en, hosts: [cert.fd.example]
     put("attack.yaml", (shared / "attack.yaml").read_text("utf-8"))
     put("ttps.yaml", (shared / "ttps.yaml").read_text("utf-8"))
     put("girs.yaml", """- {id: GIR-1, name: Attacks here, question: "Who attacks us?", parts: [{id: EEI-1.1, question: "Which groups?", answer: groups}]}
-- {id: GIR-2, name: Flaws, question: "What to patch?", parts: [{id: EEI-2.1, question: "Exploited?", answer: kev}]}
-- {id: GIR-3, name: Elsewhere, question: "What could come?", parts: [{id: EEI-3.1, question: "Suppliers?", answer: supply}]}
+- {id: GIR-3, name: Flaws, question: "What to patch?", parts: [{id: EEI-3.1, question: "Exploited?", answer: kev}]}
+- {id: GIR-2, name: Elsewhere, question: "What could come?", parts: [{id: EEI-2.1, question: "Suppliers?", answer: supply}]}
 """)
     put("topics.yaml", "- {topic: Freedonia, words: [Freedoni]}")
     put("clusters.yaml", "families: {none: Nobody named}\nclusters: [{numbers: [FDC-001], name: Red Duck, family: none, seen: '2026-11', url: 'https://cert.fd.example/p/1'}]")
@@ -127,10 +127,14 @@ def test_a_look_of_your_own(tmp_path):
     build = lambda: site.Site(LocalStore(tmp_path / "data"), topics.load(LocalStore(tmp_path / "data")), datetime(2026, 12, 27, tzinfo=timezone.utc), True, folder).write(tmp_path / "public")
     build()
     page = lambda path: (tmp_path / "public" / path).read_text("utf-8")
-    assert "look/" not in page("index.html")
+    assert "look/" not in page("index.html") and 'id="theme"' not in page("index.html")
     (folder / "look").mkdir()
     (folder / "look" / "look.css").write_text("body{color:red}")
     (folder / "look" / "icon.svg").write_text("<svg xmlns='http://www.w3.org/2000/svg'/>")
     build()
     assert page("look/look.css") == "body{color:red}" and 'href="look/look.css"' in page("index.html") and 'href="../look/icon.svg"' in page("en/index.html")
+    assert 'id="theme"' not in page("index.html")           # one theme only, so there is nothing to switch
+    (folder / "look" / "look.css").write_text(':root[data-theme="dark"]{color:#fff}')
+    build()
+    assert 'id="theme"' in page("en/index.html") and page("en/index.html").index("theme.js") < page("en/index.html").index("style.css")
     assert page("index.html").index("style.css") < page("index.html").index("look/look.css")

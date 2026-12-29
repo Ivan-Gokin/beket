@@ -19,7 +19,7 @@ cycle:
     from: planning
     title: {en: "How the bulletin is made", uk: "Як з'являється бюлетень"}
     what: {en: "You don’t need this to use the bulletin. It is here for those who want to check us or build the same.", uk: "Щоб користуватися бюлетенем, це знати не потрібно. Далі довідка для тих, хто хоче перевірити нас або зробити таке саме."}
-# The steps of the pipeline, in order. {sources}, {girs}, {types} and {all_types} are counted from the lists.
+# The steps of the pipeline, in order. {sources}, {girs} and {types} are counted from the lists.
 #   by     rules (the program), ai or person. More than one is fine
 #   phase  a phase of the cycle above
 #   see    where to look: pages of the site, or files of the repo
@@ -69,7 +69,7 @@ pipeline:
     - name: {en: "Selection", uk: "Відбір"}
       phase: processing
       by: [rules]
-      what: {en: "A report goes to one requirement or to none, and news sites serve only as a hint where to find the original. Flaws are matched against a list of products: {all_types} types, {types} of them for the bulletin.", uk: "Звіт потрапляє до однієї вимоги або до жодної, а новинні сайти лише підказують, де шукати першоджерело. Вразливості звіряються з переліком софту: типів {all_types}, із них для бюлетеня {types}."}
+      what: {en: "A report goes to one requirement or to none, and news sites serve only as a hint where to find the original. Flaws are matched against a list of products: {types} types.", uk: "Звіт потрапляє до однієї вимоги або до жодної, а новинні сайти лише підказують, де шукати першоджерело. Вразливості звіряються з переліком софту, типів у ньому {types}."}
       without: {en: "Without it the bulletin grows until nobody reads it.", uk: "Без цього бюлетень росте, доки його не перестають читати."}
       see: [products, content/products.yaml, cti/girs.py]
     - name: {en: "Assessment", uk: "Оцінка"}
@@ -166,8 +166,8 @@ requirements:
        uk: ["Почніть із рішення.", "Запишіть, хто і що вирішить, маючи відповідь. Якщо вирішувати нічого, вимога зайва."]}
     - {en: ["Split it into questions (EEI).", "Each one should be a question that a particular source can answer."],
        uk: ["Розбийте вимогу на питання (EEI).", "На кожне має бути здатне відповісти конкретне джерело."]}
-    - {en: ["Add a simple test.", "It tells where a report belongs. Here the tests run from the top, and the first “yes” wins."],
-       uk: ["Додайте просту перевірку.", "Вона показує, куди належить звіт. Тут перевірки йдуть згори вниз, і діє перше «так»."]}
+    - {en: ["Add a simple test.", "It tells where a report belongs. Write the tests so that only one of them can say “yes”."],
+       uk: ["Додайте просту перевірку.", "Вона показує, куди належить звіт. Формулюйте перевірки так, щоб «так» могла сказати лише одна."]}
     - {en: ["Mark what stays unanswered.", "A gap you can see is a gap you can close, with your own logs or an analyst."],
        uk: ["Позначте, на що відповіді немає.", "Прогалину, яку видно, можна закрити власними журналами або роботою аналітика."]}
     - {en: ["Review them.", "A requirement that brought no report in a month is either not needed or short of sources."],
@@ -201,6 +201,10 @@ sources:
        uk: ["Ідіть до першоджерела.", "Цитуйте й датуйте новину за тим, хто провів дослідження. Кілька переказів одного звіту - це одна новина."]}
     - {en: ["Use news sites for context.", "They help you notice an event. The link should go to the original."],
        uk: ["Новинні сайти лишіть для контексту.", "Вони допомагають помітити подію, а посилатися варто на оригінал."]}
+    - {en: ["Give each publisher one channel.", "The site, if it can be read. A social account only if there is no other way: it repeats the site and adds small talk."],
+       uk: ["Одне видання - один канал.", "Беріть сайт, якщо його можна прочитати. Акаунт у соцмережі - лише коли іншого шляху немає: він повторює сайт і додає балачок."]}
+    - {en: ["One news site is enough.", "They retell the same events. Compare a week of two sites, and keep the one that missed less."],
+       uk: ["Одного новинного сайту досить.", "Вони переказують ті самі події. Порівняйте тиждень двох сайтів і лишіть той, що пропустив менше."]}
     - {en: ["Start a new source at F.", "F means “can’t be judged yet”, not “bad”. Raise it once the source has published findings of its own for several years."],
        uk: ["Нове джерело починає з F.", "F означає «ще не можна оцінити», а не «погане». Підвищуйте оцінку, коли джерело кілька років публікує власні знахідки."]}
     - {en: ["Watch for silence.", "Write down how many quiet days are normal for each source. After that, check whether it still works."],

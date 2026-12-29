@@ -14,7 +14,7 @@ from .landscape import _cell
 PAGES = ("pipeline", "requirements", "products", "collection", "sources", "scales")
 OTHERS = ("brief", "feedback")        # the newest bulletin, and the form for readers
 WHO = ("rules", "ai", "person")
-MARKS = {"sources", "girs", "types", "all_types"}
+MARKS = {"sources", "girs", "types"}
 GROUPS = ("team", "vendor", "social", "news", "data")
 
 
@@ -122,7 +122,7 @@ class Method:
     def _goes(self, page):
         """(address, name) of a page of the cycle, or None if it isn't on the site."""
         if page == "brief":
-            return (self.link(self.newest()), self.t("weekly-brief")) if self.issues else None
+            return (self.link("index"), self.t("weekly-brief")) if self.issues else None
         if page == "feedback":
             to = self.method["pipeline"].get("feedback")
             return (_url(to[self.lang]), self.t("feedback-link")) if to else None
@@ -173,7 +173,7 @@ class Method:
 
     def pipeline_page(self):
         flow, repo = self.method["pipeline"], self.method["pipeline"].get("repo", "").rstrip("/")
-        n = {"sources": len(self.sources), "girs": len(self.needs.girs), "types": sum(bool(c.get("bulletin")) for c in self.kinds), "all_types": len(self.kinds)}
+        n = {"sources": len(self.sources), "girs": len(self.needs.girs), "types": sum(bool(c.get("bulletin")) for c in self.kinds)}
         steps = {}
         for s in flow["steps"]:
             who = "".join(f'<span class="tag by-{k}">{self.t("by-" + k)}</span>' for k in s["by"])
