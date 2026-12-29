@@ -86,7 +86,7 @@ Who was attacked, how, and what the attacker gets. Two or three sentences.
 ```
 
 - **Order:** the week's main actions, GIR-1, GIR-2, and flaws last. A requirement with nothing to report stays, with one sentence that says so.
-- **The table** has a row for each type of `content/products.yaml` that has a flaw this week, in the order of that file. The types without one stand together in the last row, so the reader sees that they were looked at. Write "none" only after you have been through the news leads as well.
+- **The table** has a row for each type of `content/products.yaml` that has a flaw this week: operating systems, databases, network devices, security systems and mail servers first, then the rest in the order of that file. The types without one stand together in the last row, so the reader sees that they were looked at. Write "none" only after you have been through the news leads as well.
 - **Versions** come from the vendor's notice, not from the news. The CVE record is a second look. If there is no fix, say what to do until then.
 - **The mark** is the rating of the source and of the statement. The letter comes from `content/sources.yaml`; a source that isn't there is F. The number is 1 only if someone independent confirmed it, 2 if it is probably true, 3 if possibly.
 - **Indicators never stand in the text.** Link to the pulse of AlienVault's own account on OTX. If there is none, link to the report. Compare the two: if the pulse lacks something important, such as C2 addresses, say it is only in the report.
