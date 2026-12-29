@@ -25,6 +25,15 @@ def days(folder=CONTENT):
     return sorted({p.name[:10] for p in (folder / FOLDER).glob("*.md")}) if (folder / FOLDER).is_dir() else []
 
 
+def covered(folder=CONTENT):
+    """{address or CVE: the day of the latest bulletin it stands in}, so that the next one doesn't repeat it."""
+    out = {}
+    for path in sorted((folder / FOLDER).glob("*.md")):
+        text = path.read_text("utf-8")
+        out |= {x: path.name[:10] for x in [*(m["url"] for m in NEWS.finditer(text)), *CVE.findall(text)]}
+    return out
+
+
 def _cells(line):
     return [c.strip() for c in line.strip().strip("|").split("|")]
 

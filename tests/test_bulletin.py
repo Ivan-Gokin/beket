@@ -124,6 +124,10 @@ def test_the_material(store, monkeypatch):  # noqa: F811
     assert found["exploited_elsewhere"] == ["Quantum CatDV Injection"] and [n["title"] for n in found["only_in_the_news"]] == ["MongoDB flaw CVE-2026-5555"]
 
 
+def test_what_was_already_said(issued):
+    assert bulletin.covered(issued) == {"https://vendor.test/letters": "2026-12-31", "CVE-2026-1234": "2026-12-31"} and bulletin.covered(issued / "nowhere") == {}
+
+
 def test_the_controls_have_names():
     table = material.read("nist.yaml")
     assert {c for found in table["techniques"].values() for c in found} == set(table["names"])

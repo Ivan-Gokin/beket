@@ -6,7 +6,7 @@ import re
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 
-from . import parse
+from . import bulletin, parse
 from .brief import judge
 from .content import read
 from .fetch import FetchError, fetch, host_allowed
@@ -76,13 +76,14 @@ def build(store, now, needs, sources, client=None):
     judge(items, needs)
     names = {s["id"]: s.get("name") or s["id"] for s in sources}
     table = read("nist.yaml", needs.folder) if (needs.folder / "nist.yaml").is_file() else {"techniques": {}, "names": {}}
+    told = bulletin.covered(needs.folder)
     day = lambda i: f"{i['published_at']:%Y-%m-%d}" if i["published_at"] else ""
     original = {k: i for k, i in items.items() if i["section"] not in ("news", "social")}
     spread = Counter(item_id(u) for i in items.values() if i["section"] in ("news", "social") for u in i.get("links") or [])
 
     def report(i):
         return {"title": i["title"], "url": i["url"], "source": names.get(i["source_id"], i["source_id"]), "grade": i["grade"], "published": day(i), "teaser": i["summary"], "groups": i["groups"], "cves": i["cves"],
-                "techniques": i["ttps"], "controls": controls(i["ttps"], table), "iocs": i["ioc_count"], "exploit": bool(EXPLOIT.search(f"{i['title']} {i['summary']}")), "retold": spread[i["item_id"]]}
+                "techniques": i["ttps"], "controls": controls(i["ttps"], table), "iocs": i["ioc_count"], "exploit": bool(EXPLOIT.search(f"{i['title']} {i['summary']}")), "retold": spread[i["item_id"]], "in_bulletin": told.get(i["url"], "")}
 
     rank = lambda i: (bool(i.get("topics")), spread[i["item_id"]], i["ioc_count"], day(i))
     reports = {g["id"]: [report(i) for i in sorted((i for i in original.values() if i["section"] != "kev" and i.get("gir") == g["id"]), key=rank, reverse=True)][:REPORTS] for g in needs.girs}
@@ -99,7 +100,7 @@ def build(store, now, needs, sources, client=None):
             others += [i["title"]] if i["section"] == "kev" else []
             continue
         for cve in i["cves"] if len(i["cves"]) < 4 else []:         # a roundup names many
-            f = flaws.setdefault(cve, {"cve": cve, "type": needs.product(i["title"]), "title": "", "why": [], "kev_added": "", "epss": None, "notice": "", "news": []})
+            f = flaws.setdefault(cve, {"cve": cve, "type": needs.product(i["title"]), "title": "", "why": [], "kev_added": "", "epss": None, "notice": "", "news": [], "in_bulletin": told.get(cve, "")})
             f["why"] = sorted({*f["why"], *why})
             f["epss"] = max(f["epss"] or 0, i["epss_max"] or 0) or None
             if i["section"] == "kev":
