@@ -3,6 +3,7 @@ import csv
 import io
 import math
 import re
+import zipfile
 from urllib.parse import urlsplit
 
 from . import language, sources
@@ -49,6 +50,10 @@ def load(folder):
     if not c.get("ways") or not all(many(w, 4) for w in c["ways"]) or not all(map(two, c.get("stages") or [None])) \
             or not all(isinstance(w, dict) and set(w) == {"name", "what", "links"} and pair(w["what"], str) and all(str(u).startswith("https://") for u in w["links"].values()) for w in c.get("words") or [None]):
         raise SystemExit("method.yaml: collection needs ways (four cells each), words (name, what and links) and stages (a rule and why)")
+    skills = data.get("skills")
+    if skills and (not pair(skills.get("title"), str) or not pair(skills.get("intro"), str) or not all(
+            isinstance(s, dict) and s.get("phase") in phases and s.get("name") and pair(s.get("what"), str) and (str(s.get("url", "")).startswith("https://") or (folder.parent / "skills" / str(s.get("folder")) / "SKILL.md").is_file() or (ENGINE / "skills" / str(s.get("folder")) / "SKILL.md").is_file()) for s in skills.get("list") or [{}])):
+        raise SystemExit("method.yaml: skills needs title, intro and a list, each with phase, name, what, and url or a folder in skills/ with a SKILL.md")
     rest = data["products"].get("follow")
     if rest and (not pair(rest.get("title"), str) or not all(two({k: v for k, v in x.items() if k != "url"}) for x in rest.get("steps") or [{}])):
         raise SystemExit("method.yaml: follow needs title and steps, each a rule and why, and may have url")
@@ -74,6 +79,17 @@ def home(s):
     if s.get("home") or s["kind"] == "page" or not s.get("hosts"):
         return s.get("home") or s["url"]
     return s["url"].removesuffix(".rss") if s["section"] == "social" else f"https://{s['hosts'][0]}/"
+
+
+def packed(name, adds, root):
+    """A skill as a ZIP file: its folder, and files of the repo it refers to. The same files always give the same bytes."""
+    root = root if (root / "skills" / name).is_dir() else ENGINE
+    files = {p.relative_to(root / "skills").as_posix(): p for p in sorted((root / "skills" / name).rglob("*")) if p.is_file()} | {f"{name}/{to}": root / path for to, path in adds.items()}
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for inside, path in files.items():
+            z.writestr(zipfile.ZipInfo(inside, (1980, 1, 1, 0, 0, 0)), path.read_bytes(), zipfile.ZIP_DEFLATED)
+    return buf.getvalue()
 
 
 class Method:
@@ -168,7 +184,17 @@ class Method:
         more = self.method["cycle"].get("reference") or {}
         aside = f'<div class="aside"><h2>{_(more["title"][self.lang])}</h2><p>{_(more["what"][self.lang])}</p></div>\n' if more else ""
         parts = "".join(f'{aside if more and p["key"] == more["from"] else ""}<section id="{p["key"]}"><h2 class="phase">{_(p["name"][self.lang])}<span class="s">{_(p["what"][self.lang])}</span></h2><ol class="flow">\n{steps[p["key"]]}</ol></section>\n' for p in self.method["cycle"]["phases"] if p["key"] in steps)
-        return self._page("pipeline", f'<div class="w flows">{parts}</div>\n', sheet=False)
+        return self._page("pipeline", f'<div class="w flows">{parts}</div>\n{self._skills(repo)}', sheet=False)
+
+    def _skills(self, repo):
+        own = self.method.get("skills")
+        if not own:
+            return ""
+        up, names, rows = "../" if self.lang == "en" else "", {p["key"]: p["name"][self.lang] for p in self.method["cycle"]["phases"]}, []
+        for s in own["list"]:
+            get = f'<a href="{_url(s["url"])}">{_(_host(s["url"]))}</a>' if s.get("url") else f'<a href="{up}data/{s["folder"]}.zip">{self.t("skill-zip")}</a>' + (f', <a href="{_url(repo)}/blob/main/skills/{s["folder"]}/SKILL.md">{self.t("skill-read")}</a>' if repo else "")
+            rows.append((f'<code>{_(s["name"])}</code>', _(names[s["phase"]]), _(s["what"][self.lang]), f'{_(s["by"])}: {get}' if s.get("by") else get))
+        return f'<section class="w" id="skills"><h2>{_(own["title"][self.lang])}</h2><p class="text">{_(own["intro"][self.lang])}</p>{self._table([(w, self.t(f"skill-{k}")) for k, w in (("name", "25%"), ("phase", "13%"), ("what", "38%"), ("get", "24%"))], rows)}</section>\n'
 
     def collection_page(self):
         c = self.method["collection"]
@@ -241,4 +267,7 @@ class Method:
                 buf = io.StringIO()
                 csv.writer(buf, lineterminator="\n").writerows([head, *([_cell(v) for v in r] for r in rows)])
                 out[f"data/{page}.csv"] = "\ufeff" + buf.getvalue()
+        for s in (self.method.get("skills") or {}).get("list", []) if "pipeline" in self.method_shelf() else ():
+            if s.get("folder"):
+                out[f"data/{s['folder']}.zip"] = packed(s["folder"], s.get("adds") or {}, self.needs.folder.parent)
         return out

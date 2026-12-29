@@ -289,6 +289,8 @@ The bulletin on the site is short and written from the originals: what happened,
 2. The writer follows [docs/bulletin.md](docs/bulletin.md) and shows you a draft that you can edit.
 3. After your approval the text goes to `content/bulletins/`, one file for each language. `python -m cti check-bulletin` looks for indicators in the text, news sites cited as sources and other slips.
 
+**As a skill for Claude:** `skills/cti-bulletin/` holds the same way of working for those who don't run the pipeline. The site packs it into a ZIP file together with `docs/bulletin.md` and offers it on the pipeline page, next to links to skills by others. The list is `skills` in `content/method.yaml`.
+
 **A file in `content/bulletins/` is public** as soon as it is pushed. Keep drafts elsewhere.
 
 - **Which flaws it takes:** the types with `bulletin: true` in `content/products.yaml`.

@@ -790,6 +790,24 @@ texts:
   feedback-public:
     en: "The form opens on GitHub and needs an account there. Everyone can see the answers, so don't write about incidents or systems of your organisation."
     uk: "Форма відкриється на GitHub, потрібен обліковий запис. Відповіді бачать усі, тож не пишіть про інциденти чи системи своєї організації."
+  skill-phase:
+    en: "Phase"
+    uk: "Етап"
+  skill-name:
+    en: "Skill"
+    uk: "Навичка"
+  skill-what:
+    en: "What it does"
+    uk: "Що робить"
+  skill-get:
+    en: "Where to get it"
+    uk: "Де взяти"
+  skill-zip:
+    en: "Download ZIP"
+    uk: "Завантажити ZIP"
+  skill-read:
+    en: "read it"
+    uk: "прочитати"
   contents:
     en: "Contents"
     uk: "Зміст"

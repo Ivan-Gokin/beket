@@ -95,6 +95,17 @@ pipeline:
     - {en: ["Give rules what can be counted.", "Collecting, sorting and matching names need no AI. Keep it for text, and read what it writes."], uk: ["Правилам віддайте те, що можна порахувати.", "Для збору, сортування й пошуку назв ШІ не потрібен. Залиште йому тексти й перечитуйте їх."]}
     - {en: ["Keep the program and the content apart.", "Then an analyst can change a list without touching the code."], uk: ["Тримайте програму й наповнення окремо.", "Тоді аналітик змінить перелік, не торкаючись коду."]}
     - {en: ["Or take this one.", "The code is open and free to copy: change the lists and the country, and it is yours."], uk: ["Або візьміть цей.", "Код відкритий, його можна вільно скопіювати: змініть переліки й країну, і він ваш."]}
+# Skills for Claude that do a part of this work. "folder" is a skill in skills/ here, offered as a ZIP file; "url" leads to someone else's.
+#   adds   files of the repo to put into the ZIP: {where in the skill: where in the repo}
+skills:
+  title: {en: "Skills for Claude", uk: "Навички Claude"}
+  intro: {en: "A skill is a file with instructions that Claude follows when a task fits. Download the ZIP, then add it in Claude under Customize > Skills. The ones by others are links to their pages: read what a skill tells Claude to do before you install it.",
+          uk: "Навичка - це файл з інструкціями, яких Claude дотримується, коли завдання підходить. Завантажте ZIP і додайте його в Claude: Customize > Skills. Чужі навички подано посиланнями: перш ніж ставити, прочитайте, що навичка наказує робити."}
+  list:
+    - {phase: planning, name: intelligence-requirements-builder, by: "Feedly", url: "https://github.com/feedly/skills", what: {en: "Turns a vague request from a manager into requirements with a decision behind each.", uk: "Перетворює розмите прохання керівника на вимоги, за кожною з яких стоїть рішення."}}
+    - {phase: processing, name: map-attack-techniques, by: "Feedly", url: "https://github.com/feedly/skills", what: {en: "Finds ATT&CK techniques in a report, each with the evidence and a confidence.", uk: "Знаходить у звіті техніки ATT&CK, до кожної - підставу й рівень впевненості."}}
+    - {phase: analysis, name: cti-bulletin, folder: cti-bulletin, adds: {references/format.md: docs/bulletin.md}, what: {en: "Writes the bulletin, or one item for it, by the same rules as here: from originals, with actions, and with gaps said plainly.", uk: "Пише бюлетень або одну новину за тими самими правилами, що й тут: з першоджерел, із діями для читача і прямо сказаними прогалинами."}}
+    - {phase: analysis, name: create-sigma-rule, by: "Feedly", url: "https://github.com/feedly/skills", what: {en: "Drafts a Sigma rule from a report or a log sample. Test it on your own logs before use.", uk: "Готує чернетку правила Sigma зі звіту або зразка журналу. Перед використанням перевірте її на своїх журналах."}}
 # Checked on 2026-12-29: STIX and TAXII at OASIS, the two MISP nodes at cert.gov.ua and misp.gov.ua, abuse.ch, the limits of MITRE's server
 collection:
   title: {en: "How to collect it all", uk: "Як це все збирати"}

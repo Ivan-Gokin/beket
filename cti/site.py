@@ -539,6 +539,6 @@ class Site(guide.Guide, method.Method):
             shutil.copytree(self.look, folder / "look")
         for path, text in files.items():
             (folder / path).parent.mkdir(parents=True, exist_ok=True)
-            (folder / path).write_text(text, "utf-8")
+            (folder / path).write_bytes(text if isinstance(text, bytes) else text.encode("utf-8"))
         return len(files)
 

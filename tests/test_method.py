@@ -3,6 +3,7 @@ import csv
 import io
 import re
 import shutil
+import zipfile
 
 import pytest
 import yaml
@@ -58,6 +59,18 @@ def test_the_pipeline_counts_and_links(store, folder):  # noqa: F811
     assert f"reads {n} public sources" in page and "{" not in page.partition('class="flow"')[2].partition("</ol>")[0]
     assert 'href="sources.html"' in page and 'href="requirements.html"' not in page and "/blob/main/content/girs.yaml" in page
     assert 'href="pipeline.html"><b>' in files["en/index.html"]
+
+
+def test_a_skill_can_be_downloaded(store, folder):  # noqa: F811
+    assert not any(p.endswith(".zip") for p in build(store, folder))
+    (folder / "my_site.yaml").write_text("pages: {pipeline: 2026-12-29}")
+    files = build(store, folder)
+    with zipfile.ZipFile(io.BytesIO(files["data/cti-bulletin.zip"])) as z:
+        assert z.namelist() == ["cti-bulletin/SKILL.md", "cti-bulletin/references/format.md"]
+        text = z.read("cti-bulletin/SKILL.md").decode()
+    head = yaml.safe_load(text.split("---")[1])
+    assert head["name"] == "cti-bulletin" and len(head["description"]) < 1024 and "references/format.md" in text
+    assert 'href="../data/cti-bulletin.zip"' in files["en/pipeline.html"] and 'href="data/cti-bulletin.zip"' in files["pipeline.html"] and files["data/cti-bulletin.zip"] == build(store, folder)["data/cti-bulletin.zip"]
 
 
 def test_every_source_has_a_name_and_a_page():

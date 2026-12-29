@@ -31,7 +31,7 @@ def test_every_text_is_there_in_both_languages_and_used():
     used = set(re.findall(r"self\.t\([\"']([\w-]+)[\"'][,)]", source)) | {"aim-" + a for a in site.AIMS} | {"sure-" + s for s in ("high", "medium", "low")} \
         | {"link " + k for k in relations.KINDS if k != "none"} | {"back " + k for k in relations.KINDS if k != "none" and k not in relations.SAME} | {"name", "language", "site-readme", "for-you-brief", "for-you-campaigns", "stage-in", "stage-after"} \
         | {f"step-{k}" for k in (1, 2, 3, 4)} | {"base-" + p for p in ("names", "tools", "watch", "links", "reports", "techniques")} | {"known-gaps", "known-others", "known-nobody", "known-use"} | {f"letter-{x}" for x in "abcdef"} | {f"number-{x}" for x in "123456"} | {"level-" + x for x in knowledge.LEVELS} | {"cost-" + x for x in knowledge.COSTS}
-    used |= {"base-" + p for p in method.PAGES} | {"answer-" + x for x in ("rules", "partly", "no")} | {f"sources-{g}{x}" for g in method.GROUPS for x in ("", "-note")} | {"products-in", "products-out", "products-in-note", "products-out-note", "req-decision", "req-test", "method-how", "scale-how", "flow-how", "coll-how"} | {"by-" + w for w in method.WHO}
+    used |= {"base-" + p for p in method.PAGES} | {"answer-" + x for x in ("rules", "partly", "no")} | {"skill-" + x for x in ("name", "phase", "what", "get")} | {f"sources-{g}{x}" for g in method.GROUPS for x in ("", "-note")} | {"products-in", "products-out", "products-in-note", "products-out-note", "req-decision", "req-test", "method-how", "scale-how", "flow-how", "coll-how"} | {"by-" + w for w in method.WHO}
     assert used == set(texts)
     same = {"new-ttp", "base-reports"} & set(texts)
     for key, text in texts.items():
