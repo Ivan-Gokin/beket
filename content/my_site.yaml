@@ -7,9 +7,11 @@
 #   plan: 2026-12-27        # the plan in the guide, from measures.yaml
 #   tools: 2026-12-27       # the common tools, from tools.yaml
 #   names: 2026-12-27       # the names of all groups
-#   pipeline: 2026-12-29       # how the programme works, step by step. The words on this page and the five below are in method.yaml
-#   collection: 2026-12-29     # ways to collect: feeds, STIX and TAXII, MISP, TIP
-#   requirements: 2026-12-29   # the requirements, from girs.yaml
-#   products: 2026-12-29       # the software it watches, from products.yaml
-#   sources: 2026-12-29        # the sources and their ratings, from sources.yaml
-#   scales: 2026-12-29         # the Admiralty scale and TLP
+# The method pages, approved on 2026-12-29:
+pages:
+  pipeline: 2026-12-29       # how the programme works, step by step. The words on this page and the five below are in method.yaml
+  requirements: 2026-12-29   # the requirements, from girs.yaml
+  products: 2026-12-29       # the software it watches, from products.yaml
+  collection: 2026-12-29     # ways to collect: feeds, STIX and TAXII, MISP, TIP
+  sources: 2026-12-29        # the sources and their ratings, from sources.yaml
+  scales: 2026-12-29         # the Admiralty scale and TLP

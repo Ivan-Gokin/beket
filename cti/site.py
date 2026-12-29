@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 
 import yaml
 
-from . import girs, guide, knowledge, landscape, language, method, relations, team, ttps
+from . import bulletin, girs, guide, knowledge, landscape, language, method, relations, team, ttps
 from .content import CONTENT, ENGINE, PLACE, read
 from .guide import _, _cap, _host, _many, _url
 
@@ -137,6 +137,8 @@ class Site(guide.Guide, method.Method):
             pair = {lang: store.get(f"brief/{run}.{lang}.md") for lang in language.LANGUAGES}
             if all(pair.values()):
                 self.briefs[f"{run[:4]}-{run[4:6]}-{run[6:8]}"] = {lang: read_brief(body.decode()) for lang, body in pair.items()}
+        self.bulletins = {day: bulletin.load(day, folder) for day in bulletin.days(folder)}        # a file there is already approved
+        self.issues = sorted({*self.briefs, *self.bulletins})
         self.covered = self._covered({f"{r[:4]}-{r[4:6]}-{r[6:8]}" for r in runs}, raw)
         self.tool_from = {(g, t): (r["date"], r["url"]) for r in self.rows for t in r["tools"] for g in r["groups"]}
         self.also = {}
@@ -160,11 +162,16 @@ class Site(guide.Guide, method.Method):
             own.update(r.get("victims") or (), *(r.get("victims_by") or {}).values())         # a field only mentioned in a report is no victim
             via.update(h for g in r["groups"] for h in hits.get(g, ()))
         ours = set(self.speaks)             # for these only the victims count, as said above
+        dates = {}
         for r in csv.DictReader(io.StringIO((self.store.get("brief/links.csv") or b"").decode())):
+            dates[r["url"]] = r["published"]
             if r["brief"] in days:
                 out.setdefault(r["url"], (r["published"], _host(r["url"]), r["title"], r["url"], r["requirement"]))
                 if r["url"] not in ours:
                     self.speaks.setdefault(r["url"], (set(), set()))[0].update((r.get("sectors") or "").split() or knowledge.sectors_in(r["title"], ""))
+        for day, pair in self.bulletins.items():        # a report cited in a bulletin; its date is known if the pipeline has seen it
+            for (need, _title, url, source, _mark) in bulletin.news(pair["en"]):
+                out.setdefault(url, (dates.get(url, day), source, _title, url, need))
         return sorted(out.values(), key=lambda r: (r[0], r[2]), reverse=True)
 
     @staticmethod
@@ -172,7 +179,7 @@ class Site(guide.Guide, method.Method):
         return _host(row["url"]) if row["run"] else row["source"]        # the pipeline knows a source by its short id only
 
     def empty(self):
-        return not (self.table or self.briefs)
+        return not (self.table or self.issues)
 
     # ---------- wording ----------
 
@@ -223,8 +230,8 @@ class Site(guide.Guide, method.Method):
         shelves = [[(p, self.t("base-" + p)) for p in pages] for pages in (self.shelf(), self.method_shelf())]
         shelf = next((s for s in shelves if page in dict(s)), [])       # the pages that stand next to this one
         base, how = (s[0][0] if s else "" for s in shelves)
-        menu = [("start", self.t("menu-start"), self.table), ("campaigns", self.t("campaigns-title"), self.campaigns), ("groups", self.t('threat-landscape'), self.table), (base, self.t("menu-base"), base),
-                (self.newest(), self.t('weekly-brief'), self.briefs), (how, self.t("menu-method"), how)]
+        menu = [(self.newest(), self.t('weekly-brief'), self.issues), ("start", self.t("menu-start"), self.table), ("campaigns", self.t("campaigns-title"), self.campaigns), ("groups", self.t('threat-landscape'), self.table), (base, self.t("menu-base"), base),
+                (how, self.t("menu-method"), how)]
         on = lambda p: ' aria-current="page"' if p == page or p.startswith("brief-") and page.startswith("brief-") or p in (base, how) and p in dict(shelf) else ""
         tabs = "".join(f'<a href="{self.link(p)}"{" aria-current=page" if p == page else ""}>{t}</a>' for p, t in shelf) if len(shelf) > 1 else ""
         nav = "".join(f'<a href="{self.link(p)}"{on(p)}>{t}</a>\n' for p, t, there_is in menu if there_is)
@@ -276,7 +283,7 @@ class Site(guide.Guide, method.Method):
         return f'<p class="note">{self.t('made')}</p>\n'
 
     def newest(self):
-        return "brief-" + max(self.briefs, default="")
+        return "brief-" + max(self.issues, default="")
 
     # ---------- pages ----------
 
@@ -301,17 +308,15 @@ class Site(guide.Guide, method.Method):
         legend = "".join(f'<span><i class="key {k}" aria-hidden="true"></i>{self.t("aim-" + k)}</span>' for k in AIMS)
         axis = "".join(f'<span style="left:{at(y, m):.1f}%">{y if m == 1 else self.t('july')}</span>' for y, m in ticks)
         title = self.t("chart-title", n=n, groups=self.counted(n, "groups"), m=reports, reports=self.counted(reports, "reports"))
-        body = f'''<div class="w top"><h1>{self.t("home-title")}</h1><div><p>{self.t("home-intro")}</p><a class="go" href="{self.link("start")}">{self.t("home-go")}</a></div></div>
-<ol class="w path">{"".join(f"<li><b>{self.t(f'step-{k}')}</b></li>" for k in (1, 2, 3, 4))}</ol>''' if self.table else self.top(self.set["name"][self.lang], self.t("description") + (f". <b>{self.t('soon')}</b>" if self.empty() else ""))
+        lead = self.lead()
+        body = f'''<div class="w top">{"<h2 class=big>" if lead else "<h1>"}{self.t("home-title")}{"</h2>" if lead else "</h1>"}<div><p>{self.t("home-intro")}</p><a class="go" href="{self.link("start")}">{self.t("home-go")}</a></div></div>
+<ol class="w path">{"".join(f"<li><b>{self.t(f'step-{k}')}</b></li>" for k in (1, 2, 3, 4))}</ol>''' if self.table else "" if lead else self.top(self.set["name"][self.lang], self.t("description") + (f". <b>{self.t('soon')}</b>" if self.empty() else ""))
         marked = f'<span style="display:block">{self.starred()}</span>' if self.starred() else ""
         body += f'''<section class="w chart"><h2>{title}</h2><p class="text">{self.t('chart-intro')}</p><div class="legend">{legend}{marked}</div>
 {lanes}<div class="lane axis"><b></b><div>{axis}</div></div>
 <p class="text">{self.t('chart-gap')} <a href="{self.link('groups')}"><b>{self.t('chart-more')}</b></a></p></section></div>
-''' if self.table else "</div>\n"
-        if self.briefs:
-            title, sections = self.briefs[max(self.briefs)][self.lang]
-            asks = "".join(f'<p class="q"><a href="{self.link(self.newest())}#s{k}">{_(h)}</a></p>' for k, (h, intro, _parts) in enumerate(sections) if intro)
-            body += f'<section class="w"><div class="black"><h2>{self.t('weekly-brief')}</h2><p>{_(title)}</p>{asks}<a class="button" href="{self.link(self.newest())}">{self.t('read-the-brief')}</a></div></section>\n'
+''' if self.table else "" if lead else "</div>\n"
+        body = lead + (f'<div class="hot">{body}' if lead and body else body)         # what most readers come for stands first
         body += f'''<section id="how" class="how"><div class="w"><h2>{self.t('how-title')}</h2>{f'<p><a href="{self.link("pipeline")}"><b>{self.t("how-pipeline")}</b></a></p>' if "pipeline" in self.method_shelf() else ""}
 <p><b>{self.t('how-rules-title')}</b> {self.t('how-rules')}</p>
 <p><b>{self.t('how-person-title')}</b> {self.t('how-person')}</p>
@@ -435,6 +440,41 @@ class Site(guide.Guide, method.Method):
 '''
         return self.shell("reports", self.t('team-reports'), body)
 
+    def lead(self):
+        """The newest bulletin at the top of the front page: what to do this week, and the headlines."""
+        if not self.issues:
+            return ""
+        day, to = self.issues[-1], self.link(self.newest())
+        if day in self.bulletins:
+            paper = self.bulletins[day][self.lang]
+            title, _comma, period = paper.title.partition(", ")
+            head, things = bulletin.main_things(paper)
+            inside = f'<h2>{_(head)}</h2><ul class="todo">{"".join(f"<li>{bulletin.BOX}<span>{bulletin.inline(x)}</span></li>" for x in things)}</ul>' if things else ""
+            inside += "".join(f'<p class="q"><a href="{to}">{_(name)}</a></p>' for _need, name, *_rest in bulletin.news(paper))
+        else:
+            title, sections = self.briefs[day][self.lang]
+            title, _comma, period = title.partition(", ")
+            inside = "".join(f'<p class="q"><a href="{to}#s{k}">{_(h)}</a></p>' for k, (h, intro, _parts) in enumerate(sections) if intro)
+        return f'''<div class="w top"><h1>{_(title)}</h1><div><p>{_(period)}</p><a class="go" href="{to}">{self.t("read-the-brief")}</a></div></div></div>
+<section class="w lead"><div class="black">{inside}</div></section>
+'''
+
+    def ask(self):
+        """The invitation to answer, under each bulletin."""
+        to = self._goes("feedback") if self.method else None
+        return f'<section class="ask" id="feedback"><h2>{self.t("feedback-title")}</h2><p class="text">{self.t("feedback-ask")}</p><a class="button" href="{to[0]}">{to[1]}</a><p class="s">{self.t("feedback-public")}</p></section>\n' if to else ""
+
+    def others(self, day):
+        rows = "".join(f'<li><a href="{self.link("brief-" + d)}">{self.day(d)}</a></li>' for d in reversed(self.issues) if d != day)
+        return f'<section><h2>{self.t('other-briefs')}</h2><ul class="lines">{rows}</ul></section>' if rows else ""
+
+    def bulletin_page(self, day):
+        paper = self.bulletins[day][self.lang]
+        toc, text = bulletin.render(paper, self.link("scales") if "scales" in self.method_shelf() else "")
+        title, _comma, period = paper.title.partition(", ")
+        body = self.top(_(title), _(period)) + f'<div class="w paper"><nav aria-label="{self.t("contents")}"><b>{self.t("contents")}</b>{toc}</nav>{text}{self.ask()}{self.others(day)}</div>\n'
+        return self.shell("brief-" + day, paper.title, body)
+
     def brief_page(self, day):
         title, sections = self.briefs[day][self.lang]
         body = self.top(self.t('weekly-brief'), _(title.partition(", ")[2] or title)) + '<div class="w b">' + self.for_you("for-you-brief")
@@ -443,8 +483,7 @@ class Site(guide.Guide, method.Method):
             for question, lines in parts:
                 body += (f"<h3>{_(question)}</h3>" if question else "") + "<ul data-rank>" + "".join(f'<li{self.tags(u, t)}><a href="{_url(u)}">{_(t)}</a></li>' if u else f"<li>{_(t)}</li>" for t, u in lines) + "</ul>"
             body += "</section>\n"
-        others = "".join(f'<li><a href="{self.link("brief-" + d)}">{self.day(d)}</a></li>' for d in sorted(self.briefs, reverse=True) if d != day)
-        return self.shell("brief-" + day, title, body + (f'<section><h2>{self.t('other-briefs')}</h2><ul>{others}</ul></section>' if others else "") + "</div>\n")
+        return self.shell("brief-" + day, title, body + self.ask() + self.others(day) + "</div>\n")
 
     def archive(self):
         rows = "".join(f'<tr{self.tags(u)}><td data-l="{self.t('published')}">{self.day(d)}</td><th scope="row"><a href="{_url(u)}">{_(self.title(t, u))}</a></th><td data-l="{self.t('source')}">{_(self.by(s))}</td><td data-l="GIR">{_(g)}</td></tr>\n' for d, s, t, u, g in self.covered)
@@ -457,7 +496,7 @@ class Site(guide.Guide, method.Method):
     def feed(self):
         """The approved briefs as RSS."""
         base = f"{self.address}/{'en/' if self.lang == 'en' else ''}"
-        items = "".join(f"<item><title>{_(self.briefs[d][self.lang][0])}</title><link>{_(base)}brief-{d}.html</link><guid>{_(base)}brief-{d}.html</guid><pubDate>{datetime.fromisoformat(d):%a, %d %b %Y} 06:00:00 GMT</pubDate></item>\n" for d in sorted(self.briefs, reverse=True)[:20])
+        items = "".join(f"<item><title>{_(self.bulletins[d][self.lang].title if d in self.bulletins else self.briefs[d][self.lang][0])}</title><link>{_(base)}brief-{d}.html</link><guid>{_(base)}brief-{d}.html</guid><pubDate>{datetime.fromisoformat(d):%a, %d %b %Y} 06:00:00 GMT</pubDate></item>\n" for d in self.issues[:-21:-1])
         return f'<?xml version="1.0" encoding="utf-8"?>\n<rss version="2.0"><channel><title>{_(self.set["name"][self.lang])}</title><link>{_(base)}</link><description>{self.t('weekly-briefs')}</description><language>{self.lang}</language>\n{items}</channel></rss>\n'
 
     def files(self):
@@ -466,7 +505,7 @@ class Site(guide.Guide, method.Method):
         for self.lang in ("uk", "en"):
             here = "en/" if self.lang == "en" else ""
             pages = {"index": self.index(), "groups": self.groups() if self.table else "", "links": self.link_page() if self.links else "", **self.guide_pages(), **self.method_pages(), "reports": self.report_page() if self.reports else "",
-                     "archive": self.archive() if self.covered else "", **{f"brief-{d}": self.brief_page(d) for d in self.briefs}}
+                     "archive": self.archive() if self.covered else "", **{f"brief-{d}": self.bulletin_page(d) if d in self.bulletins else self.brief_page(d) for d in self.issues}}
             out.update({f"{here}{name}.html": text for name, text in pages.items() if text})
             out[f"{here}feed.xml"] = self.feed()
         released = not self.preview

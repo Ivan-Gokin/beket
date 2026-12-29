@@ -8,6 +8,7 @@ from datetime import timedelta
 from urllib.parse import urlsplit
 
 from . import topics, ttps
+from .bulletin import LINK, flaws
 from .landscape import _fold
 
 FLAWS = "GIR-2"
@@ -157,16 +158,20 @@ class Guide:
 
     def _flaws(self):
         """Exploited flaws from the newest approved brief, sorted by the products the reader runs."""
-        if not self.briefs:
+        if not self.issues:
             return ""
-        sections = self.briefs[max(self.briefs)][self.lang][1]
-        lines = [(t, u) for heading, _i, parts in sections if heading.startswith(FLAWS) for _q, items in parts for t, u in items if u]
+        newest = self.issues[-1]
+        if newest in self.bulletins:
+            lines = [(re.sub(r"\*\*|\[[A-F][1-6]\]", "", LINK.sub(r"\1", f"{name}: {what}")).strip(), (LINK.search(name) or [None, None, self.link(self.newest())])[2]) for name, what, *_flaw in flaws(self.bulletins[newest][self.lang])]
+        else:
+            sections = self.briefs[newest][self.lang][1]
+            lines = [(t, u) for heading, _i, parts in sections if heading.startswith(FLAWS) for _q, items in parts for t, u in items if u]
         rows = "".join(f'<li{self.tags(u, t)}><a href="{_url(u)}">{_(t)}</a></li>' for t, u in dict(lines).items())
         return f'<details class="fold"><summary>{self.t("flaws")}</summary><p class="text">{self.t("flaws-note")} <a href="{self.link(self.newest())}">{self.t("weekly-brief")}</a></p><ul class="lines" data-rank data-most="10">{rows}</ul>{self.more()}</details>\n' if rows else ""
 
     def _reports(self):
         since = (self.now - timedelta(days=365)).date().isoformat()        # an old report that names your field shouldn't stand above this week's
-        out = f'<p><a class="go" href="{self.link(self.newest())}">{self.t("read-the-brief")}</a></p>' if self.briefs else ""
+        out = f'<p><a class="go" href="{self.link(self.newest())}">{self.t("read-the-brief")}</a></p>' if self.issues else ""
         for need in self.needs.girs:
             rows = "".join(f'<li{self.tags(u, t)}>{self.day(d)} <a href="{_url(u)}">{_(self.title(t, u))}</a> <span class="s in">{_(self.by(s))}</span></li>\n' for d, s, t, u, gir in self.covered if gir == need["id"] and d >= since and (gir != FLAWS or not self.needs.watched or self.needs.product(t)))
             if rows:

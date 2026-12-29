@@ -1,15 +1,17 @@
 """The pages that show how the programme is built: the pipeline step by step, requirements, products, sources and scales. Made from the same files that the program works by, so they can't drift apart."""
 import csv
 import io
+import math
 import re
 from urllib.parse import urlsplit
 
 from . import language, sources
 from .content import ENGINE, read
-from .guide import _, _url
+from .guide import _, _host, _url
 from .landscape import _cell
 
-PAGES = ("pipeline", "collection", "requirements", "products", "sources", "scales")
+PAGES = ("pipeline", "requirements", "products", "collection", "sources", "scales")
+OTHERS = ("brief", "feedback")        # the newest bulletin, and the form for readers
 WHO = ("rules", "ai", "person")
 MARKS = {"sources", "girs", "types", "all_types"}
 GROUPS = ("team", "vendor", "social", "news", "data")
@@ -26,11 +28,20 @@ def load(folder):
         p = data.get(page)
         if not isinstance(p, dict) or not pair(p.get("title"), str) or not pair(p.get("intro"), str) or not all(map(two, p.get("how") or [None])):
             raise SystemExit(f"method.yaml: {page} needs title, intro and how, each in {' and '.join(language.LANGUAGES)}; a step in how is a rule and why")
+    cycle = data.get("cycle") or {}
+    phases = [p.get("key") for p in cycle.get("phases") or []]
+    if not phases or not pair(cycle.get("title"), str) or not two(cycle.get("middle")) or not all(set(p) == {"key", "name", "what", "pages"} and pair(p["name"], str) and pair(p["what"], str) for p in cycle["phases"]):
+        raise SystemExit("method.yaml: cycle needs title, middle (two short lines) and phases, each with key, name, what and pages")
+    more = cycle.get("reference")
+    if more and (more.get("from") not in phases or not pair(more.get("title"), str) or not pair(more.get("what"), str)):
+        raise SystemExit("method.yaml: reference of the cycle needs from (a phase), title and what")
     flow = data["pipeline"]
+    if flow.get("feedback") and (not pair(flow["feedback"], str) or not all(u.startswith("https://") for u in flow["feedback"].values())):
+        raise SystemExit("method.yaml: feedback of the pipeline needs an https address in each language")
     for s in flow.get("steps") or [{}]:
-        if not isinstance(s, dict) or set(s) != {"name", "by", "what", "without", "see"} or not all(pair(s[k], str) for k in ("name", "what", "without")) or not s["by"] or set(s["by"]) - set(WHO) \
-                or not all(x in PAGES or (ENGINE / x).is_file() or (folder.parent / x).is_file() for x in s["see"]) or any(set(re.findall(r"{(\w+)}", t)) - MARKS for t in s["what"].values()):
-            raise SystemExit(f"method.yaml: a step of the pipeline needs name, by ({', '.join(WHO)}), what, without, and see with pages or files that exist: {s.get('name') if isinstance(s, dict) else s}")
+        if not isinstance(s, dict) or set(s) != {"name", "phase", "by", "what", "without", "see"} or s["phase"] not in phases or not all(pair(s[k], str) for k in ("name", "what", "without")) or not s["by"] or set(s["by"]) - set(WHO) \
+                or not all(x in (*PAGES, *OTHERS) or (ENGINE / x).is_file() or (folder.parent / x).is_file() for x in s["see"]) or any(set(re.findall(r"{(\w+)}", t)) - MARKS for t in s["what"].values()):
+            raise SystemExit(f"method.yaml: a step of the pipeline needs name, phase, by ({', '.join(WHO)}), what, without, and see with pages or files that exist: {s.get('name') if isinstance(s, dict) else s}")
     if not str(flow.get("repo", "https://")).startswith("https://"):
         raise SystemExit("method.yaml: repo must start with https://")
     c = data["collection"]
@@ -38,6 +49,9 @@ def load(folder):
     if not c.get("ways") or not all(many(w, 4) for w in c["ways"]) or not all(map(two, c.get("stages") or [None])) \
             or not all(isinstance(w, dict) and set(w) == {"name", "what", "links"} and pair(w["what"], str) and all(str(u).startswith("https://") for u in w["links"].values()) for w in c.get("words") or [None]):
         raise SystemExit("method.yaml: collection needs ways (four cells each), words (name, what and links) and stages (a rule and why)")
+    rest = data["products"].get("follow")
+    if rest and (not pair(rest.get("title"), str) or not all(two({k: v for k, v in x.items() if k != "url"}) for x in rest.get("steps") or [{}])):
+        raise SystemExit("method.yaml: follow needs title and steps, each a rule and why, and may have url")
     s = data["scales"]
     tlp = s.get("tlp") or {}
     if set(s.get("letters") or ()) != set("ABCDEF") or set(s.get("numbers") or ()) != set("123456") or not all(map(two, (*s["letters"].values(), *s["numbers"].values()))) \
@@ -87,8 +101,48 @@ class Method:
         up = "../" if self.lang == "en" else ""
         steps = "".join(f"<li><b>{_(rule)}</b> {_(why)}</li>" for rule, why in (h[self.lang] for h in own["how"]))
         get = f'<p class="text"><a href="{up}data/{page}.csv">{self.t("method-csv")}</a></p>' if sheet else ""
-        return self.shell(page, own["title"][self.lang], self.top(_(own["title"][self.lang]), _(own["intro"][self.lang])) + body
+        return self.shell(page, own["title"][self.lang], self.top(_(own["title"][self.lang]), _(own["intro"][self.lang])) + self.cycle(page) + body
                           + f'<section class="w"><h2>{self.t({"scales": "scale-how", "pipeline": "flow-how", "collection": "coll-how"}.get(page, "method-how"))}</h2><ol class="lines">{steps}</ol>{get}</section>\n')
+
+    def _goes(self, page):
+        """(address, name) of a page of the cycle, or None if it isn't on the site."""
+        if page == "brief":
+            return (self.link(self.newest()), self.t("weekly-brief")) if self.issues else None
+        if page == "feedback":
+            to = self.method["pipeline"].get("feedback")
+            return (_url(to[self.lang]), self.t("feedback-link")) if to else None
+        there = {"groups": bool(self.table), "techniques": bool(self.heat), **{p: True for p in self.method_shelf()}}
+        return (self.link(page), self.t("threat-landscape" if page == "groups" else "base-" + page)) if there.get(page) else None
+
+    def cycle(self, page):
+        """The phases in a row, with this page's phase marked and the pages of each. On a wide screen the pipeline's own page shows them as a ring."""
+        c, whole = self.method["cycle"], page == "pipeline"
+        items = ""
+        for k, p in enumerate(c["phases"], 1):
+            links = [f'<a href="{to[0]}"{" aria-current=page" if x == page else ""}>{to[1]}</a>' for x in p["pages"] if (to := self._goes(x))]
+            name = f'<b><i>{k}</i> {_(p["name"][self.lang])}</b>'
+            anchor = "#" + p["key"] if whole else self.link("pipeline") + "#" + p["key"]
+            name = f'<a class="ph" href="{anchor}">{name}</a>' if "pipeline" in self.method_shelf() else name
+            items += f'<li{" class=now" if page in p["pages"] else ""}>{name}{"".join(links)}</li>'
+        return f'<nav class="w cyc{" whole" if whole else ""}" aria-label="{_(c["title"][self.lang])}">{self._ring() if whole else ""}<ol class="cycle">{items}</ol></nav>\n'
+
+    def _ring(self):
+        c = self.method["cycle"]
+        phases, (rx, ry, cx, cy, half, tall) = c["phases"], (310, 150, 430, 195, 104, 27)
+        at = lambda deg: (cx + rx * math.cos(math.radians(deg)), cy + ry * math.sin(math.radians(deg)))
+        step, spots, out = 360 / len(phases), [], ""
+        for k in range(len(phases)):
+            spots.append(at(-90 + step * k))
+        inside = lambda x, y, spot: abs(x - spot[0]) < half + 7 and abs(y - spot[1]) < tall + 7
+        for k in range(len(phases)):            # an arrow is the part of the ring that lies between two boxes
+            path = [at(-90 + step * (k + n / 60)) for n in range(61)]
+            path = [p for p in path if not inside(*p, spots[k]) and not inside(*p, spots[(k + 1) % len(phases)])]
+            out += '<path class="arc" marker-end="url(#tip)" d="M' + "L".join(f"{x:.1f} {y:.1f}" for x, y in path) + '"/>'
+        for k, (p, (x, y)) in enumerate(zip(phases, spots), 1):
+            out += f'<a href="#{p["key"]}"{" class=lead" if k == 1 else ""}><rect x="{x - half:.1f}" y="{y - tall:.1f}" width="{2 * half}" height="{2 * tall}" rx="4"/><text x="{x:.1f}" y="{y + 6:.1f}">{k}. {_(p["name"][self.lang])}</text></a>'
+        one, other = c["middle"][self.lang]
+        return f'''<svg class="ring" viewBox="0 0 860 390" role="img" aria-label="{_(c["title"][self.lang])}"><defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>{out}
+<text class="mid" x="{cx}" y="{cy - 5}">{_(one)}</text><text class="mid" x="{cx}" y="{cy + 24}">{_(other)}</text></svg>'''
 
     @staticmethod
     def _table(head, rows):
@@ -103,15 +157,18 @@ class Method:
         return self.t("answer-" + (how if how in ("no", "partly") else "rules")), self.say(why)
 
     def pipeline_page(self):
-        flow, shown, repo = self.method["pipeline"], self.method_shelf(), self.method["pipeline"].get("repo", "").rstrip("/")
+        flow, repo = self.method["pipeline"], self.method["pipeline"].get("repo", "").rstrip("/")
         n = {"sources": len(self.sources), "girs": len(self.needs.girs), "types": sum(bool(c.get("bulletin")) for c in self.kinds), "all_types": len(self.kinds)}
-        steps = ""
+        steps = {}
         for s in flow["steps"]:
             who = "".join(f'<span class="tag by-{k}">{self.t("by-" + k)}</span>' for k in s["by"])
-            see = [f'<a href="{self.link(x)}">{self.t("base-" + x)}</a>' if x in PAGES else f'<a href="{_url(repo)}/blob/main/{_(x)}"><code>{_(x)}</code></a>' for x in s["see"] if (x in shown if x in PAGES else repo)]
-            steps += f'''<li><h2>{_(s["name"][self.lang])}</h2><p class="who">{who}</p><p>{_(s["what"][self.lang].format(**n))}</p><p class="s">{_(s["without"][self.lang])}</p>{f'<p class="s">{self.t("flow-see")}: {", ".join(see)}</p>' if see else ""}</li>
+            see = [f'<a href="{self._goes(x)[0]}">{self._goes(x)[1]}</a>' if x in (*PAGES, *OTHERS) else f'<a href="{_url(repo)}/blob/main/{_(x)}"><code>{_(x)}</code></a>' for x in s["see"] if (self._goes(x) if x in (*PAGES, *OTHERS) else repo)]
+            steps[s["phase"]] = steps.get(s["phase"], "") + f'''<li><h3>{_(s["name"][self.lang])}</h3><p class="who">{who}</p><p>{_(s["what"][self.lang].format(**n))}</p><p class="s">{_(s["without"][self.lang])}</p>{f'<p class="s">{self.t("flow-see")}: {", ".join(see)}</p>' if see else ""}</li>
 '''
-        return self._page("pipeline", f'<section class="w"><ol class="flow">\n{steps}</ol></section>\n', sheet=False)
+        more = self.method["cycle"].get("reference") or {}
+        aside = f'<div class="aside"><h2>{_(more["title"][self.lang])}</h2><p>{_(more["what"][self.lang])}</p></div>\n' if more else ""
+        parts = "".join(f'{aside if more and p["key"] == more["from"] else ""}<section id="{p["key"]}"><h2 class="phase">{_(p["name"][self.lang])}<span class="s">{_(p["what"][self.lang])}</span></h2><ol class="flow">\n{steps[p["key"]]}</ol></section>\n' for p in self.method["cycle"]["phases"] if p["key"] in steps)
+        return self._page("pipeline", f'<div class="w flows">{parts}</div>\n', sheet=False)
 
     def collection_page(self):
         c = self.method["collection"]
@@ -142,6 +199,9 @@ class Method:
             if rows:
                 key = "products-in" if inside else "products-out"
                 body += f'<section class="w"><h2>{self.t(key)}</h2><p class="text">{self.t(key + "-note")}</p>{self._table([("26%", self.t("products-kind")), ("74%", self.t("products-names"))], rows)}</section>\n'
+        if rest := self.method["products"].get("follow"):
+            steps = "".join(f'<li><b>{_(rule)}</b> {_(why)}{f' <a href="{_url(s["url"])}">{_(_host(s["url"]))}</a>' if s.get("url") else ""}</li>' for s in rest["steps"] for rule, why in [s[self.lang]])
+            body += f'<section class="w" id="follow"><h2>{_(rest["title"][self.lang])}</h2><ol class="lines">{steps}</ol></section>\n'
         return self._page("products", body)
 
     def sources_page(self):

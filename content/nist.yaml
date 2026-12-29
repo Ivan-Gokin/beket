@@ -1,0 +1,568 @@
+# Which NIST SP 800-53 rev. 5 controls lower the risk of a technique. Only numbers and names of controls.
+# From the mapping of the Center for Threat-Informed Defense to ATT&CK 16.1, read on 2026-12-29. Newer techniques have no line here.
+# © The MITRE Corporation, Center for Threat-Informed Defense, Apache License 2.0: https://github.com/center-for-threat-informed-defense/mappings-explorer
+names:
+  AC-2: "Account Management"
+  AC-3: "Access Enforcement"
+  AC-4: "Information Flow Enforcement"
+  AC-5: "Separation of Duties"
+  AC-6: "Least Privilege"
+  AC-7: "Unsuccessful Logon Attempts"
+  AC-8: "System Use Notification"
+  AC-10: "Concurrent Session Control"
+  AC-11: "Device Lock"
+  AC-12: "Session Termination"
+  AC-14: "Permitted Actions Without Identification or Authentication"
+  AC-16: "Security and Privacy Attributes"
+  AC-17: "Remote Access"
+  AC-18: "Wireless Access"
+  AC-19: "Access Control for Mobile Devices"
+  AC-20: "Use of External Systems"
+  AC-21: "Information Sharing"
+  AC-23: "Data Mining Protection"
+  CA-2: "Control Assessments"
+  CA-3: "Information Exchange"
+  CA-7: "Continuous Monitoring"
+  CM-2: "Baseline Configuration"
+  CM-3: "Configuration Change Control"
+  CM-5: "Access Restrictions for Change"
+  CM-6: "Configuration Settings"
+  CM-7: "Least Functionality"
+  CM-8: "System Component Inventory"
+  CM-10: "Software Usage Restrictions"
+  CM-11: "User-installed Software"
+  CM-12: "Information Location"
+  CP-2: "Contingency Plan"
+  CP-6: "Alternate Storage Site"
+  CP-7: "Alternate Processing Site"
+  CP-9: "System Backup"
+  CP-10: "System Recovery and Reconstitution"
+  IA-2: "Identification and Authentication (Organizational Users)"
+  IA-3: "Device Identification and Authentication"
+  IA-4: "Identifier Management"
+  IA-5: "Authenticator Management"
+  IA-6: "Authentication Feedback"
+  IA-7: "Cryptographic Module Authentication"
+  IA-8: "Identification and Authentication (Non-Organizational Users)"
+  IA-9: "Service Identification and Authentication"
+  IA-11: "Re-authentication"
+  IA-12: "Identity Proofing"
+  IA-13: "Identity Providers and Authorization Servers"
+  MP-7: "Media Use"
+  RA-5: "Vulnerability Monitoring and Scanning"
+  RA-9: "Criticality Analysis"
+  RA-10: "Threat Hunting"
+  SA-3: "System Development Life Cycle"
+  SA-4: "Acquisition Process"
+  SA-8: "Security and Privacy Engineering Principles"
+  SA-9: "External System Services"
+  SA-10: "Developer Configuration Management"
+  SA-11: "Developer Testing and Evaluation"
+  SA-15: "Development Process, Standards, and Tools"
+  SA-16: "Developer-provided Training"
+  SA-17: "Developer Security and Privacy Architecture and Design"
+  SA-22: "Unsupported System Components"
+  SC-2: "Separation of System and User Functionality"
+  SC-3: "Security Function Isolation"
+  SC-4: "Information in Shared System Resources"
+  SC-5: "Denial-of-service Protection"
+  SC-6: "Resource Availability"
+  SC-7: "Boundary Protection"
+  SC-8: "Transmission Confidentiality and Integrity"
+  SC-10: "Network Disconnect"
+  SC-12: "Cryptographic Key Establishment and Management"
+  SC-13: "Cryptographic Protection"
+  SC-16: "Transmission of Security and Privacy Attributes"
+  SC-17: "Public Key Infrastructure Certificates"
+  SC-18: "Mobile Code"
+  SC-20: "Secure Name/Address Resolution Service (Authoritative Source)"
+  SC-21: "Secure Name/Address Resolution Service (Recursive or Caching Resolver)"
+  SC-22: "Architecture and Provisioning for Name/Address Resolution Service"
+  SC-23: "Session Authenticity"
+  SC-26: "Decoys"
+  SC-28: "Protection of Information at Rest"
+  SC-29: "Heterogeneity"
+  SC-30: "Concealment and Misdirection"
+  SC-31: "Covert Channel Analysis"
+  SC-32: "Information System Partitioning"
+  SC-34: "Non-modifiable Executable Programs"
+  SC-35: "External Malicious Code Identification"
+  SC-36: "Distributed Processing and Storage"
+  SC-37: "Out-of-band Channels"
+  SC-38: "Operations Security"
+  SC-39: "Process Isolation"
+  SC-40: "Wireless Link Protection"
+  SC-41: "Port and I/O Device Access"
+  SC-43: "Usage Restrictions"
+  SC-44: "Detonation Chambers"
+  SC-46: "Cross Domain Policy Enforcement"
+  SI-2: "Flaw Remediation"
+  SI-3: "Malicious Code Protection"
+  SI-4: "System Monitoring"
+  SI-5: "Security Alerts, Advisories, and Directives"
+  SI-7: "Software, Firmware, and Information Integrity"
+  SI-8: "Spam Protection"
+  SI-10: "Information Input Validation"
+  SI-12: "Information Management and Retention"
+  SI-14: "Non-persistence"
+  SI-15: "Information Output Filtering"
+  SI-16: "Memory Protection"
+  SI-23: "Information Fragmentation"
+  SR-4: "Provenance"
+  SR-5: "Acquisition Strategies, Tools, and Methods"
+  SR-11: "Component Authenticity"
+techniques:
+  T1001: [AC-4, CA-7, CM-2, CM-6, SC-7, SI-3, SI-4]
+  T1001.001: [AC-4, CA-7, CM-2, CM-6, SC-7, SI-3, SI-4]
+  T1001.002: [AC-4, CA-7, CM-2, CM-6, SC-7, SI-3, SI-4]
+  T1001.003: [AC-4, CA-7, CM-2, CM-6, SC-7, SI-3, SI-4]
+  T1003: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-16, CA-7, CM-2, CM-5, CM-6, CM-7, CP-9, IA-2, IA-4, IA-5, SC-28, SC-39, SI-2, SI-3, SI-4, SI-7, SI-12]
+  T1003.001: [AC-2, AC-3, AC-4, AC-5, AC-6, CA-7, CM-2, CM-5, CM-6, CM-7, IA-2, IA-5, SC-3, SC-28, SC-39, SI-2, SI-3, SI-4, SI-16]
+  T1003.002: [AC-2, AC-3, AC-5, AC-6, CA-7, CM-2, CM-5, CM-6, CM-7, IA-2, IA-5, SC-28, SC-39, SI-3, SI-4]
+  T1003.003: [AC-2, AC-3, AC-5, AC-6, AC-16, CA-7, CM-2, CM-5, CM-6, CP-9, IA-2, IA-5, SC-28, SC-39, SI-3, SI-4, SI-7, SI-12]
+  T1003.004: [AC-2, AC-3, AC-5, AC-6, CA-7, CM-2, CM-5, CM-6, IA-2, IA-5, SC-28, SC-39, SI-3, SI-4]
+  T1003.005: [AC-2, AC-3, AC-4, AC-5, AC-6, CA-7, CM-2, CM-5, CM-6, CM-7, IA-2, IA-4, IA-5, SC-28, SC-39, SI-3, SI-4]
+  T1003.006: [AC-2, AC-3, AC-4, AC-5, AC-6, CA-7, CM-2, CM-5, CM-6, IA-2, IA-4, IA-5, SC-28, SC-39, SI-3, SI-4]
+  T1003.007: [AC-2, AC-3, AC-5, AC-6, CA-7, CM-2, CM-5, CM-6, IA-2, IA-5, SC-28, SC-39, SI-3, SI-4]
+  T1003.008: [AC-2, AC-3, AC-5, AC-6, CA-7, CM-2, CM-5, CM-6, IA-2, IA-5, SC-28, SC-39, SI-3, SI-4]
+  T1005: [AC-2, AC-3, AC-6, AC-16, AC-23, CM-12, CP-9, SA-8, SC-13, SC-28, SC-38, SI-3, SI-4]
+  T1008: [AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SI-3, SI-4]
+  T1011: [AC-18, CM-6, CM-7, SC-43, SI-4]
+  T1011.001: [AC-18, CM-2, CM-6, CM-7, CM-8, RA-5, SI-3, SI-4]
+  T1020.001: [AC-2, AC-3, AC-4, AC-6, AC-16, AC-17, AC-18, AC-19, AC-20, CA-3, CM-2, CM-5, CM-6, CM-7, CM-8, SC-4, SC-7, SC-8, SI-4, SI-7, SI-12]
+  T1021: [AC-2, AC-3, AC-5, AC-6, AC-7, AC-17, AC-20, CM-2, CM-5, CM-6, CM-7, IA-2, IA-5, SI-4]
+  T1021.001: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-11, AC-12, AC-17, AC-20, CM-2, CM-5, CM-6, CM-7, CM-8, IA-2, IA-4, IA-5, IA-6, RA-5, SC-7, SC-46, SI-4]
+  T1021.002: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-17, CA-7, CM-2, CM-5, CM-6, CM-7, IA-2, SC-7, SI-4, SI-10, SI-15]
+  T1021.003: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-17, CM-2, CM-5, CM-6, CM-7, CM-8, IA-2, RA-5, SC-3, SC-7, SC-18, SC-46, SI-3, SI-4]
+  T1021.004: [AC-2, AC-3, AC-5, AC-6, AC-7, AC-17, AC-20, CM-2, CM-5, CM-6, CM-8, IA-2, IA-5, RA-5, SI-4]
+  T1021.005: [AC-2, AC-3, AC-4, AC-6, AC-17, CA-7, CM-2, CM-3, CM-5, CM-6, CM-7, CM-8, CM-11, IA-2, IA-4, IA-6, RA-5, SC-7, SI-3, SI-4, SI-10, SI-15]
+  T1021.006: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-17, CM-2, CM-5, CM-6, CM-7, CM-8, IA-2, RA-5, SC-7, SC-46, SI-4]
+  T1021.007: [AC-2, AC-3, AC-5, AC-6, AC-20, IA-2, IA-5]
+  T1021.008: [AC-2, AC-3, AC-6, AC-17, AC-20, CM-5, CM-6, CM-7, IA-2, IA-5, SI-4]
+  T1025: [AC-2, AC-3, AC-6, AC-16, AC-23, CM-12, CP-9, MP-7, SA-8, SC-13, SC-28, SC-38, SC-41, SI-3, SI-4]
+  T1027: [AC-3, CM-2, CM-6, CM-7, SI-2, SI-3, SI-4, SI-7]
+  T1027.002: [SI-2, SI-3, SI-4, SI-7]
+  T1027.007: [SI-2, SI-3, SI-4, SI-7]
+  T1027.008: [SI-2, SI-3, SI-4, SI-7]
+  T1027.009: [SI-2, SI-3, SI-4, SI-7]
+  T1027.010: [CM-6, SI-3, SI-4, SI-10]
+  T1027.011: [SI-4]
+  T1027.012: [SI-3, SI-4]
+  T1027.013: [SI-3]
+  T1027.014: [SI-3]
+  T1029: [AC-4, CA-7, CM-2, CM-6, SC-7, SI-3, SI-4]
+  T1030: [AC-4, CA-7, CM-2, CM-6, SC-7, SI-3, SI-4]
+  T1036: [AC-2, AC-3, AC-6, CA-7, CM-2, CM-6, CM-7, IA-9, SI-3, SI-4, SI-7, SI-10]
+  T1036.001: [CM-2, CM-6, IA-9, SI-4, SI-7]
+  T1036.003: [AC-2, AC-3, AC-6, CA-7, CM-2, CM-6, SI-3, SI-4]
+  T1036.005: [AC-2, AC-3, AC-6, CA-7, CM-2, CM-6, CM-7, IA-9, SI-3, SI-4, SI-7, SI-10]
+  T1036.007: [CA-7, CM-2, CM-6, CM-7, IA-2, SI-4]
+  T1036.008: [CM-7, SC-7, SI-3, SI-4, SI-10]
+  T1036.010: [AC-2, AC-3, CM-6, IA-2, SI-4]
+  T1037: [AC-3, AC-17, CA-7, CM-2, CM-6, CM-7, SI-3, SI-4, SI-7]
+  T1037.001: [AC-17, CM-7]
+  T1037.002: [AC-3, CA-7, CM-2, CM-6, SI-3, SI-4, SI-7]
+  T1037.003: [AC-3, CA-7, CM-2, CM-6, SI-3, SI-4, SI-7]
+  T1037.004: [AC-3, CA-7, CM-2, CM-6, SI-3, SI-4, SI-7]
+  T1037.005: [AC-3, CA-7, CM-2, CM-6, SI-3, SI-4, SI-7]
+  T1040: [AC-16, AC-17, AC-18, AC-19, CM-7, IA-2, IA-5, SC-4, SC-8, SI-4, SI-7, SI-12]
+  T1041: [AC-2, AC-3, AC-4, AC-6, AC-16, AC-20, AC-23, CA-3, CA-7, SA-8, SA-9, SC-7, SC-13, SC-28, SC-31, SI-3, SI-4, SR-4]
+  T1046: [AC-4, CA-7, CM-2, CM-6, CM-7, CM-8, RA-5, SC-7, SC-46, SI-3, SI-4]
+  T1047: [AC-2, AC-3, AC-5, AC-6, AC-17, CM-2, CM-5, CM-6, CM-7, IA-2, RA-5, SC-3, SI-2, SI-3, SI-4, SI-7, SI-16]
+  T1048: [AC-2, AC-3, AC-4, AC-6, AC-16, AC-20, AC-23, CA-3, CA-7, CM-2, CM-6, CM-7, SA-8, SA-9, SC-7, SC-28, SC-31, SC-46, SI-3, SI-4, SI-10, SI-15, SR-4]
+  T1048.001: [AC-3, AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SC-46, SI-3, SI-4, SI-10, SI-15]
+  T1048.002: [AC-2, AC-3, AC-4, AC-6, AC-16, AC-20, AC-23, CA-3, CA-7, CM-2, CM-6, CM-7, SA-8, SA-9, SC-7, SC-28, SC-31, SC-46, SI-3, SI-4, SI-10, SI-15, SR-4]
+  T1048.003: [AC-2, AC-3, AC-4, AC-6, AC-16, AC-20, AC-23, CA-3, CA-7, CM-2, CM-6, CM-7, SA-8, SA-9, SC-7, SC-13, SC-28, SC-31, SI-3, SI-4, SI-10, SI-15, SR-4]
+  T1052: [AC-2, AC-3, AC-6, AC-16, AC-20, AC-23, CA-7, CM-2, CM-6, CM-7, CM-8, MP-7, RA-5, SA-8, SC-28, SC-41, SI-3, SI-4, SR-4]
+  T1052.001: [AC-2, AC-3, AC-6, AC-16, AC-20, AC-23, CA-7, CM-2, CM-6, CM-7, CM-8, MP-7, RA-5, SA-8, SC-28, SC-41, SI-3, SI-4, SR-4]
+  T1053: [AC-2, AC-3, AC-5, AC-6, CM-2, CM-5, CM-6, CM-7, CM-8, IA-2, IA-4, IA-8, RA-5, SI-4]
+  T1053.002: [AC-2, AC-3, AC-5, AC-6, CM-2, CM-5, CM-6, CM-7, CM-8, IA-2, IA-4, RA-5, SI-4]
+  T1053.003: [AC-2, AC-3, AC-5, AC-6, CM-2, CM-5, IA-2, RA-5, SI-4]
+  T1053.005: [AC-2, AC-3, AC-5, AC-6, CM-2, CM-5, CM-6, CM-7, CM-8, IA-2, IA-4, RA-5, SI-4]
+  T1053.006: [AC-2, AC-3, AC-5, AC-6, CA-7, CM-5, CM-6, IA-2, SI-4, SI-7]
+  T1053.007: [AC-2, AC-3, AC-5, AC-6, CM-5, IA-2, IA-8]
+  T1055: [AC-2, AC-3, AC-5, AC-6, CM-5, CM-6, IA-2, SC-7, SC-18, SI-2, SI-3, SI-4]
+  T1055.001: [AC-6, SC-7, SC-18, SI-2, SI-3, SI-4]
+  T1055.002: [AC-6, SC-7, SC-18, SI-2, SI-3, SI-4]
+  T1055.003: [AC-6, SC-7, SC-18, SI-2, SI-3, SI-4]
+  T1055.004: [AC-6, SC-7, SC-18, SI-2, SI-3, SI-4]
+  T1055.005: [AC-6, SC-7, SC-18, SI-2, SI-3, SI-4]
+  T1055.008: [AC-2, AC-3, AC-5, AC-6, CM-5, CM-6, IA-2, SC-7, SC-18, SI-2, SI-3, SI-4]
+  T1055.009: [AC-3, AC-6, CA-7, SC-7, SC-18, SI-2, SI-3, SI-4, SI-16]
+  T1055.011: [AC-6, SC-7, SC-18, SI-2, SI-3, SI-4]
+  T1055.012: [AC-6, SC-7, SC-18, SI-2, SI-3, SI-4]
+  T1055.013: [AC-6, SC-7, SC-18, SI-2, SI-3, SI-4]
+  T1055.014: [AC-6, SC-7, SC-18, SI-2, SI-3, SI-4]
+  T1055.015: [SI-3]
+  T1056.002: [CA-7, SI-3, SI-4, SI-7]
+  T1056.003: [AC-2, AC-3, AC-5, AC-6, CM-5, CM-6, IA-2]
+  T1059: [AC-2, AC-3, AC-5, AC-6, AC-17, CA-7, CM-2, CM-5, CM-6, CM-7, CM-8, CM-11, IA-2, IA-8, IA-9, RA-5, SC-18, SI-2, SI-3, SI-4, SI-7, SI-10, SI-16]
+  T1059.001: [AC-2, AC-3, AC-5, AC-6, AC-17, CM-2, CM-5, CM-6, CM-8, IA-2, IA-8, IA-9, RA-5, SI-2, SI-3, SI-4, SI-7, SI-10, SI-16]
+  T1059.002: [AC-2, AC-3, AC-6, AC-17, CM-2, CM-6, IA-9, SI-3, SI-4, SI-7, SI-10, SI-16, SR-4, SR-5, SR-11]
+  T1059.003: [AC-2, AC-3, AC-6, AC-17, CM-2, CM-6, SI-3, SI-4, SI-7, SI-10, SI-16]
+  T1059.004: [AC-2, AC-3, AC-6, AC-17, CM-2, CM-6, SI-3, SI-4, SI-7, SI-10, SI-16]
+  T1059.005: [AC-2, AC-3, AC-6, AC-17, CA-7, CM-2, CM-6, CM-7, CM-8, RA-5, SC-18, SI-2, SI-3, SI-4, SI-7, SI-10, SI-16]
+  T1059.006: [AC-2, AC-3, AC-6, AC-17, CM-2, CM-3, CM-5, CM-6, CM-11, SI-2, SI-3, SI-4, SI-7, SI-10, SI-16]
+  T1059.007: [AC-2, AC-3, AC-6, AC-17, CA-7, CM-2, CM-6, CM-7, CM-8, RA-5, SC-18, SI-3, SI-4, SI-7, SI-10, SI-16]
+  T1059.008: [AC-2, AC-3, AC-5, AC-6, AC-17, CM-2, CM-5, CM-6, IA-2, IA-8, SI-3, SI-4, SI-7, SI-10, SI-16]
+  T1059.009: [AC-2, AC-3, AC-6, CM-7, IA-2, SI-4]
+  T1059.010: [AC-2, AC-3, AC-6, CA-7, CM-2, CM-6, CM-7, CM-8, SI-3, SI-4, SI-7]
+  T1059.011: [AC-2, AC-3, AC-6, CM-2, CM-6, SI-3, SI-4, SI-7, SI-16]
+  T1068: [AC-2, AC-4, AC-6, CA-7, CM-2, CM-6, CM-7, CM-8, RA-5, RA-10, SC-2, SC-3, SC-7, SC-18, SC-30, SC-39, SI-2, SI-3, SI-4, SI-5, SI-7]
+  T1070: [AC-2, AC-3, AC-5, AC-6, AC-16, AC-17, AC-18, CA-7, CM-2, CM-6, CP-6, CP-7, CP-9, SC-4, SC-36, SI-3, SI-4, SI-7, SI-12, SI-23]
+  T1070.003: [AC-2, AC-3, AC-5, AC-6, CA-7, CM-2, CM-6, SI-3, SI-4, SI-7]
+  T1070.007: [AC-2, AC-3, AC-5, AC-6, CA-7, CM-2, CM-6, SI-3, SI-4, SI-7]
+  T1070.008: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-16, AC-17, AC-18, AC-19, AC-20, CA-7, CM-2, CM-6, CP-6, CP-7, CP-9, SC-4, SC-36, SI-3, SI-4, SI-7, SI-12]
+  T1070.009: [AC-2, AC-3, AC-5, AC-6, CA-7, CM-2, CM-6, SI-3, SI-4, SI-7]
+  T1070.010: [SI-3, SI-4, SI-7]
+  T1071: [AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SC-10, SC-20, SC-21, SC-22, SC-23, SC-31, SC-37, SI-3, SI-4]
+  T1071.001: [AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SC-10, SC-20, SC-21, SC-22, SC-23, SC-31, SC-37, SI-3, SI-4]
+  T1071.002: [AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SC-10, SC-20, SC-21, SC-22, SC-23, SC-31, SC-37, SI-3, SI-4]
+  T1071.003: [AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SC-10, SC-20, SC-21, SC-22, SC-23, SC-31, SC-37, SI-3, SI-4]
+  T1071.004: [AC-3, AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SC-10, SC-20, SC-21, SC-22, SC-23, SC-31, SC-37, SI-3, SI-4, SI-10, SI-15]
+  T1071.005: [AC-4, SC-7, SC-31, SI-4]
+  T1072: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-12, AC-20, CA-7, CM-2, CM-5, CM-6, CM-7, CM-8, CM-11, IA-2, IA-5, SA-9, SA-10, SC-7, SC-12, SC-17, SC-46, SI-2, SI-3, SI-4, SI-7, SI-23]
+  T1078: [AC-2, AC-3, AC-5, AC-6, CA-3, CA-7, CM-5, CM-6, CM-7, IA-2, IA-5, IA-12, IA-13, RA-5, SA-3, SA-4, SA-8, SA-10, SA-11, SA-15, SA-17, SC-7, SC-28, SC-43, SI-4]
+  T1078.001: [AC-2, AC-5, AC-6, CA-7, SA-3, SA-4, SA-8, SA-10, SA-11, SA-15, SA-16, SA-17, SC-28, SI-4]
+  T1078.002: [AC-2, AC-3, AC-5, AC-6, AC-7, AC-20, CM-5, CM-6, IA-2, IA-5, IA-12, IA-13, SI-4]
+  T1078.003: [AC-2, AC-3, AC-5, AC-6, CA-7, CM-5, CM-6, IA-2, IA-12, SA-3, SA-4, SA-8, SA-10, SA-11, SA-15, SA-16, SA-17, SC-28, SI-4]
+  T1078.004: [AC-2, AC-3, AC-5, AC-6, AC-7, AC-20, CA-7, CM-5, CM-6, CM-7, IA-2, IA-5, IA-12, IA-13, SA-3, SA-4, SA-8, SA-10, SA-11, SA-15, SA-17, SC-28, SC-43, SI-4]
+  T1080: [AC-3, CA-7, CM-2, CM-7, SC-4, SC-7, SI-3, SI-4, SI-7, SI-10]
+  T1087: [AC-2, CM-6, CM-7, SI-4]
+  T1087.001: [CM-6, CM-7, SI-4]
+  T1087.002: [CM-6, CM-7, SI-4]
+  T1087.004: [AC-2, AC-3, AC-5, AC-6, IA-2, IA-8]
+  T1090: [AC-3, AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SC-8, SI-3, SI-4, SI-10, SI-15]
+  T1090.001: [AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SI-3, SI-4]
+  T1090.002: [AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SI-3, SI-4]
+  T1090.003: [AC-3, AC-4, CA-7, CM-6, CM-7, SC-7, SI-10, SI-15]
+  T1090.004: [SC-8]
+  T1091: [AC-3, AC-6, CM-2, CM-6, CM-8, MP-7, RA-5, SC-41, SI-3, SI-4]
+  T1092: [CM-2, CM-6, CM-7, CM-8, MP-7, RA-5, SI-3, SI-4]
+  T1095: [AC-3, AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SI-3, SI-4, SI-10, SI-15]
+  T1098: [AC-2, AC-3, AC-4, AC-5, AC-6, CM-5, CM-6, CM-7, IA-2, SC-7, SI-4]
+  T1098.001: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-20, CM-5, CM-6, CM-7, IA-2, IA-5, SC-7, SC-46, SI-4, SI-7]
+  T1098.002: [AC-2, AC-3, AC-5, AC-6, AC-20, CM-5, CM-6, IA-2, IA-5, SI-4, SI-7]
+  T1098.003: [AC-2, AC-3, AC-5, AC-6, AC-20, CM-5, CM-6, IA-2, IA-5, SI-4, SI-7]
+  T1098.004: [AC-3, AC-5, AC-6, AC-20, CM-2, CM-5, CM-6, CM-7, CM-8, IA-2, IA-5, RA-5, SC-12, SI-3, SI-4]
+  T1098.005: [AC-2, AC-3, AC-5, AC-6, AC-20, CM-5, CM-6]
+  T1098.006: [AC-2, AC-3, AC-6, IA-5]
+  T1098.007: [AC-2, AC-3, AC-4, AC-5, AC-6, CM-5, CM-6, CM-7, IA-2, IA-4, SI-4]
+  T1102: [AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SI-3, SI-4]
+  T1102.001: [AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SI-3, SI-4]
+  T1102.002: [AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SI-3, SI-4]
+  T1102.003: [AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SI-3, SI-4]
+  T1104: [AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SI-3, SI-4]
+  T1105: [AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SI-3, SI-4]
+  T1106: [AC-6, CM-2, CM-6, CM-7, SI-2, SI-3, SI-4]
+  T1110: [AC-2, AC-3, AC-5, AC-6, AC-7, AC-20, CA-7, CM-2, CM-6, IA-2, IA-4, IA-5, IA-11, SI-4]
+  T1110.001: [AC-2, AC-3, AC-5, AC-6, AC-7, AC-20, CA-7, CM-2, CM-6, IA-2, IA-4, IA-5, IA-11, SI-4]
+  T1110.002: [AC-2, AC-3, AC-5, AC-6, AC-7, AC-20, CA-7, CM-2, CM-6, IA-2, IA-4, IA-5, IA-11, SI-4]
+  T1110.003: [AC-2, AC-3, AC-5, AC-6, AC-7, AC-20, CA-7, CM-2, CM-6, IA-2, IA-4, IA-5, IA-11, SI-4]
+  T1110.004: [AC-2, AC-3, AC-5, AC-6, AC-7, AC-20, CA-7, CM-2, CM-6, IA-2, IA-4, IA-5, IA-11, SI-4]
+  T1111: [AC-20, CA-7, CM-2, CM-6, IA-2, IA-5, IA-13, SI-3, SI-4]
+  T1112: [AC-6, CM-7, SI-7]
+  T1114: [AC-3, AC-4, AC-16, AC-17, AC-19, AC-20, CM-2, CM-6, IA-2, IA-5, SC-7, SC-37, SI-4, SI-7, SI-12]
+  T1114.001: [AC-4, AC-16, AC-17, AC-19, AC-20, SC-37, SI-4, SI-7, SI-12]
+  T1114.002: [AC-3, AC-4, AC-16, AC-17, AC-19, AC-20, CM-2, CM-6, IA-2, IA-5, SC-37, SI-4, SI-7, SI-12]
+  T1114.003: [AC-4, AC-16, AC-17, AC-19, AC-20, CM-6, SC-7, SC-37, SC-43, SI-4, SI-7, SI-12]
+  T1119: [AC-16, AC-17, AC-18, AC-19, AC-20, CM-2, CM-6, CM-8, CP-6, CP-7, CP-9, SC-4, SC-36, SI-4, SI-7, SI-12, SI-23]
+  T1127: [CM-2, CM-6, CM-7, CM-8, RA-5, SI-4, SI-7, SI-10]
+  T1127.001: [CM-2, CM-6, CM-8, RA-5, SI-4]
+  T1127.002: [AC-17, CM-2, CM-6, CM-7, CM-8, RA-5, SC-18, SI-4, SI-7, SI-10]
+  T1129: [CM-2, CM-7, SI-3, SI-4, SI-7, SI-10]
+  T1132: [AC-4, CA-7, CM-2, CM-6, SC-7, SI-3, SI-4]
+  T1132.001: [AC-4, CA-7, CM-2, CM-6, SC-7, SI-3, SI-4]
+  T1132.002: [AC-4, CA-7, CM-2, CM-6, SC-7, SI-3, SI-4]
+  T1133: [AC-3, AC-4, AC-6, AC-7, AC-17, AC-20, CM-2, CM-6, CM-7, CM-8, IA-2, IA-5, RA-5, SC-7, SC-46, SI-4, SI-7]
+  T1134: [AC-2, AC-3, AC-5, AC-6, CM-5, CM-6, IA-2, IA-13]
+  T1134.001: [AC-2, AC-3, AC-5, AC-6, CM-5, CM-6, IA-2, IA-13]
+  T1134.002: [AC-2, AC-3, AC-5, AC-6, CM-5, CM-6, IA-2]
+  T1134.003: [AC-2, AC-3, AC-5, AC-6, CM-5, CM-6, IA-2, IA-13]
+  T1134.005: [AC-3, AC-4, AC-5, AC-6, AC-20, CM-2, CM-6, IA-13, SA-4, SA-8, SA-11, SA-17, SC-3]
+  T1135: [CM-6, CM-7, SI-4]
+  T1136: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-20, CM-5, CM-6, CM-7, IA-2, IA-5, SC-7, SC-46, SI-4, SI-7]
+  T1136.001: [AC-2, AC-3, AC-5, AC-6, AC-20, CM-5, CM-6, IA-2, IA-5, SI-4, SI-7]
+  T1136.002: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-20, CM-5, CM-6, CM-7, IA-2, IA-5, SC-7, SC-46, SI-4, SI-7]
+  T1136.003: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-20, CM-5, CM-6, CM-7, IA-2, IA-5, SC-7, SI-4, SI-7]
+  T1137: [AC-6, AC-10, AC-17, CM-2, CM-6, CM-8, RA-5, SC-18, SC-44, SI-2, SI-3, SI-4, SI-8]
+  T1137.001: [AC-6, CM-2, CM-6, CM-8, RA-5, SC-18, SC-44, SI-3, SI-4, SI-8]
+  T1137.002: [AC-6, AC-10, AC-14, AC-17, CM-2, CM-5, CM-6, SC-18, SC-44, SI-8]
+  T1137.003: [AC-6, CM-2, CM-6, SC-18, SC-44, SI-2, SI-8]
+  T1137.004: [AC-6, CM-2, CM-6, SC-18, SC-44, SI-2, SI-8]
+  T1137.005: [AC-6, CM-2, CM-6, SC-18, SC-44, SI-2, SI-8]
+  T1137.006: [AC-6, CM-2, CM-6, SC-18, SC-44, SI-8]
+  T1176: [AC-6, CA-7, CM-2, CM-3, CM-5, CM-6, CM-7, CM-11, RA-5, SC-7, SI-3, SI-4, SI-7, SI-10]
+  T1185: [AC-2, AC-3, AC-5, AC-6, AC-10, AC-12, CA-7, CM-2, CM-5, IA-2, SC-23, SI-3, SI-4, SI-7]
+  T1187: [AC-3, AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SI-4, SI-10, SI-15]
+  T1189: [AC-4, AC-6, CA-7, CM-2, CM-6, CM-8, SA-22, SC-2, SC-3, SC-7, SC-18, SC-29, SC-30, SC-39, SI-2, SI-3, SI-4, SI-7]
+  T1190: [AC-2, AC-3, AC-4, AC-5, AC-6, CA-2, CA-7, CM-5, CM-6, CM-7, CM-8, IA-2, IA-8, RA-5, RA-10, SA-8, SC-2, SC-3, SC-7, SC-18, SC-29, SC-30, SC-39, SC-46, SI-2, SI-3, SI-4, SI-7, SI-10]
+  T1195: [AC-2, AC-3, AC-6, CA-2, CA-7, CM-2, CM-3, CM-5, CM-6, CM-7, CM-8, CM-11, RA-5, RA-10, SA-22, SI-2, SI-3, SI-4, SI-7, SR-4, SR-5, SR-11]
+  T1195.001: [CA-2, CA-7, CM-5, CM-6, CM-7, CM-11, RA-5, RA-10, SA-10, SA-11, SA-15, SA-22, SI-2, SI-4, SI-7, SR-4, SR-5, SR-11]
+  T1195.002: [CA-2, CA-7, CM-7, CM-11, RA-5, RA-10, SA-22, SI-2, SR-4, SR-5, SR-11]
+  T1195.003: [CM-2, CM-3, CM-5, CM-8, IA-7, RA-9, SA-10, SA-11, SC-34, SI-2, SI-7, SR-4, SR-5, SR-11]
+  T1197: [AC-2, AC-3, AC-4, AC-5, AC-6, CA-7, CM-5, CM-6, CM-7, IA-2, SC-7, SI-4, SI-10, SI-15]
+  T1199: [AC-3, AC-4, AC-6, AC-8, CM-6, CM-7, SC-7, SC-46]
+  T1200: [AC-3, AC-6, AC-20, MP-7, SC-41]
+  T1201: [CA-7, CM-2, CM-6, SI-3, SI-4]
+  T1203: [AC-4, AC-6, CA-7, CM-8, SC-2, SC-3, SC-7, SC-18, SC-29, SC-30, SC-39, SC-44, SI-2, SI-3, SI-4, SI-7]
+  T1204: [AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SC-44, SI-2, SI-3, SI-4, SI-7, SI-8, SI-10]
+  T1204.001: [AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SC-44, SI-2, SI-3, SI-4, SI-8]
+  T1204.002: [AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SC-44, SI-3, SI-4, SI-7, SI-8, SI-10]
+  T1204.003: [AC-4, CA-7, CM-2, CM-6, CM-7, RA-5, SC-7, SC-44, SI-2, SI-3, SI-4, SI-7, SI-8, SR-4, SR-5, SR-11]
+  T1205: [AC-3, AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SI-4, SI-15]
+  T1205.001: [AC-3, AC-4, CA-7, CM-6, CM-7, SC-7, SI-4, SI-15]
+  T1205.002: [AC-4, SI-4]
+  T1210: [AC-2, AC-3, AC-4, AC-5, AC-6, CA-2, CA-7, CM-2, CM-5, CM-6, CM-7, CM-8, IA-2, IA-8, RA-5, RA-10, SC-2, SC-3, SC-7, SC-18, SC-26, SC-29, SC-30, SC-35, SC-39, SC-46, SI-2, SI-3, SI-4, SI-5, SI-7]
+  T1211: [AC-4, AC-6, CA-7, CM-2, CM-6, CM-8, RA-5, RA-10, SC-2, SC-3, SC-7, SC-18, SC-26, SC-29, SC-30, SC-35, SC-39, SI-2, SI-3, SI-4, SI-5, SI-7]
+  T1212: [AC-2, AC-4, AC-6, CA-7, CM-2, CM-6, CM-8, IA-2, IA-5, RA-5, RA-10, SC-2, SC-3, SC-7, SC-18, SC-26, SC-30, SC-35, SC-39, SI-2, SI-3, SI-4, SI-5, SI-7]
+  T1213: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-16, AC-17, AC-21, AC-23, CA-7, CM-2, CM-3, CM-5, CM-6, CM-7, CM-8, IA-2, IA-4, IA-8, RA-5, SC-28, SC-37, SI-4, SI-7]
+  T1213.001: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-16, AC-17, AC-21, AC-23, CA-7, CM-2, CM-3, CM-5, CM-6, CM-7, CM-8, IA-2, IA-4, IA-8, RA-5, SC-28, SI-4, SI-7]
+  T1213.002: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-16, AC-17, AC-21, AC-23, CA-7, CM-2, CM-3, CM-5, CM-6, CM-7, CM-8, IA-2, IA-4, IA-8, RA-5, SC-28, SI-4, SI-7]
+  T1213.003: [AC-2, AC-3, AC-5, AC-6, CA-7, IA-2, IA-9, RA-5, SA-3, SA-8, SA-10, SA-11, SA-15, SI-2]
+  T1213.004: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-16, AC-21, AC-23, CA-7, CM-6, CM-7, IA-2, IA-4, IA-8, SC-28, SI-4, SI-7, SI-12]
+  T1213.005: [AC-2, AC-3, AC-4, AC-6, AC-16, AC-17, AC-21, AC-23, CA-7, CM-2, CM-3, CM-5, CM-6, CM-7, CM-8, IA-2, IA-4, IA-8, RA-5, SC-28, SC-37, SI-2, SI-4, SI-7]
+  T1216: [CM-2, CM-6, CM-7, SI-4, SI-7, SI-10]
+  T1216.001: [CM-2, CM-6, CM-7, SI-4, SI-7, SI-10]
+  T1216.002: [CM-2, CM-6, CM-7, SI-7]
+  T1218: [AC-2, AC-3, AC-4, AC-5, AC-6, CA-7, CM-2, CM-5, CM-6, CM-7, CM-8, CM-11, IA-2, RA-5, SC-7, SI-3, SI-4, SI-7, SI-10, SI-16]
+  T1218.001: [CM-2, CM-6, CM-7, CM-11, SC-18, SI-3, SI-4, SI-7, SI-10, SI-16]
+  T1218.002: [AC-3, CA-7, CM-2, CM-6, CM-7, CM-11, SI-3, SI-4, SI-7, SI-10, SI-16]
+  T1218.003: [CM-2, CM-6, CM-7, CM-8, CM-11, RA-5, SI-3, SI-4, SI-7, SI-10, SI-16]
+  T1218.004: [CM-2, CM-6, CM-7, CM-8, CM-11, RA-5, SI-3, SI-4, SI-7, SI-10, SI-16]
+  T1218.005: [CM-2, CM-6, CM-7, CM-8, CM-11, RA-5, SI-3, SI-4, SI-7, SI-10, SI-16]
+  T1218.007: [AC-2, AC-3, AC-5, AC-6, CM-2, CM-5, CM-6, CM-7, IA-2]
+  T1218.008: [CM-2, CM-6, CM-7, CM-8, CM-11, RA-5, SI-3, SI-4, SI-7, SI-10, SI-16]
+  T1218.009: [CM-2, CM-6, CM-7, CM-8, CM-11, RA-5, SI-3, SI-4, SI-7, SI-10, SI-16]
+  T1218.010: [CA-7, SI-4, SI-7, SI-10]
+  T1218.011: [CA-7, SI-4, SI-7, SI-10]
+  T1218.012: [AC-3, AC-4, CA-7, CM-2, CM-6, CM-7, CM-8, CM-11, RA-5, SC-7, SI-3, SI-4, SI-7, SI-10, SI-15, SI-16]
+  T1218.013: [CM-2, CM-6, CM-7, CM-8, CM-11, RA-5, SI-3, SI-4, SI-7, SI-10, SI-16]
+  T1218.014: [CM-2, CM-6, CM-7, CM-8, CM-11, RA-5, SI-3, SI-4, SI-7, SI-10, SI-16]
+  T1218.015: [AC-2, AC-6, CA-7, CM-2, CM-5, CM-6, CM-7, CM-8, RA-5, SC-7, SC-18, SC-34, SI-3, SI-4, SI-7, SI-10, SI-15, SI-16]
+  T1219: [AC-3, AC-4, AC-17, CA-7, CM-2, CM-6, CM-7, SC-7, SI-3, SI-4, SI-7, SI-10, SI-15]
+  T1220: [CM-2, CM-6, CM-7, SI-4, SI-7, SI-10]
+  T1221: [CA-7, CM-2, CM-6, CM-7, CM-8, RA-5, SC-7, SC-44, SI-2, SI-3, SI-4, SI-7, SI-8, SI-10]
+  T1222: [AC-2, AC-3, AC-5, AC-6, AC-16, CA-7, CM-5, CM-6, IA-2, SI-4, SI-7]
+  T1222.001: [AC-2, AC-3, AC-5, AC-6, AC-16, CA-7, CM-5, CM-6, IA-2, SI-4, SI-7]
+  T1222.002: [AC-2, AC-3, AC-5, AC-6, AC-16, CA-7, CM-5, CM-6, IA-2, SI-4, SI-7]
+  T1482: [AC-4, CM-2, CM-6, CM-7, RA-5, SA-8, SA-17, SC-7, SC-46]
+  T1484: [AC-2, AC-3, AC-4, AC-5, AC-6, CM-2, CM-5, CM-6, CM-7, IA-2, RA-5, SI-4]
+  T1485: [AC-3, AC-6, CM-2, CP-2, CP-7, CP-9, CP-10, SI-3, SI-4, SI-7]
+  T1485.001: [AC-2, AC-3, AC-6, CP-9, CP-10, SI-7]
+  T1486: [AC-3, AC-6, CM-2, CP-2, CP-6, CP-7, CP-9, CP-10, SI-3, SI-4, SI-7]
+  T1489: [AC-2, AC-3, AC-4, AC-5, AC-6, CA-7, CM-5, CM-6, CM-7, IA-2, SC-7, SC-37, SC-46, SI-4]
+  T1490: [AC-2, AC-3, AC-6, CM-2, CM-6, CM-7, CP-2, CP-7, CP-9, CP-10, SI-3, SI-4, SI-7]
+  T1491: [AC-3, AC-6, CM-2, CP-2, CP-7, CP-9, CP-10, SI-3, SI-4, SI-7]
+  T1491.001: [AC-3, AC-6, CM-2, CP-2, CP-7, CP-9, CP-10, SI-3, SI-4, SI-7]
+  T1491.002: [AC-3, AC-6, CM-2, CP-2, CP-7, CP-9, CP-10, SI-3, SI-4, SI-7]
+  T1495: [AC-2, AC-3, AC-5, AC-6, CM-2, CM-3, CM-5, CM-6, CM-8, IA-2, IA-7, RA-9, SA-10, SA-11, SI-2, SI-7]
+  T1496.003: [SC-5]
+  T1498: [AC-3, AC-4, CA-7, CM-6, CM-7, SC-7, SI-10, SI-15]
+  T1498.001: [AC-3, AC-4, CA-7, CM-6, CM-7, SC-7, SI-10, SI-15]
+  T1498.002: [AC-3, AC-4, CA-7, CM-6, CM-7, SC-7, SI-10, SI-15]
+  T1499: [AC-3, AC-4, CA-7, CM-6, CM-7, SC-7, SI-4, SI-10, SI-15]
+  T1499.001: [AC-3, AC-4, CA-7, CM-6, CM-7, SC-7, SI-4, SI-10, SI-15]
+  T1499.002: [AC-3, AC-4, CA-7, CM-6, CM-7, SC-7, SI-4, SI-10, SI-15]
+  T1499.003: [AC-3, AC-4, CA-7, CM-6, CM-7, SC-7, SI-4, SI-10, SI-15]
+  T1499.004: [AC-3, AC-4, CA-7, CM-6, CM-7, SC-7, SI-4, SI-10, SI-15]
+  T1505: [AC-2, AC-3, AC-5, AC-6, AC-16, CM-2, CM-5, CM-6, CM-8, CM-11, IA-2, RA-5, SA-10, SA-11, SC-16, SI-4, SI-7, SI-14, SR-4, SR-5, SR-11]
+  T1505.001: [CM-2, CM-6, CM-8, CM-11, RA-5, SA-10, SA-11, SI-7, SI-14, SR-4, SR-5, SR-11]
+  T1505.002: [AC-2, AC-3, AC-5, AC-6, AC-16, CM-2, CM-5, CM-6, CM-8, CM-11, IA-2, RA-5, SA-10, SA-11, SC-16, SI-4, SI-7, SI-14, SR-4, SR-5, SR-11]
+  T1505.003: [AC-2, AC-3, AC-5, AC-6, CM-2, CM-6, RA-5, SI-4]
+  T1505.004: [AC-3, AC-4, AC-6, AC-17, CM-2, CM-6, CM-7, CM-8, CM-11, IA-2, RA-5, SA-10, SA-11, SC-7, SI-3, SI-4, SI-7, SI-14, SI-16, SR-4, SR-5, SR-11]
+  T1505.005: [AC-2, AC-3, AC-5, AC-6, AC-12, AC-17, AC-20, CM-2, CM-6, RA-5, SI-4]
+  T1525: [AC-2, AC-3, AC-5, AC-6, CM-2, CM-5, CM-6, CM-7, IA-2, IA-9, RA-5, SI-2, SI-3, SI-4, SI-7]
+  T1528: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-10, CA-7, CM-2, CM-5, CM-6, IA-2, IA-4, IA-5, IA-8, IA-13, RA-5, SA-11, SA-15, SI-4]
+  T1530: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-16, AC-17, AC-18, AC-19, AC-20, CA-7, CM-2, CM-5, CM-6, CM-7, CM-8, IA-2, IA-3, IA-4, IA-5, IA-6, IA-8, RA-5, SC-4, SC-7, SC-28, SI-4, SI-7, SI-10, SI-12, SI-15]
+  T1535: [SC-23]
+  T1537: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-16, AC-17, AC-20, CA-7, CM-5, CM-6, CM-7, IA-2, IA-3, IA-4, IA-8, SC-7, SI-4, SI-10, SI-15]
+  T1538: [AC-2, AC-3, AC-5, AC-6, IA-2, IA-8]
+  T1539: [AC-3, AC-6, AC-20, CA-7, CM-2, CM-6, IA-2, IA-5, SI-3, SI-4]
+  T1542: [AC-2, AC-3, AC-5, AC-6, CM-2, CM-3, CM-5, CM-6, CM-8, IA-2, IA-7, IA-8, RA-9, SA-10, SA-11, SC-7, SC-34, SI-2, SI-7]
+  T1542.001: [AC-2, AC-3, AC-5, AC-6, CM-3, CM-5, CM-6, CM-8, IA-2, IA-7, IA-8, RA-9, SA-10, SA-11, SC-34, SI-2, SI-7]
+  T1542.003: [AC-2, AC-3, AC-5, AC-6, CM-2, CM-3, CM-5, CM-6, CM-8, IA-2, IA-7, IA-8, RA-9, SA-10, SA-11, SC-34, SI-2, SI-7]
+  T1542.004: [AC-3, AC-6, CA-7, CM-2, CM-3, CM-5, CM-6, CM-7, CM-8, IA-7, RA-5, RA-9, SA-10, SA-11, SC-7, SC-34, SI-2, SI-4, SI-7]
+  T1542.005: [AC-2, AC-3, AC-5, AC-6, CA-7, CM-2, CM-3, CM-5, CM-6, CM-7, CM-8, IA-2, IA-7, IA-8, RA-5, RA-9, SA-10, SA-11, SC-7, SC-34, SI-2, SI-4, SI-7]
+  T1543: [AC-2, AC-3, AC-5, AC-6, AC-17, CA-7, CM-2, CM-3, CM-5, CM-6, CM-7, CM-11, IA-2, IA-4, RA-5, SA-22, SI-3, SI-4, SI-7, SI-16]
+  T1543.001: [AC-2, AC-3, AC-5, AC-6, CM-2, CM-5, CM-11, IA-2]
+  T1543.002: [AC-2, AC-3, AC-5, AC-6, CA-7, CM-2, CM-3, CM-5, CM-6, CM-11, IA-2, SA-22, SI-3, SI-4, SI-7, SI-16]
+  T1543.003: [AC-2, AC-3, AC-5, AC-6, CM-2, CM-5, CM-11, IA-2]
+  T1543.004: [AC-2, AC-3, AC-5, AC-6, CM-2, CM-5, CM-11, IA-2]
+  T1543.005: [AC-2, AC-3, AC-5, AC-6, IA-2]
+  T1546: [AC-2, AC-3, AC-6, CM-2, CM-3, CM-6, IA-9, SI-2, SI-7]
+  T1546.002: [CM-2, CM-6, CM-7, CM-8, RA-5, SI-3, SI-4, SI-7, SI-10]
+  T1546.003: [AC-2, AC-3, AC-5, AC-6, CA-7, CM-2, CM-5, CM-6, IA-2, SI-3, SI-4, SI-14]
+  T1546.004: [AC-3, AC-6, CA-7, CM-2, CM-6, SI-3, SI-4, SI-7]
+  T1546.006: [CM-2, CM-6, CM-7, CM-8, IA-9, SI-2, SI-3, SI-4, SI-7, SI-10, SR-4, SR-5, SR-11]
+  T1546.008: [CM-6, CM-7, CM-10, SI-4, SI-7, SI-10]
+  T1546.009: [CM-7, SI-7, SI-10]
+  T1546.010: [CM-2, CM-7, SI-2, SI-7, SI-10]
+  T1546.011: [AC-6, SI-2]
+  T1546.013: [AC-3, AC-6, CA-7, CM-2, CM-6, CM-10, IA-9, SI-3, SI-4, SI-7]
+  T1546.014: [CM-2, CM-6, CM-8, RA-5, SI-3, SI-4]
+  T1546.016: [AC-6, CA-7, CM-5, CM-6, SI-2, SI-3, SI-4]
+  T1547.002: [CM-6, SC-39, SI-3, SI-4, SI-7]
+  T1547.003: [AC-3, AC-4, AC-6, AC-17, CA-7, CM-2, CM-5, CM-6, SI-4, SI-7]
+  T1547.004: [AC-2, AC-3, AC-5, AC-6, AC-17, CM-5, CM-7, IA-2, SI-4, SI-7, SI-10, SI-14, SI-16]
+  T1547.005: [CM-6, SC-39, SI-3, SI-4, SI-7]
+  T1547.006: [AC-2, AC-3, AC-5, AC-6, CM-5, CM-6, CM-7, IA-2, IA-4, IA-8, RA-5, SI-2, SI-3, SI-4, SI-7, SI-10, SI-14, SI-16]
+  T1547.007: [AC-3, AC-16, CM-2, CM-3, CM-5, CM-6, CM-7, CM-8, RA-5, SI-3, SI-4]
+  T1547.008: [CM-2, CM-6, RA-5, SC-39, SI-3, SI-4, SI-7]
+  T1547.009: [AC-2, AC-3, AC-5, AC-6, AC-17, CM-5, CM-6, CM-7, IA-2, SI-3, SI-4]
+  T1547.012: [AC-2, AC-3, AC-5, AC-6, AC-17, CM-5, IA-2, SI-4]
+  T1547.013: [AC-2, AC-3, AC-5, AC-6, AC-17, CA-7, CM-2, CM-3, CM-5, CM-6, CM-11, IA-2, SI-3, SI-4, SI-7]
+  T1548: [AC-2, AC-3, AC-5, AC-6, AC-16, CA-7, CM-2, CM-3, CM-5, CM-6, CM-7, CM-8, IA-2, RA-5, SC-18, SC-34, SI-2, SI-3, SI-4, SI-7, SI-12, SI-16]
+  T1548.001: [CM-6, CM-7, SI-4]
+  T1548.002: [AC-2, AC-3, AC-5, AC-6, CM-2, CM-5, CM-6, IA-2, RA-5, SI-2, SI-4]
+  T1548.003: [AC-2, AC-3, AC-5, AC-6, AC-16, CA-7, CM-2, CM-5, CM-6, CM-7, IA-2, RA-5, SI-4]
+  T1548.004: [CM-2, CM-6, CM-7, CM-8, SC-18, SC-34, SI-3, SI-4, SI-7, SI-12, SI-16]
+  T1548.005: [AC-2, AC-3, AC-6, CM-5]
+  T1548.006: [AC-2, AC-3, AC-5, AC-6, AC-16, CA-7, CM-2, CM-5, CM-6, CM-7, CM-8, RA-5, SI-2, SI-3, SI-4, SI-7, SI-10]
+  T1550: [AC-2, AC-3, AC-5, AC-6, CM-5, CM-6, IA-2]
+  T1550.001: [AC-16, AC-17, AC-19, AC-20, CM-2, CM-6, CM-10, CM-11, IA-2, IA-4, SC-8, SC-28, SI-4, SI-7, SI-12]
+  T1550.002: [AC-2, AC-3, AC-5, AC-6, CM-5, CM-6, IA-2, SI-2]
+  T1550.003: [AC-2, AC-3, AC-5, AC-6, CA-7, CM-2, CM-5, CM-6, IA-2, IA-5, SI-4]
+  T1550.004: [SC-8, SC-23, SI-7]
+  T1552: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-16, AC-17, AC-18, AC-19, AC-20, CA-7, CM-2, CM-5, CM-6, CM-7, IA-2, IA-3, IA-4, IA-5, RA-5, SA-11, SA-15, SC-4, SC-7, SC-12, SC-28, SI-2, SI-4, SI-7, SI-10, SI-12, SI-15]
+  T1552.001: [AC-2, AC-4, AC-5, AC-6, CA-7, CM-2, CM-6, IA-2, IA-5, RA-5, SA-11, SA-15, SC-4, SC-7, SC-12, SC-28, SI-4]
+  T1552.002: [AC-2, AC-3, AC-5, AC-6, AC-17, CA-7, CM-2, CM-5, CM-6, IA-2, IA-5, RA-5, SA-11, SA-15, SC-4, SC-12, SC-28, SI-4]
+  T1552.003: [CM-6, CM-7, SC-28, SI-4]
+  T1552.004: [AC-2, AC-16, AC-17, AC-18, AC-19, AC-20, CA-7, CM-2, CM-6, IA-2, IA-5, RA-5, SA-11, SA-15, SC-4, SC-7, SC-12, SC-28, SI-4, SI-7, SI-12]
+  T1552.005: [AC-3, AC-4, AC-16, AC-17, AC-20, CA-7, CM-6, CM-7, IA-3, IA-4, SC-7, SI-4, SI-10, SI-15]
+  T1552.006: [AC-2, AC-5, AC-6, CM-2, CM-6, IA-2, IA-5, RA-5, SA-11, SA-15, SI-2, SI-4]
+  T1552.007: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-17, AC-23, CM-5, CM-6, CM-7, IA-2, SC-7, SC-8, SC-46]
+  T1552.008: [AC-4, SI-4]
+  T1553: [AC-2, AC-3, AC-6, CM-2, CM-3, CM-5, CM-6, CM-7, CM-8, CM-10, IA-7, IA-9, RA-9, SA-10, SA-11, SC-34, SI-2, SI-4, SI-7, SI-10]
+  T1553.001: [CM-2, CM-6, CM-7, SI-4, SI-7, SI-10]
+  T1553.003: [AC-3, AC-6, CA-7, CM-2, CM-6, CM-7, SI-3, SI-4, SI-7, SI-10]
+  T1553.004: [CM-6, CM-7, CM-10, IA-9, SC-20, SI-4]
+  T1553.005: [CM-2, CM-6, CM-7, SI-4, SI-7, SI-10]
+  T1553.006: [AC-6, CM-2, CM-3, CM-5, CM-7, CM-8, IA-7, RA-9, SA-10, SA-11, SC-34, SI-2, SI-7]
+  T1554: [CM-2, CM-5, CM-6, IA-9, SI-3, SI-7, SR-4, SR-5, SR-11]
+  T1555: [AC-3, AC-6, AC-20, CA-7, CM-3, IA-5, SI-2, SI-4]
+  T1555.001: [CA-7, IA-5, SI-4]
+  T1555.002: [AC-3, AC-6, CA-7, IA-5, SI-4]
+  T1555.004: [CM-2, CM-6, CM-7, IA-5, SI-4]
+  T1555.005: [AC-2, AC-3, CM-2, CM-6, IA-2, IA-5, SI-2, SI-4]
+  T1555.006: [AC-2, AC-3, AC-6, CM-7]
+  T1556: [AC-2, AC-3, AC-5, AC-6, AC-7, AC-20, CA-7, CM-2, CM-5, CM-6, CM-7, IA-2, IA-5, IA-13, SC-39, SI-4, SI-7]
+  T1556.001: [AC-2, AC-3, AC-5, AC-6, AC-7, AC-20, CA-7, CM-5, CM-6, IA-2, IA-5, SC-39, SI-4, SI-7]
+  T1556.002: [CM-6, CM-7, SI-4]
+  T1556.003: [AC-2, AC-3, AC-5, AC-6, AC-7, AC-20, CM-5, CM-6, IA-2, IA-5, SI-4, SI-7]
+  T1556.004: [AC-2, AC-3, AC-5, AC-6, AC-7, AC-20, CM-2, CM-5, CM-6, IA-2, IA-5, SI-4, SI-7]
+  T1556.005: [AC-2, AC-5, AC-6, IA-5]
+  T1556.006: [AC-2, AC-3, AC-6, IA-2, IA-11, IA-13]
+  T1556.007: [AC-2, AC-3, AC-6, IA-2, IA-11, IA-13]
+  T1556.008: [AC-3, AC-6, CM-2, CM-3, CM-5, CM-6, CM-7, SI-4, SI-7]
+  T1556.009: [AC-2, AC-3, AC-5, AC-6, AC-16, CM-5, CM-6, CM-7, CM-8, IA-2, IA-5, IA-13, SI-4, SI-7]
+  T1557: [AC-3, AC-4, AC-16, AC-17, AC-18, AC-19, AC-20, CA-7, CM-2, CM-6, CM-7, CM-8, RA-5, SC-4, SC-7, SC-8, SC-23, SC-46, SI-3, SI-4, SI-7, SI-10, SI-12, SI-15]
+  T1557.001: [AC-3, AC-4, CA-7, CM-2, CM-6, CM-7, CM-8, SC-7, SC-8, SC-23, SC-46, SI-3, SI-4, SI-10, SI-15]
+  T1557.002: [AC-3, AC-4, AC-16, AC-17, AC-18, AC-19, AC-20, CA-7, CM-2, CM-6, CM-7, CM-8, SC-4, SC-7, SC-8, SC-23, SI-3, SI-4, SI-7, SI-10, SI-12, SI-15]
+  T1557.003: [AC-3, AC-4, CA-7, CM-2, CM-6, CM-7, CM-8, SC-7, SC-8, SC-23, SC-46, SI-3, SI-4, SI-10, SI-15]
+  T1557.004: [AC-3, AC-4, AC-18, AC-19, CA-7, CM-2, CM-6, SC-7, SC-8, SC-13, SC-23, SC-40, SC-46, SI-4, SI-7, SI-12]
+  T1558: [AC-2, AC-3, AC-5, AC-6, AC-16, AC-17, AC-18, AC-19, CA-7, CM-2, CM-5, CM-6, IA-2, IA-5, SC-4, SI-3, SI-4, SI-7, SI-12]
+  T1558.001: [AC-2, AC-3, AC-5, AC-6, CM-2, CM-5, CM-6, IA-2, IA-5]
+  T1558.002: [AC-2, AC-3, AC-5, AC-6, AC-16, AC-17, AC-18, AC-19, CA-7, CM-2, CM-5, CM-6, IA-2, IA-5, SC-4, SI-3, SI-4, SI-7, SI-12]
+  T1558.003: [AC-2, AC-3, AC-5, AC-6, AC-16, AC-17, AC-18, AC-19, CA-7, CM-2, CM-5, CM-6, IA-2, IA-5, SC-4, SI-3, SI-4, SI-7, SI-12]
+  T1558.004: [AC-2, AC-3, AC-16, AC-17, AC-18, AC-19, CA-7, CM-2, CM-6, IA-2, IA-5, RA-5, SA-11, SA-15, SC-4, SI-3, SI-4, SI-7, SI-12]
+  T1558.005: [AC-2, AC-3, AC-6, CA-7, IA-2, IA-5, SC-4, SI-4, SI-7, SI-12]
+  T1559: [AC-2, AC-3, AC-4, AC-5, AC-6, CM-2, CM-5, CM-6, CM-7, CM-8, CM-10, IA-2, RA-5, SC-3, SC-7, SC-18, SI-2, SI-3, SI-4]
+  T1559.001: [AC-2, AC-3, AC-4, AC-5, AC-6, CM-2, CM-5, CM-6, IA-2, SC-3, SC-7, SC-18, SI-3]
+  T1559.002: [AC-4, AC-6, CM-2, CM-6, CM-7, CM-8, CM-10, RA-5, SC-3, SC-7, SC-18, SI-2, SI-3, SI-4]
+  T1559.003: [CM-5, CM-6, CM-7, SA-8, SA-10, SA-11, SI-4]
+  T1560: [CM-2, RA-5, SC-7, SI-3, SI-4]
+  T1560.001: [CM-2, RA-5, SC-7, SI-3, SI-4]
+  T1561: [AC-3, AC-6, CM-2, CP-2, CP-7, CP-9, CP-10, SI-3, SI-4, SI-7]
+  T1561.001: [AC-3, AC-6, CM-2, CP-2, CP-7, CP-9, CP-10, SI-3, SI-4, SI-7]
+  T1561.002: [AC-3, AC-6, CM-2, CP-2, CP-7, CP-9, CP-10, SI-3, SI-4, SI-7]
+  T1563: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-12, AC-17, CM-2, CM-5, CM-6, CM-7, CM-8, IA-2, IA-4, IA-6, RA-5, SC-7, SC-46, SI-4]
+  T1563.001: [AC-2, AC-3, AC-5, AC-6, AC-17, CA-7, CM-2, CM-5, CM-6, CM-7, CM-8, IA-2, IA-5, RA-5, SC-12, SC-23, SI-4]
+  T1563.002: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-11, AC-12, AC-17, CM-2, CM-5, CM-6, CM-7, CM-8, IA-2, RA-5, SC-7, SC-46, SI-4]
+  T1564.002: [CM-6, CM-7, SI-4]
+  T1564.003: [CM-7, SI-7, SI-10]
+  T1564.004: [AC-3, AC-16, CA-7, SI-3, SI-4, SI-7]
+  T1564.006: [CM-2, CM-6, CM-7, CM-8, SI-4, SI-7, SI-10]
+  T1564.007: [CM-2, CM-6, CM-8, SI-4]
+  T1564.008: [AC-4, CM-3, CM-5, CM-7, SI-3, SI-4, SI-7]
+  T1564.009: [CM-2, CM-6, CM-7, CM-11, SA-10, SC-4, SC-6, SC-44, SI-3, SI-4, SI-7, SI-10, SI-15]
+  T1564.010: [CA-7, SI-4, SI-7]
+  T1564.012: [SI-3]
+  T1565: [AC-3, AC-4, AC-16, AC-17, AC-18, AC-19, AC-20, CA-7, CM-2, CM-6, CM-7, CM-8, CP-6, CP-7, CP-9, CP-10, SC-4, SC-7, SC-28, SC-36, SC-46, SI-4, SI-7, SI-12, SI-16, SI-23]
+  T1565.001: [AC-3, AC-16, AC-17, AC-18, AC-19, AC-20, CA-7, CM-2, CM-6, CM-8, CP-6, CP-7, CP-9, CP-10, SC-4, SC-7, SC-28, SC-36, SI-4, SI-7, SI-12, SI-16, SI-23]
+  T1565.002: [AC-16, AC-17, AC-18, AC-19, AC-20, CM-2, CM-6, CM-8, SC-4, SI-4, SI-7, SI-12]
+  T1565.003: [AC-3, AC-4, CA-7, CM-6, CM-7, CP-9, SC-4, SC-7, SC-28, SC-46, SI-4, SI-7, SI-16]
+  T1566: [AC-4, CA-7, CM-2, CM-6, IA-9, RA-5, SC-7, SC-20, SC-44, SI-2, SI-3, SI-4, SI-8]
+  T1566.001: [AC-4, CA-7, CM-2, CM-6, IA-9, SC-7, SC-20, SC-44, SI-2, SI-3, SI-4, SI-8]
+  T1566.002: [AC-4, CA-7, CM-2, CM-6, IA-9, SC-7, SC-20, SC-44, SI-3, SI-4, SI-8]
+  T1566.003: [AC-2, AC-4, AC-6, CA-7, SC-7, SC-44, SI-2, SI-3, SI-4, SI-8]
+  T1567: [AC-2, AC-3, AC-4, AC-6, AC-16, AC-20, AC-23, CA-3, CA-7, SA-8, SA-9, SC-7, SC-28, SC-31, SI-3, SI-4, SR-4]
+  T1567.001: [AC-4, AC-20, SC-7]
+  T1567.002: [AC-4, AC-20, SC-7]
+  T1567.003: [AC-4, AC-17, SC-7]
+  T1567.004: [AC-4, AC-17, SC-7]
+  T1568: [AC-4, CA-7, SC-7, SC-20, SC-21, SC-22, SI-3, SI-4]
+  T1568.002: [AC-4, CA-7, SC-7, SC-20, SC-21, SC-22, SI-3, SI-4]
+  T1569: [AC-2, AC-3, AC-5, AC-6, CA-7, CM-2, CM-5, CM-6, CM-7, CM-11, IA-2, SI-3, SI-4, SI-7]
+  T1569.001: [AC-2, AC-3, AC-5, AC-6, CM-5, CM-11, IA-2]
+  T1569.002: [AC-2, AC-3, AC-5, AC-6, CA-7, CM-2, CM-5, CM-6, CM-7, IA-2, SI-3, SI-4, SI-7]
+  T1570: [AC-3, AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SI-3, SI-4, SI-10, SI-15]
+  T1571: [AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SI-3, SI-4]
+  T1572: [AC-3, AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SI-3, SI-4, SI-10, SI-15]
+  T1573: [AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SC-12, SC-16, SC-23, SI-3, SI-4]
+  T1573.001: [AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SC-12, SC-16, SC-23, SI-3, SI-4]
+  T1573.002: [AC-4, CA-7, CM-2, CM-6, CM-7, SC-7, SC-12, SC-16, SC-23, SI-3, SI-4]
+  T1574: [AC-2, AC-3, AC-4, AC-5, AC-6, CA-7, CM-2, CM-5, CM-6, CM-7, CM-8, IA-2, RA-5, SI-2, SI-3, SI-4, SI-7, SI-10]
+  T1574.001: [CM-2, CM-6, CM-7, RA-5, SI-3, SI-4, SI-7, SI-10]
+  T1574.004: [AC-2, AC-3, AC-4, AC-5, AC-6, CA-7, CM-2, CM-6, CM-8, RA-5, SI-3, SI-4, SI-7]
+  T1574.005: [AC-2, AC-3, AC-4, AC-5, AC-6, CM-2, CM-5, CM-6, IA-2, RA-5, SI-4]
+  T1574.006: [CM-6, CM-7, SI-7, SI-10]
+  T1574.007: [AC-2, AC-3, AC-4, AC-5, AC-6, CA-7, CM-2, CM-6, CM-7, CM-8, RA-5, SI-3, SI-4, SI-7, SI-10]
+  T1574.008: [AC-2, AC-3, AC-4, AC-5, AC-6, CA-7, CM-2, CM-6, CM-7, CM-8, RA-5, SI-3, SI-4, SI-7, SI-10]
+  T1574.009: [AC-2, AC-3, AC-4, AC-5, AC-6, CA-7, CM-2, CM-6, CM-7, CM-8, RA-5, SI-3, SI-4, SI-7, SI-10]
+  T1574.010: [AC-2, AC-3, AC-4, AC-5, AC-6, CM-2, CM-5, CM-6, IA-2, RA-5, SI-4]
+  T1574.011: [AC-6, CM-5]
+  T1574.012: [AC-2, AC-3, AC-5, AC-6, CM-5, CM-7, IA-2, SI-7, SI-10]
+  T1574.013: [CA-7, CM-2, SI-2, SI-3, SI-4, SI-7, SI-10]
+  T1574.014: [AC-3, AC-6, CA-7, CM-5, CM-6, CM-7, SI-3, SI-4, SI-7, SI-10]
+  T1578: [AC-2, AC-3, AC-5, AC-6, CM-2, CM-5, IA-2, IA-4, IA-6, RA-5, SI-4]
+  T1578.001: [AC-2, AC-3, AC-5, AC-6, CM-2, CM-5, IA-2, IA-4, IA-6, RA-5, SI-4]
+  T1578.002: [AC-2, AC-3, AC-5, AC-6, CM-2, CM-5, IA-2, IA-4, IA-6, RA-5, SI-4]
+  T1578.003: [AC-2, AC-3, AC-5, AC-6, CM-2, CM-5, IA-2, IA-4, IA-6, RA-5, SI-4]
+  T1578.005: [AC-2, AC-3, AC-6, AC-20, CM-3]
+  T1580: [AC-2, AC-3, AC-5, AC-6, IA-2]
+  T1590.002: [AC-4, CM-6, CM-7, SC-7, SC-32]
+  T1593.003: [CM-8]
+  T1595.003: [SC-4]
+  T1598: [AC-4, CA-7, CM-2, CM-6, IA-9, SC-7, SC-20, SC-44, SI-3, SI-4, SI-8]
+  T1598.001: [AC-4, CA-7, SC-7, SC-44, SI-3, SI-4, SI-8]
+  T1598.002: [AC-4, CA-7, CM-2, CM-6, IA-9, SC-7, SC-20, SC-44, SI-3, SI-4, SI-8]
+  T1598.003: [AC-4, CA-7, CM-2, CM-6, IA-9, SC-7, SC-20, SC-44, SI-3, SI-4, SI-8]
+  T1599: [AC-2, AC-3, AC-4, AC-5, AC-6, CA-7, CM-2, CM-5, CM-6, CM-7, IA-2, IA-5, SC-7, SC-28, SI-4, SI-7, SI-10, SI-15]
+  T1599.001: [AC-2, AC-3, AC-4, AC-5, AC-6, CA-7, CM-2, CM-5, CM-6, CM-7, IA-2, IA-5, SC-7, SC-28, SI-4, SI-7, SI-10, SI-15]
+  T1601: [AC-2, AC-3, AC-4, AC-5, AC-6, CM-2, CM-3, CM-5, CM-6, CM-7, CM-8, IA-2, IA-5, IA-7, RA-9, SA-10, SA-11, SC-34, SI-2, SI-4, SI-7, SR-4, SR-5, SR-11]
+  T1601.001: [AC-2, AC-3, AC-4, AC-5, AC-6, CM-2, CM-3, CM-5, CM-6, CM-7, CM-8, IA-2, IA-5, IA-7, RA-9, SA-10, SA-11, SC-34, SI-2, SI-4, SI-7, SR-4, SR-5, SR-11]
+  T1601.002: [AC-2, AC-3, AC-4, AC-5, AC-6, CM-2, CM-3, CM-5, CM-6, CM-7, CM-8, IA-2, IA-5, IA-7, RA-9, SA-10, SA-11, SC-34, SI-2, SI-4, SI-7, SR-4, SR-5, SR-11]
+  T1602: [AC-3, AC-4, AC-16, AC-17, AC-18, AC-19, AC-20, CA-7, CM-2, CM-6, CM-7, CM-8, IA-3, IA-4, SC-3, SC-4, SC-7, SC-8, SC-28, SI-3, SI-4, SI-7, SI-10, SI-12, SI-15]
+  T1602.001: [AC-3, AC-4, AC-16, AC-17, AC-18, AC-19, AC-20, CA-7, CM-2, CM-6, CM-7, CM-8, IA-3, IA-4, SC-3, SC-4, SC-7, SC-8, SC-28, SI-3, SI-4, SI-7, SI-10, SI-12, SI-15]
+  T1602.002: [AC-3, AC-4, AC-16, AC-17, AC-18, AC-19, AC-20, CA-7, CM-2, CM-6, CM-7, CM-8, IA-3, IA-4, SC-3, SC-4, SC-7, SC-8, SC-28, SI-3, SI-4, SI-7, SI-10, SI-12, SI-15]
+  T1606: [AC-2, AC-3, AC-5, AC-6, IA-13, SC-17, SI-2]
+  T1606.001: [AC-2, AC-3, AC-6, SI-2]
+  T1606.002: [AC-2, AC-3, AC-6, IA-13]
+  T1609: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-17, CM-6, CM-7, SC-7, SI-7, SI-10]
+  T1610: [AC-2, AC-3, AC-6, AC-17, CM-6, CM-7, IA-2, SC-7, SI-4]
+  T1611: [AC-2, AC-3, AC-4, AC-5, AC-6, CM-5, CM-6, CM-7, IA-2, SC-2, SC-3, SC-7, SC-34, SC-39, SI-2, SI-3, SI-4, SI-7, SI-16]
+  T1612: [AC-2, AC-3, AC-6, AC-17, CM-2, CM-6, CM-7, RA-5, SA-11, SC-7, SI-4]
+  T1613: [AC-2, AC-3, AC-6, AC-17, CM-6, CM-7, IA-2, SC-7, SC-43, SI-4]
+  T1619: [AC-2, AC-3, AC-5, AC-6, AC-17, CM-5, IA-2]
+  T1621: [AC-2, AC-6, CM-5, IA-2, IA-3, IA-5, IA-13]
+  T1622: [AC-3, AC-4, CA-7, CM-2, CM-6, CM-7, CM-8, SC-7, SC-8, SC-23, SC-46, SI-3, SI-4, SI-10, SI-15]
+  T1647: [AC-3, AC-6, AC-16, AC-17, CA-7, CM-2, CM-3, CM-5, CM-6, CM-7, SA-8, SA-10, SA-11, SI-4, SI-7]
+  T1648: [AC-2, AC-3, AC-6, CM-6, CM-7, IA-2, SC-7, SI-4]
+  T1649: [IA-2, IA-5, IA-13]
+  T1651: [AC-2, AC-3, AC-6, AC-17, IA-2, SI-4]
+  T1653: [CM-2, CM-3, CM-7, SI-4]
+  T1654: [AC-2, AC-3, AC-4, AC-6]
+  T1657: [AC-5, AC-6]
+  T1659: [AC-4, AC-17, SC-7]
+  T1666: [CM-3]

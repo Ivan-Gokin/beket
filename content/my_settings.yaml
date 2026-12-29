@@ -13,3 +13,5 @@ language: uk
 # The day and time of the weekly brief, in the time zone from place.yaml. The default is monday, "06:00".
 # If you change it, move the two Thursday lines in .github/workflows/collect.yml too, or the brief comes with the next regular run.
 brief: {day: thursday, time: "14:00"}
+# "issue" opens an issue with each brief written by rules. "none" only saves it: the bulletin is written by docs/bulletin.md instead. The default is issue.
+draft: none

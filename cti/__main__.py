@@ -9,7 +9,7 @@ from pathlib import Path
 
 import httpx
 
-from . import brief, cleanup, deliver, facts, girs, knowledge, landscape, language, parse, pipeline, relations, reports, site, sources as catalog, team, topics, ttps
+from . import brief, bulletin, cleanup, deliver, facts, girs, knowledge, landscape, language, material, parse, pipeline, relations, reports, site, sources as catalog, team, topics, ttps
 from .content import PLACE
 from .fetch import FetchError, fetch, make_client
 from .sources import load_config
@@ -66,7 +66,8 @@ def publish_brief(store, client, sources, run_id, on_demand=False):
     if not (on_demand and state.get("last_brief")):        # one on demand never shortens or replaces the weekly one
         state["last_brief"] = run_id
     pipeline.save_state(store, state)
-    output("brief", run_id)
+    if on_demand or cleanup.wants_issue():
+        output("brief", run_id)
     try:
         keep = cleanup.load_keep()
         landscape.drop_old(store, pipeline.run_time(run_id), keep["landscape"])
@@ -76,6 +77,25 @@ def publish_brief(store, client, sources, run_id, on_demand=False):
         print(f"Old data was not deleted: {type(err).__name__}")
         state.setdefault("cleaned", pipeline.run_time(run_id).isoformat())
     pipeline.save_state(store, state)
+
+
+def cmd_material(args):
+    store, now = open_store(), datetime.now(timezone.utc)
+    if not store.list("items/"):
+        raise SystemExit("There is no data here. Put the data branch into the folder data, or set CTI_LOCAL_DIR")
+    with make_client() as client:
+        found = material.build(store, now, girs.Requirements(), load_config()[0], None if args.offline else client)
+    newest = max(k.rsplit("/", 1)[1][:-8] for k in store.list("items/") if k.endswith(".parquet"))
+    found["collected"] = f"{pipeline.run_time(newest):%Y-%m-%d %H:%M} UTC"
+    Path(args.file).write_text(json.dumps(found, ensure_ascii=False, indent=1), "utf-8")
+    print(f"Wrote {args.file}: {', '.join(f'{g} {len(r)}' for g, r in found['reports'].items())} reports, {len(found['flaws'])} flaws, {len(found['only_in_the_news'])} news without an original. Collected until {found['collected']}")
+
+
+def cmd_bulletin(args):
+    days = [args.day] if args.day else bulletin.days()
+    for day in days:
+        bulletin.load(day)
+    print(f"{len(days)} bulletins are fine")
 
 
 def cmd_clean(args):
@@ -239,10 +259,10 @@ def cmd_check(args):
 def cmd_site(args):
     store = open_store()
     pages = site.Site(store, topics.load(store), datetime.now(timezone.utc), args.preview, address=args.address)
-    if pages.empty():       # the address should open from the first day, and say what is going on
+    if pages.empty() and not pages.method_shelf():       # the address should open from the first day, and say what is going on
         print("Nothing is approved yet, so the site has one page that says so. See \"Publish a site\" in the README, or add --preview to look at everything")
     count = pages.write(args.folder)
-    print(f"Wrote {count} files to {args.folder}: {len(pages.table)} groups, {len(pages.links)} links, {len(pages.briefs)} briefs" + (". This is a preview, don't publish it" if args.preview else ""))
+    print(f"Wrote {count} files to {args.folder}: {len(pages.table)} groups, {len(pages.links)} links, {len(pages.issues)} bulletins" + (". This is a preview, don't publish it" if args.preview else ""))
 
 
 def cmd_approve(args):
@@ -326,6 +346,13 @@ def main(argv=None):
     p.add_argument("--address", default="", help="where the site is, if it is up")
     p.add_argument("--released", action="store_true", help="for done: there is a release to point at")
     p.set_defaults(func=cmd_letter, beat=False)
+    p = sub.add_parser("material", help="collect what the weekly bulletin is written from, as JSON, from the data already stored")
+    p.add_argument("file", nargs="?", default="material.json")
+    p.add_argument("--offline", action="store_true", help="don't read the CVE records")
+    p.set_defaults(func=cmd_material, beat=False)
+    p = sub.add_parser("check-bulletin", help="look for mistakes in a bulletin before it goes to the site")
+    p.add_argument("day", nargs="?", default="", help="such as 2026-12-31; all of them if left out")
+    p.set_defaults(func=cmd_bulletin, beat=False)
     p = sub.add_parser("clean", help="show which stored files are past their time; --delete removes them")
     p.add_argument("--delete", action="store_true")
     p.add_argument("--texts", action="store_true", help="remove every stored text of other people: needed before a private copy becomes public")

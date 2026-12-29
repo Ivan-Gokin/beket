@@ -11,8 +11,8 @@ texts:
     en: "CERT-UA reports"
     uk: "Звіти CERT-UA"
   weekly-brief:
-    en: "Weekly brief"
-    uk: "Тижневий огляд"
+    en: "Bulletin"
+    uk: "Бюлетень"
   archive:
     en: "Archive"
     uk: "Архів"
@@ -65,8 +65,8 @@ texts:
     en: "How they get in and whom they go after"
     uk: "Як вони проникають і на кого полюють"
   read-the-brief:
-    en: "Read the brief"
-    uk: "Читати огляд"
+    en: "Read the bulletin"
+    uk: "Читати бюлетень"
   how-title:
     en: "How the site is made"
     uk: "Як зроблено сайт"
@@ -74,14 +74,14 @@ texts:
     en: "Collected by fixed rules."
     uk: "Збирають фіксовані правила."
   how-rules:
-    en: "A program reads public feeds and drafts one brief a week. It counts a report as an attack only if Ukraine is the target, not just mentioned."
-    uk: "Програма читає відкриті джерела й раз на тиждень готує один огляд. Звіт зараховано як атаку, лише якщо Україна є ціллю, а не просто згадана."
+    en: "A program reads public feeds and gathers the material for one bulletin a week. It counts a report as an attack only if Ukraine is the target, not just mentioned."
+    uk: "Програма читає відкриті джерела й раз на тиждень готує матеріали для одного бюлетеня. Звіт зараховано як атаку, лише якщо Україна є ціллю, а не просто згадана."
   how-person-title:
     en: "Approved by a person."
     uk: "Затверджує людина."
   how-person:
-    en: "The descriptions of groups and links were drafted with AI. Nothing gets here until a person has read it and approved it, and the same goes for each brief."
-    uk: "Описи груп і зв'язків підготовлено за допомогою ШІ. Сюди ніщо не потрапляє, доки людина не прочитає й не затвердить, і кожен огляд теж."
+    en: "The descriptions of groups and links, and the bulletin, are drafted with AI. Nothing gets here until a person has read it and approved it."
+    uk: "Чернетки описів груп і зв'язків та бюлетеня готує ШІ. Сюди ніщо не потрапляє, доки людина не прочитає й не затвердить."
   how-tracking-title:
     en: "No tracking."
     uk: "Без стеження."
@@ -299,8 +299,8 @@ texts:
     en: "Nothing here matches."
     uk: "Тут збігів немає."
   other-briefs:
-    en: "Other briefs"
-    uk: "Інші огляди"
+    en: "Other bulletins"
+    uk: "Інші бюлетені"
   published:
     en: "Published"
     uk: "Дата"
@@ -317,8 +317,8 @@ texts:
     en: "Did we cover it?"
     uk: "Чи писали ми про це?"
   weekly-briefs:
-    en: "Weekly briefs"
-    uk: "Тижневі огляди"
+    en: "Weekly bulletins"
+    uk: "Тижневі бюлетені"
   name:
     en: "Who attacks Ukraine"
     uk: "Хто атакує Україну"
@@ -515,11 +515,11 @@ texts:
     en: "Anyone can get these, so finding one tells you that someone is inside, not who."
     uk: "Їх може дістати будь-хто, тож знахідка говорить, що у вас хтось є, але не хто саме."
   flaws:
-    en: "Exploited flaws in the newest brief"
-    uk: "Вразливості, які експлуатують, з найновішого огляду"
+    en: "Exploited flaws in the newest bulletin"
+    uk: "Вразливості, які експлуатують, з найновішого бюлетеня"
   flaws-note:
-    en: "Flaws in what you run come first. The whole brief:"
-    uk: "Спершу ті, що в продуктах, якими ви користуєтеся. Увесь огляд:"
+    en: "Flaws in what you run come first. The whole bulletin:"
+    uk: "Спершу ті, що в продуктах, якими ви користуєтеся. Увесь бюлетень:"
   reports-note:
     en: "Public reports of the last 12 months, by intelligence requirement. In each, those that name your field come first, then those on groups that go after it."
     uk: "Відкриті звіти за останні 12 місяців, за вимогами до розвідки (GIR). У кожній спершу ті, де названо вашу галузь, далі ті, що про групи, які на неї полюють."
@@ -725,8 +725,8 @@ texts:
     en: "<b>For a threat model,</b> start from this list, add your own incidents and what is particular about your systems, and don’t rule out a technique because it is missing. Techniques were matched by word rules, so open the report before you rely on one. Who is behind a group and whom it goes after stand here as the reports say it, with a link; we don’t judge for ourselves. If companies disagree, both views are shown."
     uk: "<b>Для моделі загроз</b> почніть із цього переліку, додайте власні інциденти й особливості своїх систем і не відкидайте техніку лише тому, що її тут немає. Техніки зіставлено за правилами пошуку слів, тож відкрийте звіт, перш ніж на них спиратися. Хто стоїть за групою і на кого вона полює, подано так, як кажуть звіти, з посиланням; власних висновків ми не робимо. Якщо компанії розходяться, показано обидві думки."
   soon:
-    en: "The first groups and briefs will appear here once a person has checked them."
-    uk: "Перші групи й огляди з'являться тут, щойно їх перевірить людина."
+    en: "The first groups and bulletins will appear here once a person has checked them."
+    uk: "Перші групи й бюлетені з'являться тут, щойно їх перевірить людина."
   no-victims:
     en: "Our reports don’t say"
     uk: "У наших звітах не сказано"
@@ -778,6 +778,21 @@ texts:
   menu-method:
     en: "Method"
     uk: "Методика"
+  feedback-link:
+    en: "Leave feedback"
+    uk: "Залишити відгук"
+  feedback-title:
+    en: "Was it useful?"
+    uk: "Чи було це корисно?"
+  feedback-ask:
+    en: "Three short questions: what you did after reading, what was missing, and what to look into next week. The next issue depends on the answers."
+    uk: "Три короткі питання: що ви зробили після прочитаного, чого бракувало і що з'ясувати наступного тижня. Від відповідей залежить наступний випуск."
+  feedback-public:
+    en: "The form opens on GitHub and needs an account there. Everyone can see the answers, so don't write about incidents or systems of your organisation."
+    uk: "Форма відкриється на GitHub, потрібен обліковий запис. Відповіді бачать усі, тож не пишіть про інциденти чи системи своєї організації."
+  contents:
+    en: "Contents"
+    uk: "Зміст"
   how-pipeline:
     en: "The whole pipeline, step by step"
     uk: "Увесь конвеєр, крок за кроком"

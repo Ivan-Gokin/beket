@@ -81,7 +81,7 @@ def test_your_topics_come_first(store, web):  # noqa: F811
     web.pages["https://blog.test/new"] = "<article><p>UAC-0888 (Sandworm) helped.</p></article>"
     run_id, _ = run(store, web)
     text = listing(store, run_id)
-    assert "Fancy Bear in Poland (blog) · APT28" in text and "Shop breach" not in text and "served no requirement: 2" in text
+    assert "Fancy Bear in Poland (blog) · APT28" in text and "Shop breach" not in text and "served no requirement: 1" in text
     assert "also: [UAC-0888]" in text and items(store)["Fancy Bear in Poland"]["topics"] == ["Ukraine", "Russian groups"]
     before = items(store)
     pipeline.replay(store, SOURCES + [MISP], frozenset(), run_id)

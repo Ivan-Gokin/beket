@@ -11,7 +11,7 @@ import yaml
 
 from cti import clusters, content, knowledge, language, landscape, method, relations, site
 
-ENGINE = [p for p in [*(content.ENGINE / "cti").glob("*.py"), *(content.ENGINE / "site").glob("*.*"), *(content.ENGINE / ".github").rglob("*.*")] if p.is_file()]
+ENGINE = [p for p in [*(content.ENGINE / "cti").glob("*.py"), *(content.ENGINE / "site").glob("*.*"), *(content.ENGINE / ".github").rglob("*.*")] if p.is_file() and p.parent.name != "ISSUE_TEMPLATE"]        # GitHub wants the forms for readers there
 LEFT = re.compile(r"ukrain|россі|russia|cert-ua|cert_ua\.|cert\.gov|uac-|\buac\b|freedonia", re.I)
 
 

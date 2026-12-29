@@ -13,7 +13,7 @@ CVE = re.compile(r"CVE-\d{4}-\d{4,}")
 
 
 def load(folder=CONTENT):
-    """(requirements, [(category name, pattern)] that count for GIR-2, first match wins, pattern of shared online services). No categories at all means that every flaw counts."""
+    """(requirements, [(category name, pattern)] that count for GIR-2, first match wins, pattern of shared online services, names of the categories whose flaws go into the bulletin). No categories at all means that every flaw counts."""
     def read(name):
         path = folder / name
         try:
@@ -41,9 +41,12 @@ def load(folder=CONTENT):
         raise SystemExit(f"my_girs.yaml: categories switches {', '.join(c['key'] for c in kinds)} to true or false")
     watched = [(c["name"], _any(c["words"] + c.get("also", []))) for c in kinds if switch.get(c["key"], c.get("active", True))]
     shared = next((_any(c["words"] + c.get("also", [])) for c in kinds if c["key"] == "shared" and switch.get("shared", c.get("active", True))), None)
+    on = {name for name, _pattern in watched}
+    bulletin = [c["name"] for c in kinds if c.get("bulletin") and c["name"] in on]
     if own := mine.get("products"):
         watched.insert(0, ("Your own products", _any(own, re.I)))
-    return girs, watched, shared
+        bulletin = bulletin and ["Your own products", *bulletin]
+    return girs, watched, shared, bulletin
 
 
 def _any(words, flags=0):
@@ -55,12 +58,17 @@ def _any(words, flags=0):
 class Requirements:
     def __init__(self, folder=CONTENT):
         self.folder = folder
-        self.girs, self.watched, self.shared = load(folder)
+        self.girs, self.watched, self.shared, self.bulletin = load(folder)
         self.keys = {c["key"]: c["name"] for c in read("products.yaml", folder, list) if any(c["name"] == name for name, _ in self.watched)} if (folder / "products.yaml").is_file() else {}
 
     def product(self, title):
         """The category of the product that a title names, or an empty string."""
         return next((name for name, pattern in self.watched if pattern.search(title)), "")
+
+    def counts(self, title):
+        """Does a flaw with this title go into the bulletin? If no category is marked for it, all of them do."""
+        kind = self.product(title)
+        return not self.watched or bool(kind) and (not self.bulletin or kind in self.bulletin)
 
     def through_shared(self, title):
         """Does the title speak of an attack through a service that many organisations share?"""
@@ -75,7 +83,7 @@ class Requirements:
         opening = f"{title}\n{text[:OPENING]}"
         if at_home:
             return "GIR-1"
-        if self.flaw(title, section) and (not self.watched or self.product(title)):
+        if self.flaw(title, section) and self.counts(title):
             return "GIR-2"
         if section != "kev" and (self.through_shared(title) or iocs >= 3 or ttps or SUPPLY.search(opening) or MASS.search(opening) or THREAT.search(title)):
             return "GIR-3"

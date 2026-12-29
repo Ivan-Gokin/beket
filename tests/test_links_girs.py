@@ -163,7 +163,7 @@ def test_public_exploits(text, found):
 
 
 def test_a_public_exploit_and_the_decision_are_in_the_brief(store, monkeypatch):  # noqa: F811
-    item = {"section": "news", "gir": "GIR-2", "title": "Acme VPN flaw CVE-2026-1", "summary": "A proof of concept is online.", "published_at": NOW, "kev_cves": [], "cves": ["CVE-2026-1"],
+    item = {"section": "research", "gir": "GIR-2", "title": "Acme VPN flaw CVE-2026-1", "summary": "A proof of concept is online.", "published_at": NOW, "kev_cves": [], "cves": ["CVE-2026-1"],
             "ioc_count": 0, "epss_max": 0.02, "topics": [], "source_id": "blog", "kev_due": None, "ttps": [], "groups": []}
     quiet = {**item, "title": "Other flaw CVE-2026-2", "summary": ""}
     items = {n: {**i, "item_id": n, "url": f"https://u.test/{n}"} for n, i in (("a", item), ("b", quiet))}
@@ -218,7 +218,7 @@ def test_switching_categories(tmp_path):
 def test_flaws_outside_the_list_are_named_in_one_line(store, monkeypatch):  # noqa: F811
     base = {"summary": "", "published_at": NOW, "kev_cves": [], "ioc_count": 0, "epss_max": None, "topics": [], "source_id": "blog", "kev_due": None, "ttps": [], "groups": []}
     kev = lambda title, gir: {**base, "section": "kev", "gir": gir, "title": title, "cves": ["CVE-2026-1"], "kev_cves": ["CVE-2026-1"], "kev_due": "2026-12-27"}
-    made = [kev("Linux Kernel Race Condition", "GIR-2"), kev("Roundcube Webmail XSS", "GIR-2"), kev("Quantum CatDV Injection", ""), {**base, "section": "news", "gir": "", "title": "Acme CRM flaw CVE-2026-9", "cves": []}]
+    made = [kev("Linux Kernel Race Condition", "GIR-2"), kev("Roundcube Webmail XSS", "GIR-2"), kev("Quantum CatDV Injection", ""), {**base, "section": "research", "gir": "", "title": "Acme CRM flaw CVE-2026-9", "cves": []}]
     items = {str(n): {**i, "item_id": str(n), "url": f"https://u.test/{n}"} for n, i in enumerate(made)}
     monkeypatch.setattr(brief, "week", lambda *a: (NOW, "", items))
     sections = brief.build(store, {}, "r", girs.Requirements())["sections"]
@@ -230,13 +230,13 @@ def test_flaws_outside_the_list_are_named_in_one_line(store, monkeypatch):  # no
 
 @pytest.mark.parametrize("title, expected", [
     ("Hackers signed in to Microsoft Tenants using app secrets", "GIR-3"), ("Attackers use stolen credentials to access Microsoft 365", "GIR-3"), ("GitHub tokens stolen from build servers", "GIR-3"),
-    ("GitHub adds a dark theme", ""), ("Critical flaw in GitHub Enterprise Server", "GIR-2"), ("Microsoft warns of unpatched SMB flaw in Windows 11", "GIR-2"), ("Vulnérabilité dans Cisco ASA et FTD", "GIR-2")])
+    ("GitHub adds a dark theme", ""), ("Critical flaw in GitHub Enterprise Server", ""), ("Microsoft warns of unpatched SMB flaw in Windows 11", "GIR-2"), ("Vulnérabilité dans Cisco ASA et FTD", "GIR-2")])
 def test_shared_services_and_flaws(title, expected):
     assert girs.Requirements().assign(title, "", "news", False) == expected
 
 
 def test_shared_services_have_their_own_answer(store, monkeypatch):  # noqa: F811
-    base = {"section": "news", "gir": "GIR-3", "summary": "", "published_at": NOW, "kev_cves": [], "cves": [], "ioc_count": 0, "epss_max": None, "topics": [], "source_id": "blog", "kev_due": None, "ttps": [], "groups": []}
+    base = {"section": "research", "gir": "GIR-3", "summary": "", "published_at": NOW, "kev_cves": [], "cves": [], "ioc_count": 0, "epss_max": None, "topics": [], "source_id": "blog", "kev_due": None, "ttps": [], "groups": []}
     items = {str(n): {**base, "item_id": str(n), "url": f"https://u.test/{n}", "title": t} for n, t in enumerate(("Phishing kit takes over Microsoft 365 accounts", "Ransomware hits a city"))}
     monkeypatch.setattr(brief, "week", lambda *a: (NOW, "", items))
     parts = {q.split(".")[0] + q[6:7]: [u for _t, u in lines] for q, lines in brief.build(store, {}, "r", girs.Requirements())["sections"][2][2]}

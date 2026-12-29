@@ -1,0 +1,153 @@
+"""The bulletin that goes to the site, and the material it is written from."""
+import json
+import re
+from datetime import datetime, timedelta, timezone
+
+import httpx
+import pytest
+import yaml
+
+from cti import bulletin, cleanup, girs, material, method, site, topics
+from cti.parse import item_id
+from test_landscape import store  # noqa: F401
+from test_site import folder, full  # noqa: F401
+
+NOW = datetime(2026, 12, 31, 12, tzinfo=timezone.utc)
+EN = """# Weekly bulletin, 24-31.12.2026
+
+[TLP:CLEAR](https://www.first.org/tlp/)
+
+## This week
+
+- [ ] **Update** Acme < 2.1 & others
+
+## GIR-1. Attacks on Ukraine
+
+### [A made-up group sends made-up letters](https://vendor.test/letters) - Vendor [B2]
+
+The report doesn't say who sent them.
+
+- [ ] **IOC:** [AlienVault OTX](https://otx.alienvault.com/pulse/1).
+
+<details><summary>How it works</summary>
+
+1. A letter comes.
+2. Someone opens it.
+
+</details>
+
+## GIR-2. Exploited flaws
+
+The rest is up to you: [how to](products.html#follow).
+
+| Product | What to do | Flaws |
+| --- | --- | --- |
+| **Operating systems** | | |
+| [Acme OS](https://acme.test/notice) [B1] | **Update** to 2.1 | Code execution ([CVE-2026-1234](https://www.cve.org/CVERecord?id=CVE-2026-1234), **KEV**) |
+| **Mail servers:** none this week | | |
+"""
+UK = EN.replace("Weekly bulletin", "Бюлетень розвідки кіберзагроз").replace("A made-up group sends made-up letters", "Вигадана група надсилає вигадані листи").replace("How it works", "Як це працює")
+
+
+@pytest.fixture
+def issued(folder):  # noqa: F811
+    (folder / "bulletins").mkdir()
+    for lang, text in (("en", EN), ("uk", UK)):
+        (folder / "bulletins" / f"2026-12-31.{lang}.md").write_text(text, "utf-8")
+    return folder
+
+
+def test_a_bulletin_on_the_site(full, issued):  # noqa: F811
+    full.put("released/2026-12-27.json", b"{}")
+    (issued / "my_site.yaml").write_text("pages: {products: 2026-12-29, scales: 2026-12-29}")
+    files = site.Site(full, topics.load(full), NOW, folder=issued).files()
+    page = files["brief-2026-12-31.html"]
+    assert '<a href="https://vendor.test/letters">Вигадана група надсилає вигадані листи</a>' in page and 'href="scales.html">[B2]</a>' in page
+    assert page.count("<h2 id=") == page.count('<li class="h2">') == 3 and "Acme &lt; 2.1 &amp; others" in page and "<details" in page
+    assert re.search(r'<tr class="kind"><th[^>]*colspan="3"><b>Operating systems</b>', page) and "**" not in page
+    assert 'id="follow"' in files["products.html"] and "Вигадана група" in files["index.html"] and "brief-2026-12-31.html" in files["index.html"]
+    assert "https://vendor.test/letters" in files["en/archive.html"] and "Weekly bulletin, 24-31.12.2026" in files["en/feed.xml"]
+    (issued / "my_landscape.yaml").write_text("groups: [{name: Turla, reviewed: 2026-12-27}]")
+    files = site.Site(full, topics.load(full), NOW, folder=issued).files()
+    front = files["en/index.html"]
+    assert front.index("Weekly bulletin") < front.index("<b>Update</b> Acme") < front.index("A made-up group") < front.index("class=big") and front.count("<h1") == 1
+    assert front.count("<div") == front.count("</div>") and 'template=feedback-en.yml"' in files["en/brief-2026-12-31.html"] and 'template=feedback-uk.yml"' in files["brief-2026-12-31.html"]
+    assert any("Acme OS" in files[p] and "Update to 2.1" in files[p] for p in files if p.startswith("en/") and p.endswith(".html") and "brief" not in p)
+
+
+@pytest.mark.parametrize("old, new, says", [
+    ("[TLP:CLEAR](https://www.first.org/tlp/)", "", "TLP"), ("TLP:CLEAR", "TLP:AMBER", "TLP"), ("A letter comes.", "A letter comes from 45.77.12.9.", "indicator"), ("A letter comes.", "A letter comes from 45[.]77[.]12[.]9.", "indicator"),
+    ("who sent them", "[no data]", "square brackets"), ("https://vendor.test/letters", "https://www.bleepingcomputer.com/news/x", "news site"), ("https://vendor.test/letters", "http://vendor.test/letters", "https://"),
+    ("(https://acme.test/notice)", "(javascript:alert)", "https://"), ("</details>", "", "not closed"), ("- Vendor [B2]", "", "news heading"), ("A letter comes.", "<script>x</script>", "HTML"), ("| **Mail servers:** none this week | | |", "| x |", "table"),
+    ("# Weekly", "Weekly", "title")])
+def test_what_must_not_go_out(old, new, says):
+    assert not bulletin.problems(EN) and not bulletin.problems(UK)
+    assert old in EN and any(says in p for p in bulletin.problems(EN.replace(old, new))), bulletin.problems(EN.replace(old, new))
+
+
+@pytest.mark.parametrize("old, new, says", [("CVE-2026-1234", "CVE-2026-9999", "CVEs"), ("[B2]", "[A2]", "marks"), ("Mail servers", "Mail", "")])
+def test_both_languages_say_the_same(issued, old, new, says):
+    (issued / "bulletins" / "2026-12-31.en.md").write_text(EN.replace(old, new), "utf-8")
+    if says:
+        with pytest.raises(SystemExit, match=says):
+            bulletin.load("2026-12-31", issued)
+    else:
+        assert set(bulletin.load("2026-12-31", issued)) == {"en", "uk"}
+    (issued / "bulletins" / "2026-12-31.en.md").unlink()
+    with pytest.raises(SystemExit, match="missing"):
+        bulletin.load("2026-12-31", issued)
+
+
+def item(n, section, title, days=1, **more):
+    return {"item_id": n if section == "kev" else item_id(f"https://blog.test/{n}"), "source_id": "blog", "section": section, "grade": "B", "title": title, "url": f"https://blog.test/{n}", "summary": "", "published_at": NOW - timedelta(days=days), "gir": "", "topics": [], "cves": [], "kev_cves": [], "kev_due": None,
+            "ttps": [], "groups": [], "links": [], "ioc_count": 0, "epss_max": None, **more}
+
+
+def test_the_material(store, monkeypatch):  # noqa: F811
+    stored = [item("a", "research", "New letters", gir="GIR-1", ttps=["T1059.001"]), item("b", "news", "Letters again", gir="GIR-1", links=["https://blog.test/a"]),
+              item("c", "news", "MongoDB flaw CVE-2026-5555", gir="GIR-2", cves=["CVE-2026-5555"], summary="A proof of concept is public."),
+              item("kev:CVE-2026-1", "kev", "Linux Kernel Race Condition", days=7.4, cves=["CVE-2026-1"], kev_cves=["CVE-2026-1"]), item("kev:CVE-2026-2", "kev", "Quantum CatDV Injection", cves=["CVE-2026-2"], kev_cves=["CVE-2026-2"]),
+              item("old", "research", "Old letters", days=9, gir="GIR-1")]
+    monkeypatch.setattr(material, "read_tables", lambda *a: stored)
+    fresh = {"vulnerabilities": [{"cveID": c, "vendorProject": "SonicWall", "product": "SMA1000", "vulnerabilityName": "SonicWall SMA1000 Authentication Bypass Vulnerability", "dateAdded": d, "dueDate": "2027-01-03", "notes": ""}
+                                 for c, d in (("CVE-2026-3", "2026-12-31"), ("CVE-2026-4", "2026-12-01"))]}
+    record = {"cveMetadata": {"datePublished": "2026-12-20T00:00:00Z"}, "containers": {"cna": {"affected": [{"vendor": "Acme", "product": "OS", "versions": [{"status": "affected", "version": "0", "lessThan": "2.1"}]}], "references": [{"url": "https://acme.test"}]}}}
+    answer = lambda r: httpx.Response(200, json=fresh) if "kev.test" in str(r.url) else httpx.Response(200, json=record) if r.url.path.endswith("CVE-2026-1.json") else httpx.Response(404)
+    feeds = [{"id": "kev", "kind": "kev", "url": "https://kev.test/k.json", "grade": "A"}, {"id": "blog", "kind": "rss", "name": "The Blog", "section": "research", "hosts": ["blog.test"]}]
+    with httpx.Client(transport=httpx.MockTransport(answer)) as client:
+        found = material.build(store, NOW, girs.Requirements(), feeds, client)
+    json.dumps(found)
+    assert [(r["title"], r["source"], r["retold"]) for r in found["reports"]["GIR-1"]] == [("New letters", "The Blog", 1)] and found["reports"]["GIR-1"][0]["controls"]
+    assert {f["cve"]: f["why"] for f in found["flaws"]} == {"CVE-2026-1": ["in KEV"], "CVE-2026-3": ["in KEV"], "CVE-2026-5555": ["public exploit"]}
+    by = {f["cve"]: f for f in found["flaws"]}
+    assert by["CVE-2026-1"]["fixed"] == ["2.1"] and "error" in by["CVE-2026-3"] and by["CVE-2026-5555"]["notice"] == ""         # a news site is no notice
+    assert found["exploited_elsewhere"] == ["Quantum CatDV Injection"] and [n["title"] for n in found["only_in_the_news"]] == ["MongoDB flaw CVE-2026-5555"]
+
+
+def test_the_controls_have_names():
+    table = material.read("nist.yaml")
+    assert {c for found in table["techniques"].values() for c in found} == set(table["names"])
+
+
+def test_the_cycle_shows_where_a_page_belongs(full, issued):  # noqa: F811
+    (issued / "my_site.yaml").write_text("pages: {" + ", ".join(f"{p}: 2026-12-29" for p in method.PAGES) + "}")
+    files = site.Site(full, topics.load(full), NOW, folder=issued).files()
+    cycle = yaml.safe_load((issued / "method.yaml").read_text("utf-8"))["cycle"]
+    for name in ("sources", "products", "scales"):
+        strip = files[f"en/{name}.html"].partition('<ol class="cycle">')[2].partition("</ol>")[0]
+        assert strip.count("<li") == len(cycle["phases"]) and strip.count('class=now') == sum(name in p["pages"] for p in cycle["phases"]) and 'href="brief-2026-12-31.html"' in strip
+    whole = files["en/pipeline.html"]
+    assert [p["key"] for p in cycle["phases"]][:3] == ["release", "feedback", "planning"] and whole.index('id="feedback"') < whole.index('class="aside"') < whole.index('id="planning"')
+    assert whole.count('class="arc"') == len(cycle["phases"]) == whole.count('<section id="')
+    (issued / "my_site.yaml").write_text("pages: {products: 2026-12-29}")
+    alone = site.Site(full, topics.load(full), NOW, folder=issued).files()["en/products.html"]
+    assert "pipeline.html" not in alone and "sources.html" not in alone and "Collection" in alone
+
+
+def test_no_issue_if_the_bulletin_takes_its_place(tmp_path):
+    for text, want in (("", True), ("draft: issue", True), ("draft: none", False)):
+        (tmp_path / "my_settings.yaml").write_text(text)
+        assert cleanup.wants_issue(tmp_path) == want
+    (tmp_path / "my_settings.yaml").write_text("draft: sometimes")
+    with pytest.raises(SystemExit, match="draft"):
+        cleanup.wants_issue(tmp_path)

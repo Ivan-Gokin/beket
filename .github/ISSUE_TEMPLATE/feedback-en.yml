@@ -1,0 +1,32 @@
+name: Feedback on the bulletin
+description: Three short questions for readers of the bulletin
+title: "Feedback: "
+labels: [feedback]
+body:
+  - type: markdown
+    attributes:
+      value: "**Everyone can see the answers.** Don't write about incidents, systems or people of your organisation."
+  - type: checkboxes
+    id: did
+    attributes:
+      label: What did you do after reading?
+      options:
+        - label: Updated something from the table of flaws
+        - label: Looked for signs of an attack in our logs
+        - label: Added indicators or detection rules
+        - label: Passed it on to colleagues or management
+        - label: Nothing
+  - type: textarea
+    id: missing
+    attributes:
+      label: What was missing, or not needed?
+  - type: textarea
+    id: question
+    attributes:
+      label: What should we look into next week?
+      description: The most useful question is one that a decision of yours depends on.
+  - type: input
+    id: role
+    attributes:
+      label: Your role
+      description: For example an administrator, a SOC analyst or a manager. No need to name the organisation.

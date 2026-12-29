@@ -281,6 +281,23 @@ The first runs read CERT-UA's archive, 15 reports at a time, so about 230 report
 
 The mapping looks for words, so treat it as a draft: it can miss a technique described in unusual words, and it can't tell what an attacker did from what a tool is able to do. Sentences with advice are skipped. Retired ATT&CK numbers are replaced by the current ones. Every export maps all reports again, so a better rule also improves old rows.
 
+## Write the weekly bulletin
+
+The bulletin on the site is short and written from the originals: what happened, what to do about it, and which exploited flaws to fix. Rules gather the material, an AI assistant or a person writes, and nothing goes out before you approve it.
+
+1. `python -m cti material` collects the week into `material.json`: original reports by requirement, flaws with their fixed versions, NIST SP 800-53 controls for the techniques.
+2. The writer follows [docs/bulletin.md](docs/bulletin.md) and shows you a draft that you can edit.
+3. After your approval the text goes to `content/bulletins/`, one file for each language. `python -m cti check-bulletin` looks for indicators in the text, news sites cited as sources and other slips.
+
+**A file in `content/bulletins/` is public** as soon as it is pushed. Keep drafts elsewhere.
+
+- **Which flaws it takes:** the types with `bulletin: true` in `content/products.yaml`.
+- **NIST controls:** `content/nist.yaml` comes from the mapping by the Center for Threat-Informed Defense (Apache License 2.0).
+
+**Readers can answer.** Under each bulletin stands a link to a short form: what they did, what was missing, what to look into next. The forms are in `.github/ISSUE_TEMPLATE/`; answers come as public issues with the label `feedback`, which you create once under Issues > Labels. To use another form, change `feedback` in `content/method.yaml`.
+
+The program also writes a longer brief by rules alone, without AI. It is described next. If you use only the bulletin, set `draft: none` in `content/my_settings.yaml`: the brief is still saved, but no issue opens for it.
+
 ## Read the brief
 
 There is one brief a week, on **Thursday at about 14:00 Kyiv time**. The run starts at 13:41, because GitHub is often some minutes late. If it fails or GitHub skips it, the next run makes up for it. The very first run also writes a brief. The program still collects twice a day, because busy feeds drop items within a day.
@@ -330,7 +347,9 @@ Authors who don't defang their IOCs end up under `mention`. Check that table if 
 
 The program can write a public site in Ukrainian and English: who attacks Ukraine, how the groups are linked, CERT-UA's reports in one table, your weekly briefs and an archive. It's plain pages with no cookies, and nothing is loaded from other sites.
 
-It starts from the reader, in four steps:
+**The newest bulletin stands first**, on the front page and in the menu. The "Method" pages follow the intelligence cycle in the same order: the bulletin, readers' answers, and then, for those who want to know more, planning, collection, processing and analysis. The phases and their texts are in `content/method.yaml`.
+
+Below the bulletin the site starts from the reader, in four steps:
 
 1. **Who you are:** the field, and what the organisation runs.
 2. **Who attacks you:** groups that reports tie to that field, then those that attack anyone.
@@ -378,6 +397,7 @@ After that the site updates itself after each collection and each change of your
 | Groups and threats from elsewhere | A `reviewed` date in `content/my_landscape.yaml` |
 | Links | A `reviewed` date in `content/my_relations.yaml` |
 | CERT-UA's table, all older clusters, names, tools, or what to watch for | A day in `content/my_site.yaml`: `reports`, `older`, `names`, `tools`, `watch` |
+| A bulletin | Its two files in `content/bulletins/`. On the same day it takes the place of a brief |
 | A weekly brief | The label `approved` on its issue, or Actions > site > *approve the newest brief* |
 
 **The two languages** hold the same pages: Ukrainian at the main address, English under `/en/`, with a switch at the top of each page. Titles of reports stay in their own language.

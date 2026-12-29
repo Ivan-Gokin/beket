@@ -29,7 +29,7 @@ KEV_LIMIT, ANSWER_LIMIT, REPORT_LIMIT = 25, 5, 15
 REVIEW_LIMIT = SOCIAL_LIMIT = 15
 OUTSIDE_LIMIT = 3
 WITH_TITLES = ("kev", "epss", "people", "supply", "mass", "shared")       # these answers already show the report, so it isn't listed again
-SECTIONS = ("kev", "manual", "alerts", "research", "news")
+SECTIONS = ("kev", "manual", "alerts", "research")          # originals only: a news site is never cited
 
 
 def due(state, now, cadence):
@@ -57,10 +57,17 @@ def week(store, state, run_id, needs=None):
     oldest = now - (RECENT if last and not state.get("seven_days") else WEEK)
     items = {i["item_id"]: i for i in read_tables(store, "items", last)
              if i["section"] == "manual" or i["published_at"] is None or i["published_at"] >= oldest}
+    return now, last, judge(items, needs)
+
+
+def judge(items, needs):
+    """Which products count is a setting, and it may have changed since a flaw was stored."""
     for i in items.values() if needs else ():
-        if i["section"] == "kev":       # which products count is a setting, and it may have changed since
+        if i["section"] == "kev":
             i["gir"] = needs.assign(i["title"], "", "kev", False)
-    return now, last, items
+        elif i.get("gir") == "GIR-2" and not needs.counts(i["title"]):
+            i["gir"] = ""
+    return items
 
 
 def build(store, state, run_id, needs, lang="en", attackers=None, attacks=(), described=()):
@@ -200,6 +207,11 @@ def to_check(store, state, sources, run_id, needs, attackers=None, attacks=(), l
     lines = [(" · ".join([i["title"]] + (["found at " + _few(via)] if via else []) + (["shared by " + _few(who)] if who else [])), i["url"]) for i, via, who in found if via or who]
     out.append(("Where you came across them", _cut(lines, SOCIAL_LIMIT, same)))
     out.append(("From people you follow, not collected yet", _social_lines(items, pointed, sources, now)))
+
+    known = [h for s in sources if s.get("section") in ("alerts", "research") for h in s["hosts"]]
+    alone = [i for i in items.values() if i["section"] == "news" and (i.get("gir") or i.get("topics")) and not any(item_id(u) in items for u in i.get("links") or [])]
+    lines = [(i["title"], next((u for u in i.get("links") or [] if host_allowed(u, known)), i["url"])) for i in alone]
+    out.append(("Only in the news: look for the original", _cut(lines, SOCIAL_LIMIT, same)))
 
     review = {}
     for i in read_tables(store, "iocs", last):

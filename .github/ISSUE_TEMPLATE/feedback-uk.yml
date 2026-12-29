@@ -1,0 +1,32 @@
+name: Відгук про бюлетень
+description: Три короткі питання для читачів бюлетеня
+title: "Відгук: "
+labels: [feedback]
+body:
+  - type: markdown
+    attributes:
+      value: "**Відповіді бачать усі.** Не пишіть про інциденти, системи чи людей своєї організації."
+  - type: checkboxes
+    id: did
+    attributes:
+      label: Що ви зробили після прочитаного?
+      options:
+        - label: Оновили щось із таблиці вразливостей
+        - label: Шукали ознаки атаки у своїх журналах
+        - label: Додали індикатори або правила виявлення
+        - label: Переслали колегам або керівництву
+        - label: Нічого
+  - type: textarea
+    id: missing
+    attributes:
+      label: Чого бракувало або що було зайвим?
+  - type: textarea
+    id: question
+    attributes:
+      label: Що з'ясувати наступного тижня?
+      description: Найкорисніше питання те, від відповіді на яке залежить якесь ваше рішення.
+  - type: input
+    id: role
+    attributes:
+      label: Ваша роль
+      description: Наприклад, адміністратор, аналітик SOC, керівник. Назва організації не потрібна.

@@ -29,8 +29,10 @@ def load_settings(folder=CONTENT):
         settings = (yaml.safe_load(path.read_text("utf-8")) if path.is_file() else None) or {}
     except yaml.YAMLError as err:
         raise SystemExit(f"my_settings.yaml is not valid YAML: {err}") from None
-    if not isinstance(settings, dict) or set(settings) - {"keep_days", "language", "brief"} or not isinstance(settings.get("keep_days") or {}, dict):
-        raise SystemExit("my_settings.yaml takes keep_days, language and brief")
+    if not isinstance(settings, dict) or set(settings) - {"keep_days", "language", "brief", "draft"} or not isinstance(settings.get("keep_days") or {}, dict):
+        raise SystemExit("my_settings.yaml takes keep_days, language, brief and draft")
+    if settings.get("draft", "issue") not in ("issue", "none"):
+        raise SystemExit("my_settings.yaml: draft is issue or none")
     if settings.get("language", "en") not in LANGUAGES:
         raise SystemExit(f"my_settings.yaml: language is one of {', '.join(LANGUAGES)}")
     mine = settings.get("keep_days") or {}
@@ -42,6 +44,13 @@ def load_settings(folder=CONTENT):
 
 def load_keep(folder=CONTENT):
     return load_settings(folder)[0]
+
+
+def wants_issue(folder=CONTENT):
+    """Should each weekly brief open an issue to be approved in? Not if the bulletin is written elsewhere."""
+    load_settings(folder)
+    path = folder / "my_settings.yaml"
+    return ((yaml.safe_load(path.read_text("utf-8")) if path.is_file() else None) or {}).get("draft", "issue") == "issue"
 
 
 def load_cadence(folder=CONTENT):

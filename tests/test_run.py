@@ -120,7 +120,7 @@ def test_weekly_brief(store, web):
     assert "Old post" not in text and "CVE-2020-0001" not in text and "main.py" not in text
     first, second, third, rest = re.split(r"GIR-\d: ", text)[1:4] + [text.split("WHAT THIS BRIEF CAN'T ANSWER")[1]]
     assert "Nothing in this week's reports." in first and "Acme VPN RCE" in second and "Worm in npm packages" in third.split("EEI-3.1")[1]
-    assert text.count("Worm in npm packages") == 1 and "This needs an analyst." in rest and "Other reports that served no requirement: 1" in third
+    assert text.count("Worm in npm packages") == 1 and "This needs an analyst." in rest and "Headline" not in text       # a news site is not an original
     uk = everything(store, SOURCES, run_id, "uk")
     assert "Тижневий огляд, 17.12.2026 - 24.12.2026" in uk and "строк 3 дн. (2026-12-26)" in uk and "Worm in npm packages" in uk
 
@@ -308,7 +308,7 @@ def test_real_config_is_complete():
         assert s["url"].startswith("https://") and s["grade"] in "ABCDEF" and s["kind"] in ("rss", "page", "kev", "epss", "groups", "rules")
         if s["kind"] in ("rss", "page"):
             assert s["hosts"] and s["max_quiet"]
-            assert (s["section"] in brief.SECTIONS and s["article"] != "post") or (s["section"], s["article"]) == ("social", "post")
+            assert (s["section"] in (*brief.SECTIONS, "news") and s["article"] != "post") or (s["section"], s["article"]) == ("social", "post")
 
 
 @pytest.mark.parametrize("flags, last, published", [([], "", 0), (["--weekly"], "20261221T051700Z", 0), (["--weekly"], "20261216T051700Z", 1), (["--brief"], "20261221T051700Z", 1)])
