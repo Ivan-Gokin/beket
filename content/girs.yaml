@@ -7,7 +7,7 @@
 
 - id: GIR-1
   name: Attacks on Ukraine
-  test: Is Ukraine among the confirmed targets?
+  test: Is Ukraine a target, and not just mentioned?
   question: Which groups and campaigns attack Ukraine, how do they do it, and how is that changing?
   decision: What to detect and hunt for first, and what to warn staff about.
   parts:
@@ -30,10 +30,10 @@
 - id: GIR-3
   name: Exploited vulnerabilities
   test: Is it mainly about a vulnerability, in a product we watch?
-  question: Which vulnerabilities in widely used products are exploited or soon will be, and how fast must they be fixed?
+  question: Which vulnerabilities in widely used products are exploited or soon will be, and in what order should they be fixed?
   decision: What to update first, and where to add protection until then.
   parts:
     - {id: EEI-3.1, question: "What was added to CISA KEV?", answer: kev}
     - {id: EEI-3.2, question: "Which have a public exploit or a high chance of exploitation (EPSS)?", answer: epss}
     - {id: EEI-3.3, question: "Which are exploited against Ukraine?", answer: cves}
-    - {id: EEI-3.4, question: "Is there a fix, and by when?", answer: "partly: Each flaw in the brief opens the vendor's notice. CISA's dates bind US federal agencies only; for you they show urgency."}
+    - {id: EEI-3.4, question: "Is there a fix, and by when?", answer: "partly: Each flaw in the brief opens the vendor's notice. CISA's dates bind US federal agencies only; for you they show urgency. The bulletin gives an order, not dates."}

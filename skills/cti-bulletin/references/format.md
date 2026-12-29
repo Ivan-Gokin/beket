@@ -49,7 +49,8 @@ Short is the point: a reader should be able to act after two minutes. Leave the 
 
 ## Головне цього тижня
 
-- [ ] **Оновити**, якщо використовуєте: ...
+- [ ] **Оновити першими й перевірити, чи не зламали раніше**, бо їх уже атакують: ...
+- [ ] **Оновити далі:** ...
 
 ## GIR-1. Атаки на Україну
 
@@ -87,12 +88,16 @@ Who was attacked, how, and what the attacker gets. Two or three sentences.
 
 - **Order:** the week's main actions, GIR-1, GIR-2, and flaws last. A requirement with nothing to report stays, with one sentence that says so.
 - **The table** has a row for each type of `content/products.yaml` that has a flaw this week: operating systems, databases, network devices, security systems and mail servers first, then the rest in the order of that file. The types without one stand together in the last row, so the reader sees that they were looked at. Write "none" only after you have been through the news leads as well.
+- **What to do comes before where to look.** If something was stolen or a product was attacked, say how to contain it, in the item and in the main actions. Products that are already attacked stand first and apart, with a check for earlier compromise. Read the vendor's notice to the end: a second patch, a password to change after the update and a place to get signs of compromise all belong in the row. If the report has rules or queries, say what they were tested on and which period they cover. If logs may be gone by the day of publication, say that an empty search proves nothing.
+- **Above the table** say what gets into it, and which of the flaws were used against Ukraine, or that the sources don't say.
+- **Every product and system you name as affected** needs a source that says so. If the flaw is in a component, tell those who run it without the product in the row.
 - **Versions** come from the vendor's notice, not from the news. The CVE record is a second look. If there is no fix, say what to do until then.
-- **The mark** is the rating of the source and of the statement. The letter comes from `content/sources.yaml`; a source that isn't there is F. The number is 1 only if someone independent confirmed it, 2 if it is probably true, 3 if possibly.
+- **The mark** is the rating of the source and of the statement. The letter comes from `content/sources.yaml`; a source that isn't there is F. The number is 1 only if someone independent confirmed it, and then that source is named or the row has KEV. 2: nothing else confirms it, but it fits what is known. 3: it fits only in part, or rests on one little-known source. The author's own tone doesn't count. By a heading the number covers the event, in the table the flaw and the attacks.
 - **Indicators never stand in the text.** Link to the pulse of AlienVault's own account on OTX. If there is none, link to the report. Compare the two: if the pulse lacks something important, such as C2 addresses, say it is only in the report.
 - **If a report doesn't say something, say so in words:** "у звіті не сказано, як архів потрапляє до жертви". No square brackets except the marks.
 - **Hunting** must follow from the report. If you add a query of your own, say that it is yours and hasn't been tested.
 - **NIST SP 800-53:** three to five controls that would have stopped or shown this attack. Start from `controls`, then drop those that don't fit the report. Numbers only.
+- **Victims seen or targets inferred?** If the author saw no victims and judges by lures, say so in the assessment and don't write that someone was attacked.
 - **Attribution** is the vendor's: say who links the attack to whom, and how sure they are. Never add a link of your own.
 - **Links between requirements:** a flaw that is also a story has one place for the versions, the table.
 - Hyphens instead of long dashes, no military wording, plain words.

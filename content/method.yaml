@@ -33,7 +33,7 @@ pipeline:
     - name: {en: "Bulletin", uk: "Бюлетень"}
       phase: release
       by: [person]
-      what: {en: "Every Thursday you get a short text: what happened, what to do about it, and which exploited flaws to fix first. It is marked TLP:CLEAR, so you may pass it on to anyone. It comes out here and by RSS.", uk: "Щочетверга ви отримуєте короткий текст: що сталося, що з цим зробити і які вразливості виправити першими. Він має позначку TLP:CLEAR, тож його можна пересилати кому завгодно. Виходить тут і через RSS."}
+      what: {en: "Once a week, usually on Thursday, you get a short text: what happened, what to do about it, and which exploited flaws to fix first. It is marked TLP:CLEAR, so you may pass it on to anyone. It comes out here and by RSS.", uk: "Раз на тиждень, зазвичай у четвер, ви отримуєте короткий текст: що сталося, що з цим зробити і які вразливості виправити першими. Він має позначку TLP:CLEAR, тож його можна пересилати кому завгодно. Виходить тут і через RSS."}
       without: {en: "Without it the rest is a collection of links.", uk: "Без цього все інше - просто збірка посилань."}
       see: [brief, scales]
     - name: {en: "Readers’ answers", uk: "Відповіді читачів"}
@@ -160,7 +160,7 @@ collection:
     - {en: ["Read the terms.", "Free doesn’t always mean free for business or for passing on."], uk: ["Читайте умови.", "Безкоштовне не завжди дозволено для бізнесу чи передачі далі."]}
 requirements:
   title: {en: "Intelligence requirements (GIR)", uk: "Вимоги до розвідки (GIR)"}
-  intro: {en: "The questions this programme answers. A report belongs to one requirement only.", uk: "Питання, на які відповідає ця програма. Кожен звіт належить лише до однієї вимоги."}
+  intro: {en: "The questions this programme answers. A report belongs to one requirement only; a flaw from it may also have a row in the GIR-3 table. “The program, by rules” means that the program picks the reports for the answer; AI drafts the assessment, and a person decides.", uk: "Питання, на які відповідає ця програма. Кожен звіт належить лише до однієї вимоги; вразливість із нього може мати ще й рядок у таблиці GIR-3. «Програма, за правилами» означає, що програма добирає звіти для відповіді; чернетку оцінки пише ШІ, а вирішує людина."}
   how:
     - {en: ["Start from a decision.", "Write down who will decide what once they have the answer. No decision means no need for the requirement."],
        uk: ["Почніть із рішення.", "Запишіть, хто і що вирішить, маючи відповідь. Якщо вирішувати нічого, вимога зайва."]}
@@ -174,7 +174,7 @@ requirements:
        uk: ["Переглядайте вимоги.", "Якщо за місяць вимога не дала жодного звіту, вона або зайва, або їй бракує джерел."]}
 products:
   title: {en: "Software we watch", uk: "Софт, за яким стежимо"}
-  intro: {en: "A flaw in these products gets into the bulletin if it is used in attacks or has a public exploit.", uk: "Вразливість у цих продуктах потрапляє до бюлетеня, якщо її використовують в атаках або для неї є публічний експлойт."}
+  intro: {en: "A flaw in these products gets into the bulletin if it is used in attacks, has a public exploit, or is a backdoor in the product itself. A high EPSS score (50% or more) only tells us what to check; by itself it isn’t enough.", uk: "Вразливість у цих продуктах потрапляє до бюлетеня, якщо її використовують в атаках, для неї є публічний експлойт або це бекдор у самому продукті. Висока оцінка EPSS (від 50%) лише підказує, що перевірити; самої її замало."}
   how:
     - {en: ["Choose types, not everything.", "Start with what almost everybody runs and what opens the way to the rest: operating systems, mail, network devices."],
        uk: ["Обирайте типи, а не все підряд.", "Почніть із того, що є майже в кожного й відкриває шлях до решти: операційні системи, пошта, мережеві пристрої."]}
@@ -190,12 +190,12 @@ products:
     steps:
       - {en: ["Subscribe to your products.", "OpenCVE writes to you when a CVE of a vendor or product you chose appears or changes. For the most important ones also take the vendor’s own notices."], uk: ["Підпишіться на свої продукти.", "OpenCVE надсилає листа, коли з'являється або змінюється CVE вибраного вендора чи продукту. Для найважливіших підпишіться ще й на бюлетені вендора."], url: "https://docs.opencve.io/"}
       - {en: ["Subscribe to KEV.", "This is CISA’s list of flaws that are already used in attacks."], uk: ["Підпишіться на KEV.", "Це перелік CISA вразливостей, які вже використовують в атаках."], url: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"}
-      - {en: ["Set the order.", "First what is in KEV and open to the internet, then the rest of KEV, then flaws with a public exploit, then planned updates."], uk: ["Визначте черговість.", "Спершу те, що є в KEV і доступне з інтернету. Далі решта з KEV, потім вразливості з публічним експлойтом, потім планові оновлення."]}
+      - {en: ["Set the order.", "First what is already attacked (in KEV, or the vendor says so) and open to the internet, then the rest of what is attacked, then flaws with a public exploit, then planned updates."], uk: ["Визначте черговість.", "Спершу те, що вже атакують (є в KEV або про це повідомив вендор) і доступне з інтернету. Далі решта, яку атакують, потім вразливості з публічним експлойтом, потім планові оновлення."]}
       - {en: ["Take the version from the vendor,", "not from the news. If there is no fix, close access from the internet or switch the weak function off."], uk: ["Версію беріть із бюлетеня вендора,", "а не з новини. Якщо виправлення немає, закрийте доступ з інтернету або вимкніть вразливу функцію."]}
-      - {en: ["Check whether someone got in before.", "If the flaw was already used in attacks, an update won’t remove an intruder: look through the logs from before it."], uk: ["Перевірте, чи не зламали вас раніше.", "Якщо вразливість уже використовували в атаках, саме оновлення не прибере зловмисника: перегляньте журнали за час до нього."]}
+      - {en: ["Check whether someone got in before.", "If the flaw was already used in attacks, an update won’t remove an intruder: look through the logs from before it, for the whole period you have. The signs to look for are in the vendor’s notice; if it has none, look for new administrators, unknown files and processes. If you find traces, isolate the system but don’t wipe it, keep the logs, change every password and key stored on it, follow the vendor’s steps, and tell your response team or CERT-UA."], uk: ["Перевірте, чи не зламали вас раніше.", "Якщо вразливість уже використовували в атаках, саме оновлення не прибере зловмисника: перегляньте журнали за весь доступний період до нього. Ознаки зламу шукайте в повідомленні вендора; якщо їх там немає, шукайте нових адміністраторів, незнайомі файли й процеси. Якщо сліди є, ізолюйте систему, але не стирайте її, збережіть журнали, змініть усі паролі й ключі, які на ній зберігалися, виконайте кроки вендора і повідомте свою команду реагування або CERT-UA."]}
 sources:
   title: {en: "Sources and their ratings", uk: "Джерела та їхні оцінки"}
-  intro: {en: "Where the reports come from. The letter rates the source, not a single claim.", uk: "Звідки беремо звіти. Літера оцінює джерело, а не окреме твердження."}
+  intro: {en: "Where the reports come from. The letter rates the source, not a single claim. Vendors’ notices on their own products, which the table of flaws links to, are B and aren’t listed here.", uk: "Звідки беремо звіти. Літера оцінює джерело, а не окреме твердження. Повідомлення вендорів про власні продукти, на які веде таблиця вразливостей, мають оцінку B, і тут їх не перелічено."}
   how:
     - {en: ["Go to the original.", "Cite and date a story by whoever did the research. Several retellings of one report are one story."],
        uk: ["Ідіть до першоджерела.", "Цитуйте й датуйте новину за тим, хто провів дослідження. Кілька переказів одного звіту - це одна новина."]}
@@ -215,6 +215,8 @@ scales:
   how:
     - {en: ["Rate the two things apart.", "A reliable source can be wrong, and a new blog can be right."],
        uk: ["Оцінюйте окремо джерело й твердження.", "Надійне джерело може помилитися, а новий блог - мати рацію."]}
+    - {en: ["Don’t copy the source’s own confidence.", "A bold tone proves nothing. Ask what else is known. For links between groups our program starts from what the source says about itself, and a person can change it."],
+       uk: ["Не переписуйте впевненість джерела.", "Рішучий тон нічого не доводить. Запитайте, що ще про це відомо. Для зв'язків між групами наша програма починає зі слів джерела про себе, а людина може це змінити."]}
     - {en: ["Don’t count retellings as proof.", "A claim is confirmed only when someone else found it independently."],
        uk: ["Перекази - не підтвердження.", "Твердження підтверджено, лише коли хтось інший дійшов до нього незалежно."]}
     - {en: ["Raise the TLP label with your own data.", "Once a copy holds your incidents or systems, it is no longer TLP:CLEAR."],
@@ -222,16 +224,16 @@ scales:
   # What each mark means in general, and what we give it to
   letters:
     A: {en: ["Completely reliable", "National CERTs and official data"], uk: ["Цілком надійне", "Національні CERT та офіційні дані"]}
-    B: {en: ["Usually reliable", "Vendors and research teams that have published findings of their own for several years"], uk: ["Зазвичай надійне", "Вендори й дослідницькі команди, які кілька років публікують власні знахідки"]}
+    B: {en: ["Usually reliable", "Vendors and research teams that have published findings of their own for several years, and vendors’ notices on their own products"], uk: ["Зазвичай надійне", "Вендори й дослідницькі команди, які кілька років публікують власні знахідки, а також повідомлення вендорів про власні продукти"]}
     C: {en: ["Fairly reliable", "Reference lists and retellings put together from other people’s reports"], uk: ["Досить надійне", "Довідники й перекази, складені з чужих звітів"]}
     D: {en: ["Not usually reliable", "We don’t take such sources"], uk: ["Зазвичай ненадійне", "Таких джерел не беремо"]}
     E: {en: ["Unreliable", "We don’t take such sources"], uk: ["Ненадійне", "Таких джерел не беремо"]}
     F: {en: ["Can’t be judged", "News sites, personal accounts and new blogs, until someone has judged them"], uk: ["Оцінити не можна", "Новинні сайти, особисті акаунти й нові блоги, доки їх не оцінено"]}
   numbers:
-    "1": {en: ["Confirmed", "A second source found the same independently"], uk: ["Підтверджено", "Друге джерело незалежно дійшло того самого"]}
-    "2": {en: ["Probably true", "The source states it as fact or with high confidence"], uk: ["Імовірно, правда", "Джерело подає це як факт або з високою впевненістю"]}
-    "3": {en: ["Possibly true", "Medium confidence"], uk: ["Можливо, правда", "Середня впевненість"]}
-    "4": {en: ["Doubtful", "Low confidence"], uk: ["Сумнівно", "Низька впевненість"]}
+    "1": {en: ["Confirmed", "A second source found the same independently. By convention, attacks on a flaw also count as confirmed if it is in KEV, though CISA doesn’t publish its evidence"], uk: ["Підтверджено", "Друге джерело незалежно дійшло того самого. За домовленістю, атаки на вразливість теж вважаємо підтвердженими, якщо вона є в KEV, хоча своїх доказів CISA не публікує"]}
+    "2": {en: ["Probably true", "Nothing else confirms it, but it makes sense and fits what is known"], uk: ["Імовірно, правда", "Іншого підтвердження немає, але твердження логічне й узгоджується з відомим"]}
+    "3": {en: ["Possibly true", "Nothing else confirms it, and it fits what is known only in part"], uk: ["Можливо, правда", "Іншого підтвердження немає, з відомим узгоджується частково"]}
+    "4": {en: ["Doubtful", "Nothing else confirms it, and it doesn’t fit what is known"], uk: ["Сумнівно", "Іншого підтвердження немає, і з відомим не узгоджується"]}
     "5": {en: ["Improbable", "Other reports contradict it"], uk: ["Малоймовірно", "Інші звіти цьому суперечать"]}
     "6": {en: ["Can’t be judged", "Too little is known"], uk: ["Оцінити не можна", "Замало даних"]}
   tlp:            # version 2.0, read at the address on 2026-12-29. The words are ours

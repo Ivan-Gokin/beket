@@ -274,8 +274,8 @@ class Site(guide.Guide, method.Method):
 </head>
 <body>
 <a class="skip" href="#main">{self.t('skip')}</a>
-{banner}{'<div class="hot">' + header if hot else header}
-<main id="main">
+{banner}{'<div class="hot">' + header + "</div>" if hot else header}
+<main id="main">{'<div class="hot">' if hot else ""}
 {f'<nav class="tabs w" aria-label="{self.t("menu-method" if how in dict(shelf) else "menu-base")}">{tabs}</nav>' if tabs else ""}{body}</main>
 <footer><div class="w"><span>{self.t('public-sources-only')}{f" {self.t('newest-report')}: {self.day(newest)}" if newest else ""}</span>
 <a href="{self.link('index')}#about">{self.t('about')}</a>{archive}{tlp}
@@ -474,7 +474,8 @@ class Site(guide.Guide, method.Method):
         paper = self.bulletins[day][self.lang]
         toc, text = bulletin.render(paper, self.link("scales") if "scales" in self.method_shelf() else "")
         title, _comma, period = paper.title.partition(", ")
-        return _(title), _(period), f'<nav aria-label="{self.t("contents")}"><b>{self.t("contents")}</b>{toc}</nav>{text}'
+        period = f"{_(period)}. {self.t('published-on')} {self.day(day)}"
+        return _(title), period, f'<nav aria-label="{self.t("contents")}"><b>{self.t("contents")}</b>{toc}</nav>{text}'
 
     def headlines(self, day):
         return [title for _need, title, *_rest in bulletin.news(self.bulletins[day][self.lang])] if day in self.bulletins else [heading for heading, intro, _parts in self.briefs[day][self.lang][1] if intro]

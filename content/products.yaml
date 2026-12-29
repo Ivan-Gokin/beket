@@ -12,16 +12,16 @@
 - key: mail
   name: Mail servers
   bulletin: true
-  words: [Microsoft Exchange, Zimbra, Roundcube, SmarterMail, FortiMail, Cisco Secure Email Gateway, Barracuda Email Security Gateway, MDaemon, Kerio Connect, IceWarp, MailEnable, hMailServer, Axigen, Horde, SOGo,
+  words: [Microsoft Exchange, Zimbra, Roundcube, SmarterMail, FortiMail, Cisco Secure Email Gateway, Barracuda Email Security Gateway, MDaemon, Kerio Connect, IceWarp, MailEnable, hMailServer, Axigen, Horde, SOGo, mailcow,
           Postfix, Exim, Dovecot, Sendmail]
   also: [Exchange Server, Outlook Web, Secure Email Gateway, Email Security Gateway, MailAssure, webmail, Webmail, mail server, Mail Server, email server, Email Server]
 - key: security
   name: Security systems
   bulletin: true
-  words: [Microsoft Defender, FortiSIEM, FortiEDR, FortiClient EMS, FortiAnalyzer, Trend Micro Apex One, Trend Micro Apex Central, Trellix ePolicy Orchestrator, Trellix Endpoint Security, ESET Endpoint, ESET Protect,
+  words: [Microsoft Defender, FortiSIEM, FortiEDR, FortiClient EMS, FortiAnalyzer, Trend Micro Apex One, Trend Micro Apex Central, Trellix ePolicy Orchestrator, Trellix Endpoint Security, Trellix HX, ESET Endpoint, ESET Protect,
           Bitdefender GravityZone, Sophos Endpoint, Symantec Endpoint Protection, CrowdStrike Falcon, Cortex XDR, Cisco Secure Endpoint, Cisco ISE, Splunk Enterprise, IBM QRadar, Wazuh, Graylog, Security Onion, Nessus,
           OpenVAS, ClamAV, Suricata, CyberArk]
-  also: [FortiClientEMS, Apex One, Apex Central, ePolicy Orchestrator, Trellix HX, Symantec Endpoint, Identity Services Engine, Splunk Universal Forwarder, QRadar]
+  also: [FortiClientEMS, Apex One, Apex Central, ePolicy Orchestrator, Symantec Endpoint, Identity Services Engine, Splunk Universal Forwarder, QRadar]
 - key: edge
   name: Network devices
   bulletin: true

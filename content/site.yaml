@@ -70,6 +70,9 @@ texts:
   about-text:
     en: "Once a week: who attacks Ukraine, which threats from elsewhere could work here, and which flaws to fix first. The site also shows how such a service is made, so that you can build your own."
     uk: "Раз на тиждень: хто атакує Україну, які загрози з інших країн можуть спрацювати й тут і які вразливості виправити першими. А ще сайт показує, як зроблено таку службу, щоб ви могли побудувати власну."
+  published-on:
+    en: "Published on"
+    uk: "Опубліковано"
   subscribe:
     en: "Subscribe by RSS"
     uk: "Підписатися через RSS"
