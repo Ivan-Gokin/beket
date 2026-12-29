@@ -104,7 +104,7 @@ def test_a_preview_says_so_on_every_page(full, folder, tmp_path):
     site_ = build(full, folder, preview=True)
     site_.write(tmp_path / "p")
     pages = [p for p in (tmp_path / "p").rglob("*.html")]
-    assert len(pages) == 20 and all("class=\"preview\"" in p.read_text("utf-8") for p in pages) and "Disallow: /" in (tmp_path / "p" / "robots.txt").read_text()
+    assert len(pages) == 28 and all("class=\"preview\"" in p.read_text("utf-8") for p in pages) and "Disallow: /" in (tmp_path / "p" / "robots.txt").read_text()
     assert "Private words" not in "".join(p.read_text("utf-8") for p in pages) and (tmp_path / "p" / "fonts" / "LICENSE").exists()
 
 

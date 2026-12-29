@@ -1,0 +1,75 @@
+# The pages that show how the programme is built: requirements, products, sources, scales. Others can take them as a pattern.
+# The lists themselves stay in girs.yaml, products.yaml and sources.yaml, and the pages are made from them. Only the words around them are here.
+#   how   the steps under "How to build your own": a short rule and why
+requirements:
+  title: {en: "Intelligence requirements (GIR)", uk: "Вимоги до розвідки (GIR)"}
+  intro: {en: "The questions this programme answers. A report belongs to one requirement only.", uk: "Питання, на які відповідає ця програма. Кожен звіт належить лише до однієї вимоги."}
+  how:
+    - {en: ["Start from a decision.", "Write down who will decide what once they have the answer. No decision means no need for the requirement."],
+       uk: ["Почніть із рішення.", "Запишіть, хто і що вирішить, маючи відповідь. Якщо вирішувати нічого, вимога зайва."]}
+    - {en: ["Split it into questions (EEI).", "Each one should be a question that a particular source can answer."],
+       uk: ["Розбийте вимогу на питання (EEI).", "На кожне має бути здатне відповісти конкретне джерело."]}
+    - {en: ["Add a simple test.", "It tells where a report belongs. Here the tests run from the top, and the first “yes” wins."],
+       uk: ["Додайте просту перевірку.", "Вона показує, куди належить звіт. Тут перевірки йдуть згори вниз, і діє перше «так»."]}
+    - {en: ["Mark what stays unanswered.", "A gap you can see is a gap you can close, with your own logs or an analyst."],
+       uk: ["Позначте, на що відповіді немає.", "Прогалину, яку видно, можна закрити власними журналами або роботою аналітика."]}
+    - {en: ["Review them.", "A requirement that brought no report in a month is either not needed or short of sources."],
+       uk: ["Переглядайте вимоги.", "Якщо за місяць вимога не дала жодного звіту, вона або зайва, або їй бракує джерел."]}
+products:
+  title: {en: "Software we watch", uk: "Софт, за яким стежимо"}
+  intro: {en: "A flaw in these products gets into the bulletin if it is used in attacks or has a public exploit.", uk: "Вразливість у цих продуктах потрапляє до бюлетеня, якщо її використовують в атаках або для неї є публічний експлойт."}
+  how:
+    - {en: ["Choose types, not everything.", "Start with what almost everybody runs and what opens the way to the rest: operating systems, mail, network devices."],
+       uk: ["Обирайте типи, а не все підряд.", "Почніть із того, що є майже в кожного й відкриває шлях до решти: операційні системи, пошта, мережеві пристрої."]}
+    - {en: ["Keep a list of your own.", "Product, version, who looks after it, and whether it can be reached from the internet. Without it you can’t tell what in a bulletin concerns you."],
+       uk: ["Ведіть власний перелік.", "Продукт, версія, хто за нього відповідає і чи доступний він з інтернету. Без цього не зрозуміти, що з бюлетеня стосується вас."]}
+    - {en: ["Don’t publish it.", "A list of what you run shows an attacker where to look. This page names common products, not anyone’s systems."],
+       uk: ["Не публікуйте його.", "Перелік вашого софту підказує зловмиснику, де шукати. Тут названо поширені продукти, а не чиїсь системи."]}
+    - {en: ["Decide about the rest.", "Alerts from the vendor, or from a service such as OpenCVE, are usually enough."],
+       uk: ["Вирішіть, що робити з рештою.", "Зазвичай вистачає сповіщень від вендора або сервісу на кшталт OpenCVE."]}
+sources:
+  title: {en: "Sources and their ratings", uk: "Джерела та їхні оцінки"}
+  intro: {en: "Where the reports come from. The letter rates the source, not a single claim.", uk: "Звідки беремо звіти. Літера оцінює джерело, а не окреме твердження."}
+  how:
+    - {en: ["Go to the original.", "Cite and date a story by whoever did the research. Several retellings of one report are one story."],
+       uk: ["Ідіть до першоджерела.", "Цитуйте й датуйте новину за тим, хто провів дослідження. Кілька переказів одного звіту - це одна новина."]}
+    - {en: ["Use news sites for context.", "They help you notice an event. The link should go to the original."],
+       uk: ["Новинні сайти лишіть для контексту.", "Вони допомагають помітити подію, а посилатися варто на оригінал."]}
+    - {en: ["Start a new source at F.", "F means “can’t be judged yet”, not “bad”. Raise it once the source has published findings of its own for several years."],
+       uk: ["Нове джерело починає з F.", "F означає «ще не можна оцінити», а не «погане». Підвищуйте оцінку, коли джерело кілька років публікує власні знахідки."]}
+    - {en: ["Watch for silence.", "Write down how many quiet days are normal for each source. After that, check whether it still works."],
+       uk: ["Стежте за тишею.", "Запишіть для кожного джерела, скільки днів без новин - це норма. Якщо мовчить довше, перевірте, чи воно ще працює."]}
+scales:
+  title: {en: "Scales: ratings and TLP", uk: "Шкали: оцінки й TLP"}
+  intro: {en: "How far to trust a claim, and with whom you may share it.", uk: "Наскільки довіряти твердженню і кому його можна передати."}
+  how:
+    - {en: ["Rate the two things apart.", "A reliable source can be wrong, and a new blog can be right."],
+       uk: ["Оцінюйте окремо джерело й твердження.", "Надійне джерело може помилитися, а новий блог - мати рацію."]}
+    - {en: ["Don’t count retellings as proof.", "A claim is confirmed only when someone else found it independently."],
+       uk: ["Перекази - не підтвердження.", "Твердження підтверджено, лише коли хтось інший дійшов до нього незалежно."]}
+    - {en: ["Raise the TLP label with your own data.", "Once a copy holds your incidents or systems, it is no longer TLP:CLEAR."],
+       uk: ["Додали власні дані - змініть позначку TLP.", "Щойно в копії з'явилися ваші інциденти чи системи, це вже не TLP:CLEAR."]}
+  # What each mark means in general, and what we give it to
+  letters:
+    A: {en: ["Completely reliable", "National CERTs and official data"], uk: ["Цілком надійне", "Національні CERT та офіційні дані"]}
+    B: {en: ["Usually reliable", "Vendors and research teams that have published findings of their own for several years"], uk: ["Зазвичай надійне", "Вендори й дослідницькі команди, які кілька років публікують власні знахідки"]}
+    C: {en: ["Fairly reliable", "Reference lists and retellings put together from other people’s reports"], uk: ["Досить надійне", "Довідники й перекази, складені з чужих звітів"]}
+    D: {en: ["Not usually reliable", "We don’t take such sources"], uk: ["Зазвичай ненадійне", "Таких джерел не беремо"]}
+    E: {en: ["Unreliable", "We don’t take such sources"], uk: ["Ненадійне", "Таких джерел не беремо"]}
+    F: {en: ["Can’t be judged", "News sites, personal accounts and new blogs, until someone has judged them"], uk: ["Оцінити не можна", "Новинні сайти, особисті акаунти й нові блоги, доки їх не оцінено"]}
+  numbers:
+    "1": {en: ["Confirmed", "A second source found the same independently"], uk: ["Підтверджено", "Друге джерело незалежно дійшло того самого"]}
+    "2": {en: ["Probably true", "The source states it as fact or with high confidence"], uk: ["Імовірно, правда", "Джерело подає це як факт або з високою впевненістю"]}
+    "3": {en: ["Possibly true", "Medium confidence"], uk: ["Можливо, правда", "Середня впевненість"]}
+    "4": {en: ["Doubtful", "Low confidence"], uk: ["Сумнівно", "Низька впевненість"]}
+    "5": {en: ["Improbable", "Other reports contradict it"], uk: ["Малоймовірно", "Інші звіти цьому суперечать"]}
+    "6": {en: ["Can’t be judged", "Too little is known"], uk: ["Оцінити не можна", "Замало даних"]}
+  tlp:            # version 2.0, read at the address on 2026-12-29. The words are ours
+    url: "https://www.first.org/tlp/"
+    ours: "TLP:CLEAR"
+    labels:
+      "TLP:RED": {en: "Only the people who received it. They pass it to nobody.", uk: "Лише ті, хто отримав особисто. Далі не передають нікому."}
+      "TLP:AMBER+STRICT": {en: "Your organisation only, on a need-to-know basis.", uk: "Лише ваша організація, і тільки ті, кому це потрібно для роботи."}
+      "TLP:AMBER": {en: "Your organisation and its clients, on a need-to-know basis.", uk: "Ваша організація та її клієнти, і тільки ті, кому це потрібно для роботи."}
+      "TLP:GREEN": {en: "Your community, such as colleagues in the same field. Not in public channels.", uk: "Ваша спільнота, наприклад колеги з галузі. Не у відкритих каналах."}
+      "TLP:CLEAR": {en: "Anyone. Copyright still applies.", uk: "Будь-хто. Авторське право при цьому діє."}

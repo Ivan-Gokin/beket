@@ -16,11 +16,12 @@ Everything lives in one GitHub repo, in three separate parts, see below. There i
 
 A test stops any fact that slips into the engine, and another builds a brief and a site for an invented country without changing the program. So each part can be replaced alone. To keep the content somewhere else, such as in a repo of its own, point the variable `CTI_CONTENT` at its folder.
 
-Three files describe the place and the words:
+These files describe the place and the words:
 
 - `content/place.yaml`: the country, and the national team whose reports get their own table
 - `content/rules.yaml`: the words the program looks for in reports
 - `content/ways.yaml`: how attackers get in and what to watch for; `content/measures.yaml`: the plan, five basics for everyone and steps for some fields and products; `content/tools.yaml`: tools that many groups share
+- `content/method.yaml`: the words around four pages that show how the programme is built, so that others can use it as a pattern: requirements (from `girs.yaml`), software (`products.yaml`), sources with their ratings (`sources.yaml`), and the scales, Admiralty and TLP. The lists are the files the program works by, so change the file and the page follows. Each page has its lists as CSV and stays hidden until you approve it in `my_site.yaml`
 - `content/site.yaml`: every text of the site, in both languages. If one is missing, the site isn't built
 
 ## Get your own copy

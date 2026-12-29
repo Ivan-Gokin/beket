@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 
 import yaml
 
-from . import girs, guide, knowledge, landscape, language, relations, team, ttps
+from . import girs, guide, knowledge, landscape, language, method, relations, team, ttps
 from .content import CONTENT, ENGINE, PLACE, read
 from .guide import _, _cap, _host, _many, _url
 
@@ -23,7 +23,7 @@ BRIEFS = "site/briefs.json"
 RUN = re.compile(r"brief/(\d{8}T\d{6}Z)\.en\.md")
 RUN_ID = re.compile(r"\d{8}T\d{6}Z")
 MOVED = {"uk": "", "en": "en/"}        # where each language lives on the site
-PAGES = ("reports", "older", "names", "tools", "watch", "plan")
+PAGES = ("reports", "older", "names", "tools", "watch", "plan", *method.PAGES)
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 AIMS = ("targeted", "mass", "both")
 ICON = '''<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23ff4a1c' d='M0 0h8v8H0z'/%3E%3Cpath d='M3 1h2v6H3z'/%3E%3C/svg%3E">'''
@@ -106,7 +106,7 @@ def read_brief(text):
 
 # ---------- building ----------
 
-class Site(guide.Guide):
+class Site(guide.Guide, method.Method):
     def __init__(self, store, rules, now, preview=False, folder=CONTENT, address=""):
         self.store, self.now, self.preview, self.address = store, now, preview, address.rstrip("/")
         self.set, self.words, self.texts, self.look = settings(folder), language.load("uk", folder), load_texts(folder), folder / "look"
@@ -144,6 +144,7 @@ class Site(guide.Guide):
             for g in groups:
                 self.also.setdefault(g, set()).add(key)
         self.prepare(rules, folder)
+        self.prepare_method(folder)
 
     def page_ok(self, name):
         return self.preview or name in self.set["pages"]
@@ -219,12 +220,13 @@ class Site(guide.Guide):
         other = "uk" if self.lang == "en" else "en"
         up = "../" if self.lang == "en" else ""
         there = lambda lang: ("../" if self.lang == "en" else "en/") + self.link(page) if lang == other else self.link(page)
-        shelf = [(p, self.t("base-" + p)) for p in self.shelf()]
-        base = shelf[0][0] if shelf else ""
-        menu = [("start", self.t("menu-start"), self.table), ("campaigns", self.t("campaigns-title"), self.campaigns), ("groups", self.t('threat-landscape'), self.table), (base, self.t("menu-base"), shelf),
-                (self.newest(), self.t('weekly-brief'), self.briefs)]
-        on = lambda p: ' aria-current="page"' if p == page or p.startswith("brief-") and page.startswith("brief-") or p == base and page in dict(shelf) else ""
-        tabs = "".join(f'<a href="{self.link(p)}"{" aria-current=page" if p == page else ""}>{t}</a>' for p, t in shelf) if page in dict(shelf) and len(shelf) > 1 else ""
+        shelves = [[(p, self.t("base-" + p)) for p in pages] for pages in (self.shelf(), self.method_shelf())]
+        shelf = next((s for s in shelves if page in dict(s)), [])       # the pages that stand next to this one
+        base, how = (s[0][0] if s else "" for s in shelves)
+        menu = [("start", self.t("menu-start"), self.table), ("campaigns", self.t("campaigns-title"), self.campaigns), ("groups", self.t('threat-landscape'), self.table), (base, self.t("menu-base"), base),
+                (self.newest(), self.t('weekly-brief'), self.briefs), (how, self.t("menu-method"), how)]
+        on = lambda p: ' aria-current="page"' if p == page or p.startswith("brief-") and page.startswith("brief-") or p in (base, how) and p in dict(shelf) else ""
+        tabs = "".join(f'<a href="{self.link(p)}"{" aria-current=page" if p == page else ""}>{t}</a>' for p, t in shelf) if len(shelf) > 1 else ""
         nav = "".join(f'<a href="{self.link(p)}"{on(p)}>{t}</a>\n' for p, t, there_is in menu if there_is)
         lang = "".join(f'<span lang="{k}" aria-current="true">{t}</span>' if k == self.lang else f'<a href="{there(k)}" lang="{k}" hreflang="{k}">{t}</a>' for k, t in reversed(self.texts["texts"]["language"].items()))
         alternate = "".join(f'<link rel="alternate" hreflang="{k}" href="{self.address}/{"en/" if k == "en" else ""}{self.link(page)}">\n' for k in language.LANGUAGES) if self.address else ""
@@ -234,6 +236,7 @@ class Site(guide.Guide):
         header = f'''<div class="bar"><header><div class="w"><a class="brand" href="{self.link('index')}">{site}</a>
 <nav aria-label="{self.t('main-menu')}">{nav}</nav><span class="lang">{lang}</span></div></header></div>'''
         archive = f' <a href="{self.link("archive")}">{self.t("archive")}</a>' if self.covered else ""
+        tlp = f' <a href="{self.link("scales")}#tlp">{_(self.method["scales"]["tlp"]["ours"])}</a>' if "scales" in self.method_shelf() else ""
         look = f'\n<link rel="stylesheet" href="{up}look/look.css">' if (self.look / "look.css").is_file() else ""
         icon = f'<link rel="icon" href="{up}look/icon.svg">' if (self.look / "icon.svg").is_file() else ICON
         return f'''<!doctype html>
@@ -253,9 +256,9 @@ class Site(guide.Guide):
 <a class="skip" href="#main">{self.t('skip')}</a>
 {banner}{'<div class="hot">' + header if hot else header}
 <main id="main">
-{f'<nav class="tabs w" aria-label="{self.t("menu-base")}">{tabs}</nav>' if tabs else ""}{body}</main>
+{f'<nav class="tabs w" aria-label="{self.t("menu-method" if how in dict(shelf) else "menu-base")}">{tabs}</nav>' if tabs else ""}{body}</main>
 <footer><div class="w"><span>{self.t('public-sources-only')}{f" {self.t('newest-report')}: {self.day(newest)}" if newest else ""}</span>
-<a href="{self.link('index')}#how">{self.t('how-link')}</a>{archive}
+<a href="{self.link('index')}#how">{self.t('how-link')}</a>{archive}{tlp}
 {f'<a href="{up}data/groups.csv">{self.t("groups-csv")}</a><a href="{up}data/links.csv">{self.t("links-csv")}</a><a href="{up}data/landscape.json">JSON</a>' if self.table else ""}<a href="feed.xml">RSS</a></div></footer>
 <script src="{up}heat.js"></script>
 <script src="{up}profile.js"></script>
@@ -462,7 +465,7 @@ class Site(guide.Guide):
         out = {}
         for self.lang in ("uk", "en"):
             here = "en/" if self.lang == "en" else ""
-            pages = {"index": self.index(), "groups": self.groups() if self.table else "", "links": self.link_page() if self.links else "", **self.guide_pages(), "reports": self.report_page() if self.reports else "",
+            pages = {"index": self.index(), "groups": self.groups() if self.table else "", "links": self.link_page() if self.links else "", **self.guide_pages(), **self.method_pages(), "reports": self.report_page() if self.reports else "",
                      "archive": self.archive() if self.covered else "", **{f"brief-{d}": self.brief_page(d) for d in self.briefs}}
             out.update({f"{here}{name}.html": text for name, text in pages.items() if text})
             out[f"{here}feed.xml"] = self.feed()
@@ -471,6 +474,7 @@ class Site(guide.Guide):
         out["data/links.csv"] = self._link_sheet()
         if self.heat:
             out["data/techniques.csv"] = ttps.sheet(self.heat)
+        out.update(self.method_files())
         out["data/landscape.json"] = self.land.compact(self.rows, self.now, released, older=self.older, elsewhere=self.elsewhere)
         out[".nojekyll"] = ""
         out["robots.txt"] = "User-agent: *\n" + ("Disallow: /\n" if self.preview else "Allow: /\n")

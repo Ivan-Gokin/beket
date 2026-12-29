@@ -775,6 +775,135 @@ texts:
   heat-fold:
     en: "For an analyst: techniques by ATT&amp;CK, with reports"
     uk: "Для аналітика: техніки за ATT&amp;CK, зі звітами"
+  menu-method:
+    en: "Method"
+    uk: "Методика"
+  base-requirements:
+    en: "Requirements"
+    uk: "Вимоги (GIR)"
+  base-products:
+    en: "Software"
+    uk: "Софт"
+  base-sources:
+    en: "Sources"
+    uk: "Джерела"
+  base-scales:
+    en: "Scales and TLP"
+    uk: "Шкали й TLP"
+  method-how:
+    en: "How to build your own"
+    uk: "Як скласти свої"
+  scale-how:
+    en: "How to use them"
+    uk: "Як користуватися"
+  method-csv:
+    en: "Download as a table, CSV"
+    uk: "Завантажити таблицею, CSV"
+  req-decision:
+    en: "Helps you decide"
+    uk: "Допомагає вирішити"
+  req-test:
+    en: "Test for a report"
+    uk: "Перевірка для звіту"
+  req-question:
+    en: "Question"
+    uk: "Питання"
+  req-answer:
+    en: "Who answers"
+    uk: "Хто відповідає"
+  answer-rules:
+    en: "The program, by rules"
+    uk: "Програма, за правилами"
+  answer-partly:
+    en: "The program, in part"
+    uk: "Програма, частково"
+  answer-no:
+    en: "Not answered here"
+    uk: "Тут відповіді немає"
+  products-in:
+    en: "In the bulletin"
+    uk: "У бюлетені"
+  products-in-note:
+    en: "The most widespread and most critical types of system."
+    uk: "Найпоширеніші й найкритичніші типи систем."
+  products-out:
+    en: "Not in the bulletin"
+    uk: "Поза бюлетенем"
+  products-out-note:
+    en: "The program recognises these too, but their flaws don’t go into the table. If you run them, follow them yourself."
+    uk: "Програма розпізнає і їх, але до таблиці їхні вразливості не потрапляють. Якщо вони у вас є, стежте за ними самостійно."
+  products-kind:
+    en: "Type"
+    uk: "Тип"
+  products-names:
+    en: "Products"
+    uk: "Продукти"
+  sources-team:
+    en: "National teams"
+    uk: "Національні команди"
+  sources-team-note:
+    en: "They answer for their country or institutions and see attacks first-hand."
+    uk: "Відповідають за свою країну чи установи й бачать атаки безпосередньо."
+  sources-vendor:
+    en: "Vendors and research teams"
+    uk: "Вендори й дослідницькі команди"
+  sources-vendor-note:
+    en: "Research of their own, and vendors’ notices about flaws in their products."
+    uk: "Власні дослідження та повідомлення вендорів про вразливості у своїх продуктах."
+  sources-social:
+    en: "Mastodon accounts"
+    uk: "Акаунти в Mastodon"
+  sources-social-note:
+    en: "They help to notice a report sooner. Cite the report itself."
+    uk: "Допомагають швидше помітити звіт. Посилатися варто на сам звіт."
+  sources-news:
+    en: "News sites"
+    uk: "Новинні сайти"
+  sources-news-note:
+    en: "For context only, not as a source."
+    uk: "Лише для контексту, а не як джерело."
+  sources-data:
+    en: "Reference data"
+    uk: "Довідкові дані"
+  sources-data-note:
+    en: "Exploited flaws, the chance of exploitation, names of groups and detection rules."
+    uk: "Вразливості, які експлуатують, імовірність експлуатації, назви груп і правила виявлення."
+  source-checked:
+    en: "Address checked"
+    uk: "Адресу перевірено"
+  source-unchecked:
+    en: "Not yet"
+    uk: "Ще ні"
+  scale-link:
+    en: "What the letters mean"
+    uk: "Що означають літери"
+  scale-admiralty:
+    en: "The Admiralty scale"
+    uk: "Адміралтейська шкала"
+  scale-read:
+    en: "[B2] means: the source is usually reliable, and the claim is probably true. The two are rated apart."
+    uk: "[B2] означає: джерело зазвичай надійне, а твердження, імовірно, правдиве. Їх оцінюють окремо."
+  scale-means:
+    en: "Means"
+    uk: "Означає"
+  scale-ours:
+    en: "What we give it to"
+    uk: "Кому або чому ставимо"
+  tlp-intro:
+    en: "The Traffic Light Protocol says with whom you may share a document. The author sets the label."
+    uk: "Traffic Light Protocol показує, кому можна передати документ. Позначку ставить автор."
+  tlp-label:
+    en: "Label"
+    uk: "Позначка"
+  tlp-who:
+    en: "Who may see it"
+    uk: "Хто може бачити"
+  tlp-ours:
+    en: "This site and the bulletin are {label}, because they use public sources only."
+    uk: "Цей сайт і бюлетень мають позначку {label}, бо складені лише з відкритих джерел."
+  tlp-official:
+    en: "This is a summary; the official text of version 2.0 is at FIRST"
+    uk: "Це стислий переказ; офіційний текст версії 2.0 - на сайті FIRST"
 
 # The forms of a counted word: for English one and many, for Ukrainian one, a few and many
 counted:

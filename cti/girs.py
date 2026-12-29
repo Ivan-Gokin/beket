@@ -35,12 +35,12 @@ def load(folder=CONTENT):
                 raise SystemExit(f"{g['id']}: a part needs id, question, and answer as one of {', '.join(ANSWERS)}: {p}")
     kinds, switch = read("products.yaml") or [], mine.get("categories") or {}
     for c in kinds:
-        if not isinstance(c, dict) or not {"key", "name", "words"} <= set(c) or set(c) - {"key", "name", "words", "active"} or not all(isinstance(w, str) and w.strip("* ") for w in c["words"]):
-            raise SystemExit(f"products.yaml: a category needs key, name and words, and may have active: {c}")
+        if not isinstance(c, dict) or not {"key", "name", "words"} <= set(c) or set(c) - {"key", "name", "words", "also", "bulletin", "active"} or not all(isinstance(w, str) and w.strip("* ") for w in (*c["words"], *c.get("also", []))):
+            raise SystemExit(f"products.yaml: a category needs key, name and words, and may have also, bulletin and active: {c}")
     if not isinstance(switch, dict) or set(switch) - {c["key"] for c in kinds} or not all(isinstance(v, bool) for v in switch.values()):
         raise SystemExit(f"my_girs.yaml: categories switches {', '.join(c['key'] for c in kinds)} to true or false")
-    watched = [(c["name"], _any(c["words"])) for c in kinds if switch.get(c["key"], c.get("active", True))]
-    shared = next((_any(c["words"]) for c in kinds if c["key"] == "shared" and switch.get("shared", c.get("active", True))), None)
+    watched = [(c["name"], _any(c["words"] + c.get("also", []))) for c in kinds if switch.get(c["key"], c.get("active", True))]
+    shared = next((_any(c["words"] + c.get("also", [])) for c in kinds if c["key"] == "shared" and switch.get("shared", c.get("active", True))), None)
     if own := mine.get("products"):
         watched.insert(0, ("Your own products", _any(own, re.I)))
     return girs, watched, shared

@@ -100,3 +100,4 @@ ol.plan{list-style:none;padding:0;counter-reset:n}.plan .card{counter-increment:
 @media(max-width:600px){.steps{grid-template-columns:1fr 1fr}}
 @media print{.guide .step[hidden]{display:block!important}.turn,.steps{display:none}}
 @media print{.tools,footer{display:none}}
+.tlp{display:inline-block;background:#000;color:#fff;font-weight:700;padding:3px 10px;white-space:nowrap}.tlp.red{color:#ff2b2b}.tlp.amber{color:#ffc000}.tlp.green{color:#33ff00}

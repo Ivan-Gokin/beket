@@ -19,14 +19,14 @@
     - {id: EEI-1.6, question: "Do cyberattacks coincide with physical or information operations?", answer: "no: This needs an analyst."}
 - id: GIR-2
   name: Exploited vulnerabilities
-  test: Is it mainly about a vulnerability, in a product from products.yaml?
+  test: Is it mainly about a vulnerability, in a product we watch?
   question: Which vulnerabilities in widely used products are exploited or soon will be, and how fast must they be fixed?
   decision: What to update first, and where to add protection until then.
   parts:
     - {id: EEI-2.1, question: "What was added to CISA KEV?", answer: kev}
     - {id: EEI-2.2, question: "Which have a public exploit or a high chance of exploitation (EPSS)?", answer: epss}
     - {id: EEI-2.3, question: "Which are exploited against Ukraine?", answer: cves}
-    - {id: EEI-2.4, question: "Is there a fix, and by when?", answer: "partly: Each line above opens the vendor's notice. CISA's dates bind US federal agencies only; for you they show urgency."}
+    - {id: EEI-2.4, question: "Is there a fix, and by when?", answer: "partly: Each flaw in the brief opens the vendor's notice. CISA's dates bind US federal agencies only; for you they show urgency."}
 - id: GIR-3
   name: Threats from elsewhere that could work here
   test: Is it a threat seen elsewhere that could work here too?

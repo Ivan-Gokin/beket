@@ -138,7 +138,7 @@ def test_ratings(tmp_path):
 def test_every_shipped_phrase_has_ukrainian_wording(tmp_path):
     uk = language.load("uk")
     read = lambda name: yaml.safe_load((girs.CONTENT / name).read_text("utf-8"))
-    phrases = {g[k] for g in read("girs.yaml") for k in ("name", "question")} | {p["question"] for g in read("girs.yaml") for p in g["parts"]}
+    phrases = {g[k] for g in read("girs.yaml") for k in ("name", "question", "test")} | {p["question"] for g in read("girs.yaml") for p in g["parts"]}
     phrases |= {c["name"] for c in read("products.yaml")} | {"Your own products"}
     phrases |= {g["decision"] for g in read("girs.yaml")} | {"Helps you decide"}
     phrases |= {p["answer"].partition(": ")[2] for g in read("girs.yaml") for p in g["parts"] if ": " in p["answer"]}
@@ -191,9 +191,10 @@ def test_a_silent_requirement_is_pointed_out(store, monkeypatch):  # noqa: F811
 
 
 @pytest.mark.parametrize("title, category", [
-    ("WinRAR Path Traversal", "Everyday programs"), ("Fortinet FortiMail Path Traversal", "Mail servers and webmail"), ("Fortinet FortiWeb Path Traversal", "Firewalls, VPN and routers"),
-    ("Apple iOS and iPadOS SQL Injection", "Operating systems and phones"), ("Cisco IOS Cross-Site Request Forgery", "Firewalls, VPN and routers"), ("Joomla Content Editor flaw", "Websites and their components"),
+    ("WinRAR Path Traversal", "Everyday programs"), ("Fortinet FortiMail Path Traversal", "Mail servers"), ("Fortinet FortiWeb Path Traversal", "Network devices"),
+    ("Apple iOS and iPadOS SQL Injection", "Operating systems"), ("Cisco IOS Cross-Site Request Forgery", "Network devices"), ("Joomla Content Editor flaw", "Websites and their components"),
     ("Quantum CatDV Server Missing Authentication", ""), ("Hackers exploit Coinbase deposit bug", ""), ("VMware vCenter Server Improper Authentication", "Virtualisation, backup and file servers"),
+    ("MongoDB Ops Manager password reset flaw", "Databases"), ("Trellix HX flaw", "Security systems"), ("ESET finds a flaw in WinRAR", "Everyday programs"),       # a vendor that wrote the report is not the product
     ("ConnectWise ScreenConnect Path Traversal", "Remote support and administration"), ("Mitel MiCollab SQL Injection", "")])       # telephony is off
 def test_watched_products(title, category):
     assert girs.Requirements().product(title) == category
@@ -222,7 +223,7 @@ def test_flaws_outside_the_list_are_named_in_one_line(store, monkeypatch):  # no
     monkeypatch.setattr(brief, "week", lambda *a: (NOW, "", items))
     sections = brief.build(store, {}, "r", girs.Requirements())["sections"]
     lines = next(found for question, found in sections[1][2] if question.startswith("EEI-2.1"))
-    assert [t.split(":")[0] for t, _u in lines] == ["Mail servers and webmail", "Operating systems and phones", "Also exploited, but outside the products we watch"] and "Quantum CatDV Injection" in lines[2][0]
+    assert [t.split(":")[0] for t, _u in lines] == ["Mail servers", "Operating systems", "Also exploited, but outside the products we watch"] and "Quantum CatDV Injection" in lines[2][0]
     assert ("Other reports on flaws in products we don't watch: 1", None) in sections[1][2][-1][1]
     assert not any(name == "Outside the requirements" for name, *_ in sections)
 

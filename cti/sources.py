@@ -20,8 +20,8 @@ from .fetch import HOST, FetchError, address_problem, fetch, host_allowed
 
 SECTIONS = ("alerts", "research", "news", "social")
 ARTICLE = ("feed", "page", "team", "none", "post")
-FIELDS = {"id", "kind", "section", "article", "hosts", "grade", "max_quiet", "checked", "url", "why", "enabled", "only"}
-CHANGEABLE = {"id", "section", "article", "only", "grade", "max_quiet", "enabled", "why"}
+FIELDS = {"id", "kind", "section", "article", "hosts", "grade", "max_quiet", "checked", "url", "why", "enabled", "only", "name", "home"}
+CHANGEABLE = {"id", "name", "home", "section", "article", "only", "grade", "max_quiet", "enabled", "why"}
 ID = re.compile(r"[a-z][a-z0-9_]{1,29}")
 
 MIN_ITEMS = 3
@@ -133,6 +133,10 @@ def _check_values(s):
         yield "grade must be a letter from A to F"
     if "max_quiet" in s and not (type(s["max_quiet"]) is int and 1 <= s["max_quiet"] <= 400):
         yield "max_quiet must be a number of days from 1 to 400"
+    if "name" in s and not (isinstance(s["name"], str) and s["name"].strip()):
+        yield "name must be a text"
+    if "home" in s and (bad := address_problem(str(s["home"]))):
+        yield f"home: {bad}"
     if "only" in s and not re.fullmatch(r"/[\w./-]+", str(s["only"])):
         yield "only must be part of an address path, such as /research/"
     if "enabled" in s and type(s["enabled"]) is not bool:
