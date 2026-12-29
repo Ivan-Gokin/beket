@@ -72,7 +72,8 @@ def test_a_copy_can_do_without_these_pages(store, folder):  # noqa: F811
 
 
 @pytest.mark.parametrize("change", [lambda d: d.pop("sources"), lambda d: d["products"]["title"].pop("uk"), lambda d: d["scales"]["letters"].pop("E"), lambda d: d["requirements"]["how"][0]["en"].pop(),
-                                    lambda d: d["scales"]["tlp"].update(ours="TLP:WHITE"), lambda d: d["scales"].pop("tlp"), lambda d: d["pipeline"]["steps"][0].update(see=["content/no.yaml"]), lambda d: d["pipeline"]["steps"][0].update(by=["magic"]), lambda d: d["pipeline"].pop("steps")])
+                                    lambda d: d["scales"]["tlp"].update(ours="TLP:WHITE"), lambda d: d["scales"].pop("tlp"), lambda d: d["pipeline"]["steps"][0].update(see=["content/no.yaml"]), lambda d: d["pipeline"]["steps"][0].update(by=["magic"]), lambda d: d["pipeline"].pop("steps"),
+                                    lambda d: d["collection"]["ways"][0]["uk"].pop(), lambda d: d["collection"]["words"][0].pop("links")])
 def test_mistakes_in_method_yaml_are_explained(folder, change):
     data = yaml.safe_load((folder / "method.yaml").read_text("utf-8"))
     change(data)

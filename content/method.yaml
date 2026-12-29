@@ -19,7 +19,7 @@ pipeline:
       by: [rules]
       what: {en: "Twice a day the program reads {sources} public sources. Each has a rating and a normal number of quiet days.", uk: "Двічі на день програма читає відкриті джерела, їх {sources}. Для кожного записано оцінку й те, скільки днів тиші для нього нормальні."}
       without: {en: "Without ratings a rumour weighs as much as research.", uk: "Без оцінок чутка важить стільки ж, скільки дослідження."}
-      see: [sources, content/sources.yaml, .github/workflows/collect.yml]
+      see: [collection, sources, content/sources.yaml, .github/workflows/collect.yml]
     - name: {en: "Processing", uk: "Обробка"}
       by: [rules]
       what: {en: "The program picks out CVEs, ATT&CK techniques, IOCs and names of groups, and counts one address once.", uk: "Програма виділяє CVE, техніки ATT&CK, IOC і назви груп, а одну адресу враховує один раз."}
@@ -55,6 +55,57 @@ pipeline:
     - {en: ["Give rules what can be counted.", "Collecting, sorting and matching names need no AI. Keep it for text, and read what it writes."], uk: ["Правилам віддайте те, що можна порахувати.", "Для збору, сортування й пошуку назв ШІ не потрібен. Залиште йому тексти й перечитуйте їх."]}
     - {en: ["Keep the program and the content apart.", "Then an analyst can change a list without touching the code."], uk: ["Тримайте програму й наповнення окремо.", "Тоді аналітик змінить перелік, не торкаючись коду."]}
     - {en: ["Or take this one.", "The code is open and free to copy: change the lists and the country, and it is yours."], uk: ["Або візьміть цей.", "Код відкритий, його можна вільно скопіювати: змініть переліки й країну, і він ваш."]}
+# Checked on 2026-12-29: STIX and TAXII at OASIS, the two MISP nodes at cert.gov.ua and misp.gov.ua, abuse.ch, the limits of MITRE's server
+collection:
+  title: {en: "How to collect it all", uk: "Як це все збирати"}
+  intro: {en: "From a feed reader to a platform. Take the simplest way that answers your requirements.", uk: "Від стрічки новин до платформи. Беріть найпростіший спосіб, який закриває ваші вимоги."}
+  # way, what it gives, when to take it, and whether this project uses it
+  ways:
+    - {en: ["RSS and Atom", "Reports from vendors and CERTs as soon as they are out", "Always start here: free, no keys", "Yes, the main way"],
+       uk: ["RSS та Atom", "Звіти вендорів і CERT, щойно вони вийшли", "Починайте завжди з цього: безкоштовно й без ключів", "Так, основний спосіб"]}
+    - {en: ["A page without a feed", "The list of articles where there is no RSS", "If the source matters. It breaks when the site is redesigned", "Yes, a few"],
+       uk: ["Сторінка без стрічки", "Перелік статей там, де RSS немає", "Якщо джерело важливе. Ламається, коли сайт переробляють", "Так, кілька"]}
+    - {en: ["Open data and APIs", "Ready tables: CISA KEV, EPSS, CVE records", "For vulnerabilities: no need to read them out of a text", "Yes, KEV and EPSS"],
+       uk: ["Відкриті дані й API", "Готові таблиці: CISA KEV, EPSS, записи CVE", "Для вразливостей: їх не треба вичитувати з тексту", "Так, KEV і EPSS"]}
+    - {en: ["Social networks", "First mentions and links to reports", "To notice sooner, not to cite", "Yes, Mastodon"],
+       uk: ["Соцмережі", "Перші згадки й посилання на звіти", "Щоб помітити раніше, а не щоб цитувати", "Так, Mastodon"]}
+    - {en: ["Threat feeds", "IP addresses, domains and hashes to block and search for", "When there is something to load them into: SIEM, EDR, a firewall", "No. The bulletin links to collections in OTX"],
+       uk: ["Стрічки індикаторів (threat feeds)", "IP-адреси, домени й хеші, щоб блокувати й шукати", "Коли є куди їх подати: SIEM, EDR, міжмережевий екран", "Ні. У бюлетені є посилання на добірки в OTX"]}
+    - {en: ["STIX over TAXII", "Indicators, groups and links between them in one common format, fetched by a program", "When you have a TIP or a SIEM that reads it", "No. The reports read here are written for people"],
+       uk: ["STIX через TAXII", "Індикатори, групи та зв'язки між ними у спільному форматі, які програма забирає сама", "Коли є TIP або SIEM, що це читає", "Ні. Звіти, які ми читаємо, написано для людей"]}
+    - {en: ["Closed communities", "Details that public reports leave out", "When you are ready to share as well and to respect TLP", "No, public sources only"],
+       uk: ["Закриті спільноти", "Подробиці, яких немає у відкритих звітах", "Коли готові ділитися й самі та дотримуватися TLP", "Ні, лише відкриті джерела"]}
+    - {en: ["Paid services", "Research that isn’t published, watching of closed forums, support", "When a requirement stays open after all the free ways", "No"],
+       uk: ["Платні сервіси", "Неопубліковані дослідження, стеження за закритими форумами, підтримка", "Коли безкоштовні способи не закрили вимогу", "Ні"]}
+    - {en: ["By hand", "A report that somebody sent or you found yourself", "Always: no automation sees everything", "Yes"],
+       uk: ["Вручну", "Звіт, який вам надіслали або ви знайшли самі", "Завжди: жодна автоматика не бачить усього", "Так"]}
+  words:
+    - name: STIX 2.1
+      what: {en: "The language: JSON that describes an indicator, a group, a campaign and the links between them.", uk: "Мова опису: JSON, у якому записано індикатор, групу, кампанію та зв'язки між ними."}
+      links: {"OASIS": "https://docs.oasis-open.org/cti/stix/v2.1/os/stix-v2.1-os.html"}
+    - name: TAXII 2.1
+      what: {en: "The delivery: a server from which a program fetches STIX records on a schedule. MITRE’s open server with ATT&CK is good for a first try; it takes 50 requests in 10 minutes.", uk: "Спосіб доставки: сервер, з якого програма за розкладом забирає записи STIX. Для першої спроби підійде відкритий сервер MITRE з ATT&CK, він приймає 50 запитів за 10 хвилин."}
+      links: {"OASIS": "https://docs.oasis-open.org/cti/taxii/v2.1/os/taxii-v2.1-os.html", "MITRE": "https://github.com/mitre-attack/attack-workbench-taxii-server/blob/main/docs/USAGE.md"}
+    - name: Threat feed
+      what: {en: "A stream of indicators that keeps changing, as text, CSV, MISP or STIX. For example, abuse.ch gives a free key, but business use may need a paid one.", uk: "Потік індикаторів, який постійно оновлюється: текст, CSV, MISP або STIX. Наприклад, abuse.ch дає безкоштовний ключ, але для бізнесу може знадобитися платний."}
+      links: {"abuse.ch": "https://threatfox.abuse.ch/api/", "OTX": "https://otx.alienvault.com/api"}
+    - name: MISP
+      what: {en: "An open platform where organisations exchange indicators. Ukraine has two such nodes, run by CERT-UA and by the Security Service (MISP-UA). An organisation joins by an official request.", uk: "Відкрита платформа, де організації обмінюються індикаторами. В Україні є два такі вузли: CERT-UA і СБУ (MISP-UA). Організація підключається за офіційним запитом."}
+      links: {"CERT-UA": "https://cert.gov.ua/article/39962", "MISP-UA": "https://misp.gov.ua/users/terms", "MISP": "https://www.misp-project.org/"}
+    - name: TIP
+      what: {en: "A threat intelligence platform puts everything in one place: it removes duplicates, keeps links, ratings and history, and passes indicators to a SIEM. MISP and OpenCTI are open and free, but need a server and someone to look after it.", uk: "Платформа для роботи з розвідкою тримає все разом: прибирає повтори, зберігає зв'язки, оцінки й історію, передає індикатори в SIEM. MISP та OpenCTI відкриті й безкоштовні, але потребують сервера й людини, що його доглядає."}
+      links: {"OpenCTI": "https://github.com/OpenCTI-Platform/opencti", "MISP": "https://www.misp-project.org/"}
+  stages:
+    - {en: ["A feed reader and a table", "One person, ten sources, once a week. This is often enough."], uk: ["Читач RSS і таблиця", "Одна людина, десять джерел, раз на тиждень. Цього часто досить."]}
+    - {en: ["A program on a schedule", "Dozens of sources, and repeats eat up your time. This project stands here: a repository, rules, no server."], uk: ["Програма за розкладом", "Джерел десятки, і повтори забирають час. Цей проєкт саме тут: репозиторій, правила, жодного сервера."]}
+    - {en: ["Indicators in your defences", "There is a SIEM or an EDR, and a person who looks into the alerts. Begin with one or two feeds."], uk: ["Індикатори в засобах захисту", "Є SIEM або EDR і людина, яка розбирає спрацювання. Почніть з однієї-двох стрічок."]}
+    - {en: ["A platform (TIP)", "Several analysts, many indicators, exchange with partners."], uk: ["Платформа (TIP)", "Кілька аналітиків, багато індикаторів, обмін із партнерами."]}
+  how:
+    - {en: ["First the requirement, then the feed.", "Name the question each feed answers. If you can’t, you don’t need it."], uk: ["Спершу вимога, потім стрічка.", "Для кожної назвіть питання, на яке вона відповідає. Якщо не можете, вона не потрібна."]}
+    - {en: ["A feed isn’t intelligence.", "It says what to block, not who is behind it and why it concerns you."], uk: ["Стрічка - це ще не розвідка.", "Вона каже, що блокувати, а не хто за цим стоїть і чому це стосується вас."]}
+    - {en: ["Try it for a month.", "Count the matches in your logs, the false alarms, and how fresh the indicators were. Then keep it or drop it."], uk: ["Випробуйте місяць.", "Порахуйте збіги у своїх журналах, хибні тривоги й те, наскільки свіжими були індикатори. Тоді вирішуйте, чи лишати."]}
+    - {en: ["Let indicators expire.", "Attackers change IP addresses quickly, while the hash of a file stays true."], uk: ["Давайте індикаторам строк.", "IP-адреси зловмисники міняють швидко, а хеш файлу не застаріває."]}
+    - {en: ["Read the terms.", "Free doesn’t always mean free for business or for passing on."], uk: ["Читайте умови.", "Безкоштовне не завжди дозволено для бізнесу чи передачі далі."]}
 requirements:
   title: {en: "Intelligence requirements (GIR)", uk: "Вимоги до розвідки (GIR)"}
   intro: {en: "The questions this programme answers. A report belongs to one requirement only.", uk: "Питання, на які відповідає ця програма. Кожен звіт належить лише до однієї вимоги."}

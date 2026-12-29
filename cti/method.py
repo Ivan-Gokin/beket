@@ -9,7 +9,7 @@ from .content import ENGINE, read
 from .guide import _, _url
 from .landscape import _cell
 
-PAGES = ("pipeline", "requirements", "products", "sources", "scales")
+PAGES = ("pipeline", "collection", "requirements", "products", "sources", "scales")
 WHO = ("rules", "ai", "person")
 MARKS = {"sources", "girs", "types", "all_types"}
 GROUPS = ("team", "vendor", "social", "news", "data")
@@ -33,6 +33,11 @@ def load(folder):
             raise SystemExit(f"method.yaml: a step of the pipeline needs name, by ({', '.join(WHO)}), what, without, and see with pages or files that exist: {s.get('name') if isinstance(s, dict) else s}")
     if not str(flow.get("repo", "https://")).startswith("https://"):
         raise SystemExit("method.yaml: repo must start with https://")
+    c = data["collection"]
+    many = lambda v, n: pair(v, list) and all(len(x) == n for x in v.values())
+    if not c.get("ways") or not all(many(w, 4) for w in c["ways"]) or not all(map(two, c.get("stages") or [None])) \
+            or not all(isinstance(w, dict) and set(w) == {"name", "what", "links"} and pair(w["what"], str) and all(str(u).startswith("https://") for u in w["links"].values()) for w in c.get("words") or [None]):
+        raise SystemExit("method.yaml: collection needs ways (four cells each), words (name, what and links) and stages (a rule and why)")
     s = data["scales"]
     tlp = s.get("tlp") or {}
     if set(s.get("letters") or ()) != set("ABCDEF") or set(s.get("numbers") or ()) != set("123456") or not all(map(two, (*s["letters"].values(), *s["numbers"].values()))) \
@@ -70,11 +75,11 @@ class Method:
         return s.get("name") or urlsplit(s["url"]).hostname.removeprefix("www.")
 
     def method_shelf(self):
-        there = {"pipeline": True, "requirements": self.needs.girs, "products": self.kinds, "sources": self.sources, "scales": True}
+        there = {"pipeline": True, "collection": True, "requirements": self.needs.girs, "products": self.kinds, "sources": self.sources, "scales": True}
         return [p for p in PAGES if self.method and there[p] and self.page_ok(p)]
 
     def method_pages(self):
-        make = {"pipeline": self.pipeline_page, "requirements": self.requirements_page, "products": self.products_page, "sources": self.sources_page, "scales": self.scales_page}
+        make = {"pipeline": self.pipeline_page, "collection": self.collection_page, "requirements": self.requirements_page, "products": self.products_page, "sources": self.sources_page, "scales": self.scales_page}
         return {p: make[p]() for p in self.method_shelf()}
 
     def _page(self, page, body, sheet=True):
@@ -83,7 +88,7 @@ class Method:
         steps = "".join(f"<li><b>{_(rule)}</b> {_(why)}</li>" for rule, why in (h[self.lang] for h in own["how"]))
         get = f'<p class="text"><a href="{up}data/{page}.csv">{self.t("method-csv")}</a></p>' if sheet else ""
         return self.shell(page, own["title"][self.lang], self.top(_(own["title"][self.lang]), _(own["intro"][self.lang])) + body
-                          + f'<section class="w"><h2>{self.t({"scales": "scale-how", "pipeline": "flow-how"}.get(page, "method-how"))}</h2><ol class="lines">{steps}</ol>{get}</section>\n')
+                          + f'<section class="w"><h2>{self.t({"scales": "scale-how", "pipeline": "flow-how", "collection": "coll-how"}.get(page, "method-how"))}</h2><ol class="lines">{steps}</ol>{get}</section>\n')
 
     @staticmethod
     def _table(head, rows):
@@ -107,6 +112,17 @@ class Method:
             steps += f'''<li><h2>{_(s["name"][self.lang])}</h2><p class="who">{who}</p><p>{_(s["what"][self.lang].format(**n))}</p><p class="s">{_(s["without"][self.lang])}</p>{f'<p class="s">{self.t("flow-see")}: {", ".join(see)}</p>' if see else ""}</li>
 '''
         return self._page("pipeline", f'<section class="w"><ol class="flow">\n{steps}</ol></section>\n', sheet=False)
+
+    def collection_page(self):
+        c = self.method["collection"]
+        ways = [[f"<b>{_(w[0])}</b>", *map(_, w[1:])] for w in (w[self.lang] for w in c["ways"])]
+        words = [[f'<b>{_(w["name"])}</b>', _(w["what"][self.lang]) + '<span class="s">' + ", ".join(f'<a href="{_url(u)}">{_(n)}</a>' for n, u in w["links"].items()) + "</span>"] for w in c["words"]]
+        stages = "".join(f"<li><h3>{_(name)}</h3><p>{_(why)}</p></li>" for name, why in (s[self.lang] for s in c["stages"]))
+        body = f'''<section class="w"><h2>{self.t("coll-stages")}</h2><ol class="flow small">{stages}</ol></section>
+<section class="w"><h2>{self.t("coll-ways")}</h2>{self._table([("20%", self.t("coll-way")), ("30%", self.t("coll-gives")), ("28%", self.t("coll-when")), ("22%", self.t("coll-here"))], ways)}</section>
+<section class="w"><h2>{self.t("coll-words")}</h2>{self._table([("18%", self.t("coll-word")), ("82%", self.t("scale-means"))], words)}</section>
+'''
+        return self._page("collection", body, sheet=False)
 
     def requirements_page(self):
         body = ""

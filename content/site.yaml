@@ -796,6 +796,36 @@ texts:
   flow-see:
     en: "See"
     uk: "Дивіться"
+  base-collection:
+    en: "Collecting"
+    uk: "Збір"
+  coll-stages:
+    en: "Four steps, from simple to complex"
+    uk: "Чотири сходинки, від простого до складного"
+  coll-ways:
+    en: "Ways to collect"
+    uk: "Способи збирати"
+  coll-way:
+    en: "Way"
+    uk: "Спосіб"
+  coll-gives:
+    en: "What it gives"
+    uk: "Що дає"
+  coll-when:
+    en: "When to take it"
+    uk: "Коли брати"
+  coll-here:
+    en: "Used here"
+    uk: "Чи є тут"
+  coll-words:
+    en: "Terms, and where to connect"
+    uk: "Терміни й куди підключитися"
+  coll-word:
+    en: "Term"
+    uk: "Термін"
+  coll-how:
+    en: "What to watch out for"
+    uk: "На що зважати"
   base-requirements:
     en: "Requirements"
     uk: "Вимоги (GIR)"
