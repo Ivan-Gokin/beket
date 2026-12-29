@@ -1,7 +1,7 @@
 """The weekly bulletin that a person has approved: content/bulletins/2026-12-31.uk.md and .en.md. This module reads it, looks for mistakes, and turns it into HTML.
 
 A small part of Markdown is allowed, and nothing else: headings, paragraphs, lists, tasks, tables, **bold**, links, and <details> for what may stay folded.
-A file here goes to the site, so it is put here only after a person has said so. docs/bulletin.md says how it is written."""
+A file here goes to the site, so it is put here only after a person has said so. skills/cti-bulletin/references/format.md says how it is written."""
 import html
 import re
 from collections import namedtuple

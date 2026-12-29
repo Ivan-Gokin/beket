@@ -81,14 +81,13 @@ def home(s):
     return s["url"].removesuffix(".rss") if s["section"] == "social" else f"https://{s['hosts'][0]}/"
 
 
-def packed(name, adds, root):
-    """A skill as a ZIP file: its folder, and files of the repo it refers to. The same files always give the same bytes."""
-    root = root if (root / "skills" / name).is_dir() else ENGINE
-    files = {p.relative_to(root / "skills").as_posix(): p for p in sorted((root / "skills" / name).rglob("*")) if p.is_file()} | {f"{name}/{to}": root / path for to, path in adds.items()}
+def packed(name, root):
+    """A skill as a ZIP file with its folder at the top. The same files always give the same bytes."""
+    root = (root if (root / "skills" / name).is_dir() else ENGINE) / "skills"
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        for inside, path in files.items():
-            z.writestr(zipfile.ZipInfo(inside, (1980, 1, 1, 0, 0, 0)), path.read_bytes(), zipfile.ZIP_DEFLATED)
+        for path in sorted(p for p in (root / name).rglob("*") if p.is_file()):
+            z.writestr(zipfile.ZipInfo(path.relative_to(root).as_posix(), (1980, 1, 1, 0, 0, 0)), path.read_bytes(), zipfile.ZIP_DEFLATED)
     return buf.getvalue()
 
 
@@ -269,5 +268,5 @@ class Method:
                 out[f"data/{page}.csv"] = "\ufeff" + buf.getvalue()
         for s in (self.method.get("skills") or {}).get("list", []) if "pipeline" in self.method_shelf() else ():
             if s.get("folder"):
-                out[f"data/{s['folder']}.zip"] = packed(s["folder"], s.get("adds") or {}, self.needs.folder.parent)
+                out[f"data/{s['folder']}.zip"] = packed(s["folder"], self.needs.folder.parent)
         return out

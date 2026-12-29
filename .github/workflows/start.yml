@@ -1,0 +1,38 @@
+name: start my copy
+
+# Run this once in a new copy. It takes out what the first owner approved, set and published, and points the addresses to your repository.
+# In a repository that is already set up it changes nothing.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write           # to save the change on main
+  issues: write             # to make the label for readers' answers
+
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install --quiet --require-hashes -r requirements.txt
+      - run: python -m cti start "$GITHUB_REPOSITORY" | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: python -m cti check-config
+      - name: Save it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content
+          git commit --quiet --message "Start of this copy"
+          git push --quiet "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:"$GITHUB_REF_NAME"
+          gh api "repos/$GITHUB_REPOSITORY/labels" -f name=feedback -f color=1f5f95 -f description="Answers from readers of the bulletin" > /dev/null 2>&1 || true
+          echo "Next: docs/copy.md, from \"Planning\" on" >> "$GITHUB_STEP_SUMMARY"

@@ -1,6 +1,6 @@
 """What the weekly bulletin is written from: the week's original reports by requirement, the flaws of the products it covers, and what still has to be looked up.
 
-Fixed rules, no AI. The text itself is written by a person or by an AI after docs/bulletin.md. It needs the stored data and nothing else, so it can be made at any time."""
+Fixed rules, no AI. The text itself is written by a person or by an AI after skills/cti-bulletin/references/format.md. It needs the stored data and nothing else, so it can be made at any time."""
 import json
 import re
 from collections import Counter

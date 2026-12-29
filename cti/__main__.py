@@ -9,7 +9,7 @@ from pathlib import Path
 
 import httpx
 
-from . import brief, bulletin, cleanup, deliver, facts, girs, knowledge, landscape, language, material, parse, pipeline, relations, reports, site, sources as catalog, team, topics, ttps
+from . import brief, bulletin, cleanup, deliver, facts, girs, knowledge, landscape, language, material, newcopy, parse, pipeline, relations, reports, site, sources as catalog, team, topics, ttps
 from .content import PLACE
 from .fetch import FetchError, fetch, make_client
 from .sources import load_config
@@ -77,6 +77,10 @@ def publish_brief(store, client, sources, run_id, on_demand=False):
         print(f"Old data was not deleted: {type(err).__name__}")
         state.setdefault("cleaned", pipeline.run_time(run_id).isoformat())
     pipeline.save_state(store, state)
+
+
+def cmd_start(args):
+    print("\n".join(["This copy is yours now:", *(f"- {line}" for line in newcopy.start(args.repo)), "", "Next: docs/copy.md"]))
 
 
 def cmd_material(args):
@@ -350,6 +354,9 @@ def main(argv=None):
     p.add_argument("file", nargs="?", default="material.json")
     p.add_argument("--offline", action="store_true", help="don't read the CVE records")
     p.set_defaults(func=cmd_material, beat=False)
+    p = sub.add_parser("start", help="make a fresh copy your own: takes out the first owner's approvals, settings and bulletins")
+    p.add_argument("repo", help="your repository, such as me/my-copy")
+    p.set_defaults(func=cmd_start, beat=False)
     p = sub.add_parser("check-bulletin", help="look for mistakes in a bulletin before it goes to the site")
     p.add_argument("day", nargs="?", default="", help="such as 2026-12-31; all of them if left out")
     p.set_defaults(func=cmd_bulletin, beat=False)

@@ -2,7 +2,9 @@
 
 *Бекет* was a Cossack watch post on the steppe that lit a fire when raiders came. This one watches public reports on cyberattacks against Ukraine.
 
-Collects 35 public feeds, 3 watched pages and 6 Mastodon accounts, plus CISA KEV and EPSS, twice a day, extracts CVEs, ATT&CK IDs and IOCs with fixed rules, and once a week sends you one brief in English or Ukrainian, built around your intelligence requirements. You can add single reports by hand and follow Mastodon accounts. It also keeps a list of who attacks Ukraine and with what, how those groups are linked, with a source and an Admiralty rating for each link, and a table of CERT-UA's reports. Data you no longer need is deleted by itself. No server, no database, no AI.
+Collects 35 public feeds, 3 watched pages and 6 Mastodon accounts, plus CISA KEV and EPSS, twice a day, and extracts CVEs, ATT&CK IDs and IOCs with fixed rules. Once a week it gathers the material for a short bulletin built around your intelligence requirements; an AI assistant or a person writes it, and a person approves it. It can also write a longer brief by rules alone. You can add single reports by hand and follow Mastodon accounts. It also keeps a list of who attacks Ukraine and with what, how those groups are linked, with a source and an Admiralty rating for each link, and a table of CERT-UA's reports. Data you no longer need is deleted by itself. No server and no database, and the pipeline itself works without AI.
+
+**To make your own copy, go to [docs/copy.md](docs/copy.md).** It takes about an hour.
 
 It has a second purpose: to show how such a pipeline should work. Every list it works by can be read, changed and copied, and the site has pages that explain each step, from requirements to feedback.
 
@@ -38,6 +40,8 @@ Your copy can be public or private. The program finds out by itself:
 | The site | GitHub Pages of the same repo | Needs a second, public repo |
 
 The briefs and lists are the same in both. **Before you make a private copy public,** run Actions > collect > *remove stored texts*, which deletes them from the data and its history, and switch right after that.
+
+**Then run Actions > start my copy** (or `python -m cti start owner/name`). It takes out what the first owner approved, set and published. [docs/copy.md](docs/copy.md) goes through everything else you may want to change.
 
 To update your copy, run `git pull <original address> main`, then push.
 
@@ -286,10 +290,12 @@ The mapping looks for words, so treat it as a draft: it can miss a technique des
 The bulletin on the site is short and written from the originals: what happened, what to do about it, and which exploited flaws to fix. Rules gather the material, an AI assistant or a person writes, and nothing goes out before you approve it.
 
 1. `python -m cti material` collects the week into `material.json`: original reports by requirement, flaws with their fixed versions, NIST SP 800-53 controls for the techniques.
-2. The writer follows [docs/bulletin.md](docs/bulletin.md) and shows you a draft that you can edit.
+2. The writer follows [the form of the bulletin](skills/cti-bulletin/references/format.md) and shows you a draft that you can edit.
 3. After your approval the text goes to `content/bulletins/`, one file for each language. `python -m cti check-bulletin` looks for indicators in the text, news sites cited as sources and other slips.
 
-**As a skill for Claude:** `skills/cti-bulletin/` holds the same way of working for those who don't run the pipeline. The site packs it into a ZIP file together with `docs/bulletin.md` and offers it on the pipeline page, next to links to skills by others. The list is `skills` in `content/method.yaml`.
+**Skills for Claude** are in [skills/](skills/README.md): writing the bulletin, a table of actions for administrators, and setting up a copy. The site offers each as a ZIP file on the pipeline page, next to links to skills by others. The list is `skills` in `content/method.yaml`.
+
+**By a schedule:** [docs/weekly-task.md](docs/weekly-task.md) has the text of a task that makes a draft every week.
 
 **A file in `content/bulletins/` is public** as soon as it is pushed. Keep drafts elsewhere.
 

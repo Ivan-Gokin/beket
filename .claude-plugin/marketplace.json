@@ -1,0 +1,12 @@
+{
+  "name": "beket",
+  "owner": {"name": "Beket"},
+  "description": "Skills of the Beket threat intelligence pipeline",
+  "plugins": [
+    {
+      "name": "cti",
+      "source": "./",
+      "description": "Weekly threat intelligence bulletin, actions for administrators, and setting up your own pipeline"
+    }
+  ]
+}

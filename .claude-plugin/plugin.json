@@ -1,0 +1,7 @@
+{
+  "name": "cti",
+  "description": "Weekly threat intelligence bulletin, actions for administrators, and setting up your own pipeline",
+  "version": "1.0.0",
+  "author": {"name": "Beket"},
+  "license": "MIT"
+}

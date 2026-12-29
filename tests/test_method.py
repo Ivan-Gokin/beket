@@ -1,6 +1,7 @@
 """The pages that show how the programme is built. They come from the files that the program works by, and stay hidden until approved."""
 import csv
 import io
+import json
 import re
 import shutil
 import zipfile
@@ -71,6 +72,30 @@ def test_a_skill_can_be_downloaded(store, folder):  # noqa: F811
     head = yaml.safe_load(text.split("---")[1])
     assert head["name"] == "cti-bulletin" and len(head["description"]) < 1024 and "references/format.md" in text
     assert 'href="../data/cti-bulletin.zip"' in files["en/pipeline.html"] and 'href="data/cti-bulletin.zip"' in files["pipeline.html"] and files["data/cti-bulletin.zip"] == build(store, folder)["data/cti-bulletin.zip"]
+
+
+SKILLS = [p.parent for p in sorted((content.ENGINE / "skills").glob("*/SKILL.md"))]
+
+
+@pytest.mark.parametrize("skill", SKILLS, ids=lambda p: p.name)
+def test_skills_have_one_shape(skill):
+    """skills/README.md describes it."""
+    text = (skill / "SKILL.md").read_text("utf-8")
+    _none, head, body = text.split("---\n", 2)
+    head = yaml.safe_load(head)
+    assert set(head) == {"name", "description"} and head["name"] == skill.name and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", skill.name) and len(skill.name) <= 64
+    assert 200 < len(head["description"]) <= 1024 and "Use it when" in head["description"] and "Українською" in head["description"] and not set("<>") & set(head["description"])
+    assert re.findall(r"(?m)^## (.+)$", body) == ["What you need", "What you deliver", "Steps", "Rules that must hold", "Before you finish"] and len(text.splitlines()) < 500
+    beside = {p.relative_to(skill).as_posix() for p in skill.rglob("*") if p.is_file()} - {"SKILL.md"}
+    assert set(re.findall(r"`(references/[^`]+)`", body)) == beside, "every file beside it is named, and every named file is there"
+    assert re.search(r"(?m)^\| `name` ", (skill.parent / "README.md").read_text("utf-8"))
+
+
+def test_the_skills_on_the_page_are_the_ones_in_the_folder():
+    listed = {s["folder"] for s in method.load(content.CONTENT)["skills"]["list"] if s.get("folder")}
+    assert listed == {p.name for p in SKILLS} and len(SKILLS) >= 3
+    market, plugin = (json.loads((content.ENGINE / ".claude-plugin" / f"{n}.json").read_text("utf-8")) for n in ("marketplace", "plugin"))
+    assert market["plugins"][0]["name"] == plugin["name"] and f"{plugin['name']}@{market['name']}" in (content.ENGINE / "skills" / "README.md").read_text("utf-8")
 
 
 def test_every_source_has_a_name_and_a_page():
