@@ -62,12 +62,13 @@ Who was attacked, how, and what the attacker gets. Two or three sentences.
 
 **Оцінка.** How sure the author is, who confirms it, and what that means for the reader.
 
+- [ ] **Що робити:** ...
 - [ ] **IOC:** [AlienVault OTX](https://otx.alienvault.com/pulse/...).
 - [ ] **Полювання:** ...
 - [ ] **Правила виявлення:** ...
 - [ ] **NIST SP 800-53:** CM-7, SC-7, SI-4.
 
-<details><summary>Як це працює</summary>
+<details><summary>Хід атаки</summary>
 
 1. ...
 
