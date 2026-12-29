@@ -799,6 +799,12 @@ texts:
   feedback-link:
     en: "Leave feedback"
     uk: "Залишити відгук"
+  report-link:
+    en: "Report an error"
+    uk: "Повідомити про помилку"
+  report-ask:
+    en: "Found an error? Tell us in the same place. We mark corrections at the top of the issue."
+    uk: "Знайшли помилку? Напишіть там само. Виправлення позначаємо вгорі випуску."
   feedback-title:
     en: "Was it useful?"
     uk: "Чи було це корисно?"

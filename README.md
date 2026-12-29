@@ -306,6 +306,8 @@ The bulletin on the site is short and written from the originals: what happened,
 
 **Readers can answer.** Under each bulletin stands a link to a short form: what they did, what was missing, what to look into next. The forms are in `.github/ISSUE_TEMPLATE/`; answers come as public issues with the label `feedback`, which you create once under Issues > Labels. To use another form, change `feedback` in `content/method.yaml`.
 
+**Anyone can report an error.** The foot of each page has a link to `report.yml`, with the address of the page filled in. These issues get the label `report`; create it once as well. After a correction, add a line at the top of the issue of the bulletin that says what changed and when.
+
 The program also writes a longer brief by rules alone, without AI. It is described next. If you use only the bulletin, set `draft: none` in `content/my_settings.yaml`: the brief is still saved, but no issue opens for it.
 
 ## Read the brief

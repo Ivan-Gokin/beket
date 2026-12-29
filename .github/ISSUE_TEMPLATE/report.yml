@@ -1,0 +1,40 @@
+name: Помилка на сайті / Something is wrong on the site
+description: Хибна версія, оцінка, посилання чи текст / A wrong version, rating, link or text
+title: "Помилка: "
+labels: [report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Це бачать усі.** Не пишіть про інциденти, системи чи людей своєї організації.
+        **Everyone can see this.** Don't write about incidents, systems or people of your organisation.
+  - type: input
+    id: page
+    attributes:
+      label: Сторінка / Page
+      description: Адресу підставлено автоматично / Filled in automatically
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Що не так / What is wrong
+      options:
+        - Версія продукту чи порада, що робити / Product version or advice
+        - Факт або оцінка у новині / A fact or an assessment in an item
+        - Позначка джерела чи твердження / Rating of a source or a claim
+        - Посилання / Link
+        - Текст або робота сайту / Text or how the site works
+        - Інше / Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Опис / Details
+      description: Що саме неправильно і як має бути / What exactly is wrong and what it should be
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Джерело / Source
+      description: Відкрите посилання, яке це підтверджує (необов'язково) / A public link that supports it (optional)

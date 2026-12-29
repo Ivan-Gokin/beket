@@ -39,6 +39,8 @@ def load(folder):
     flow = data["pipeline"]
     if flow.get("feedback") and (not pair(flow["feedback"], str) or not all(u.startswith("https://") for u in flow["feedback"].values())):
         raise SystemExit("method.yaml: feedback of the pipeline needs an https address in each language")
+    if not str(flow.get("report") or "https://").startswith("https://"):
+        raise SystemExit("method.yaml: report of the pipeline must start with https://")
     for s in flow.get("steps") or [{}]:
         if not isinstance(s, dict) or set(s) != {"name", "phase", "by", "what", "without", "see"} or s["phase"] not in phases or not all(pair(s[k], str) for k in ("name", "what", "without")) or not s["by"] or set(s["by"]) - set(WHO) \
                 or not all(x in (*PAGES, *OTHERS) or (ENGINE / x).is_file() or (folder.parent / x).is_file() for x in s["see"]) or any(set(re.findall(r"{(\w+)}", t)) - MARKS for t in s["what"].values()):

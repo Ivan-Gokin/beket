@@ -73,6 +73,9 @@ def test_a_bulletin_on_the_site(full, issued):  # noqa: F811
     assert front.index("<h1>Weekly bulletin") < front.index("<b>Update</b> Acme") < front.index('href="https://vendor.test/letters"') < front.index("Was it useful?") < front.index("Earlier issues") < front.index("class=big") < front.index('id="about"')
     assert front.count("<h1") == 1 and front.count("<div") == front.count("</div>") and 'aria-current="page">Bulletin' in front and front.count('href="brief-2026-12-27.html"') == 1
     assert 'template=feedback-en.yml"' in files["en/brief-2026-12-31.html"] and 'template=feedback-uk.yml"' in files["brief-2026-12-31.html"] and "<description>A made-up group sends made-up letters</description>" in files["en/feed.xml"]
+    files = site.Site(full, topics.load(full), NOW, folder=issued, address="https://me.test/s").files()
+    wrong = lambda name: re.findall(r'href="([^"]*template=report\.yml[^"]*)"', files[name])
+    assert wrong("products.html")[0].endswith("page=https%3A%2F%2Fme.test%2Fs%2Fproducts.html") and wrong("index.html") == wrong("brief-2026-12-31.html") and wrong("en/index.html")[0].endswith("%2Fen%2Fbrief-2026-12-31.html")
     assert any("Acme OS" in files[p] and "Update to 2.1" in files[p] for p in files if p.startswith("en/") and p.endswith(".html") and "brief" not in p)
 
 

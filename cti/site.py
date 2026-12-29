@@ -10,7 +10,7 @@ import re
 import shutil
 from datetime import date, datetime
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 import yaml
 
@@ -278,7 +278,7 @@ class Site(guide.Guide, method.Method):
 <main id="main">{'<div class="hot">' if hot else ""}
 {f'<nav class="tabs w" aria-label="{self.t("menu-method" if how in dict(shelf) else "menu-base")}">{tabs}</nav>' if tabs else ""}{body}</main>
 <footer><div class="w"><span>{self.t('public-sources-only')}{f" {self.t('newest-report')}: {self.day(newest)}" if newest else ""}</span>
-<a href="{self.link('index')}#about">{self.t('about')}</a>{archive}{tlp}
+<a href="{self.link('index')}#about">{self.t('about')}</a>{archive}{tlp} {self.report(page)}
 {f'<a href="{up}data/groups.csv">{self.t("groups-csv")}</a><a href="{up}data/links.csv">{self.t("links-csv")}</a><a href="{up}data/landscape.json">JSON</a>' if self.table else ""}<a href="feed.xml">RSS</a></div></footer>
 <script src="{up}heat.js"></script>
 <script src="{up}profile.js"></script>
@@ -466,7 +466,7 @@ class Site(guide.Guide, method.Method):
             title, period = _(title), _(period)
             inside = f'<div class="b">{self.sections(sections)}</div>'
         return f'''<div class="w top"><h1>{title}</h1><div><p>{period}</p><a class="go" href="feed.xml">{self.t("subscribe")}</a></div></div></div>
-<div class="w paper">{inside}{self.ask()}{self.earlier(day)}</div>
+<div class="w paper">{inside}{self.ask(day)}{self.earlier(day)}</div>
 '''
 
     def paper(self, day):
@@ -492,10 +492,19 @@ class Site(guide.Guide, method.Method):
         more = f'<details class="fold"><summary>{self.t("other-briefs")}</summary><ul class="lines">{rest}</ul></details>' if rest else ""
         return f'<section><h2>{self.t("earlier-briefs")}</h2><ul class="earlier">{cards}</ul>{more}</section>' if cards else ""
 
-    def ask(self):
+    def report(self, page):
+        """The way to report an error, with the address of the page filled in. The front page shows the newest bulletin, so it gives the bulletin's own address, which doesn't change."""
+        to = self.method["pipeline"].get("report") if self.method else None
+        page = self.newest() if page == "index" and self.issues else page
+        at = f"{'&' if '?' in to else '?'}page={quote(f'{self.address}/{'en/' if self.lang == 'en' else ''}{self.link(page)}', safe='')}" if to and self.address else ""
+        return f'<a href="{_(to + at)}">{self.t("report-link")}</a>' if to else ""
+
+    def ask(self, day):
         """The invitation to answer, under each bulletin."""
         to = self._goes("feedback") if self.method else None
-        return f'<section class="ask" id="feedback"><h2>{self.t("feedback-title")}</h2><p class="text">{self.t("feedback-ask")}</p><a class="button" href="{to[0]}">{to[1]}</a><p class="s">{self.t("feedback-public")}</p></section>\n' if to else ""
+        wrong = self.report("brief-" + day)
+        wrong = f'<p class="s">{self.t("report-ask")} {wrong}</p>' if wrong else ""
+        return f'<section class="ask" id="feedback"><h2>{self.t("feedback-title")}</h2><p class="text">{self.t("feedback-ask")}</p><a class="button" href="{to[0]}">{to[1]}</a><p class="s">{self.t("feedback-public")}</p>{wrong}</section>\n' if to else ""
 
     def others(self, day):
         rows = "".join(f'<li><a href="{self.link("brief-" + d)}">{self.day(d)}</a></li>' for d in reversed(self.issues) if d != day)
@@ -503,12 +512,12 @@ class Site(guide.Guide, method.Method):
 
     def bulletin_page(self, day):
         title, period, inside = self.paper(day)
-        return self.shell("brief-" + day, self.bulletins[day][self.lang].title, self.top(title, period) + f'<div class="w paper">{inside}{self.ask()}{self.others(day)}</div>\n')
+        return self.shell("brief-" + day, self.bulletins[day][self.lang].title, self.top(title, period) + f'<div class="w paper">{inside}{self.ask(day)}{self.others(day)}</div>\n')
 
     def brief_page(self, day):
         title, sections = self.briefs[day][self.lang]
         body = self.top(self.t('weekly-brief'), _(title.partition(", ")[2] or title)) + '<div class="w b">'
-        return self.shell("brief-" + day, title, body + self.sections(sections) + self.ask() + self.others(day) + "</div>\n")
+        return self.shell("brief-" + day, title, body + self.sections(sections) + self.ask(day) + self.others(day) + "</div>\n")
 
     def sections(self, sections):
         """The text of a brief that the program wrote by rules."""

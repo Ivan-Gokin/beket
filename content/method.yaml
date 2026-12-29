@@ -29,6 +29,7 @@ pipeline:
           uk: "Першим стоїть бюлетень, бо ви тут заради нього. Нижче показано, як він з'являється: за кожним кроком стоять файли, які можна відкрити й скопіювати."}
   repo: "https://github.com/Ivan-Gokin/beket"          # change it in your copy
   feedback: {en: "https://github.com/Ivan-Gokin/beket/issues/new?template=feedback-en.yml", uk: "https://github.com/Ivan-Gokin/beket/issues/new?template=feedback-uk.yml"}         # where readers answer. Any form will do
+  report: "https://github.com/Ivan-Gokin/beket/issues/new?template=report.yml"          # where they report an error: a link at the foot of each page. The address of the page is added to it
   steps:
     - name: {en: "Bulletin", uk: "Бюлетень"}
       phase: release
@@ -39,7 +40,7 @@ pipeline:
     - name: {en: "Readers’ answers", uk: "Відповіді читачів"}
       phase: feedback
       by: [person]
-      what: {en: "Tell us what you did after reading and what was missing. “Nothing” is a useful answer too: next time such an item gets shorter or goes away.", uk: "Напишіть, що ви зробили після прочитаного і чого бракувало. Відповідь «нічого» теж корисна: наступного разу такий матеріал стане коротшим або зникне."}
+      what: {en: "Tell us what you did after reading and what was missing. “Nothing” is a useful answer too: next time such an item gets shorter or goes away. An error can be reported from any page.", uk: "Напишіть, що ви зробили після прочитаного і чого бракувало. Відповідь «нічого» теж корисна: наступного разу такий матеріал стане коротшим або зникне. Про помилку можна повідомити з будь-якої сторінки."}
       without: {en: "Without it the bulletin is written for its author.", uk: "Без цього бюлетень пишуть для його автора."}
       see: [feedback]
     - name: {en: "Weekly check", uk: "Щотижнева перевірка"}

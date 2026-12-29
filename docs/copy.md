@@ -54,7 +54,7 @@ The engine doesn't know any country. A test builds a whole site for an invented 
 
 ## Feedback
 
-A fork has issues switched off: turn them on under Settings > General > Features. The forms are in `.github/ISSUE_TEMPLATE/`. Another form works too, see `feedback` in `content/method.yaml`.
+A fork has issues switched off: turn them on under Settings > General > Features. The forms are in `.github/ISSUE_TEMPLATE/`. Another form works too, see `feedback` and `report` in `content/method.yaml`.
 
 ## Check
 
