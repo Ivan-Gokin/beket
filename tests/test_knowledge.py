@@ -85,7 +85,7 @@ def full(tmp_path):
     store.put(topics.KEY, json.dumps([{"name": "Far Panda", "also": ["TA1"], "country": "CN"}]).encode())
     store.put(knowledge.KEY, json.dumps(knowledge.parse_rules(LIST(RULE("PsExec <script>alert(1)</script>"), RULE("Mail", author="=cmd()")))).encode())
     folder = tmp_path / "content"
-    shutil.copytree(content.CONTENT, folder)
+    shutil.copytree(content.CONTENT, folder, ignore=shutil.ignore_patterns("bulletins"))
     return store, folder
 
 

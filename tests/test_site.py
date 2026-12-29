@@ -35,7 +35,7 @@ Who attacks?
 def folder(tmp_path):
     """The shipped settings, with nothing approved."""
     new = tmp_path / "config"
-    shutil.copytree(girs.CONTENT, new)
+    shutil.copytree(girs.CONTENT, new, ignore=shutil.ignore_patterns("bulletins"))
     for name in ("my_landscape", "my_relations", "my_clusters", "my_site"):
         (new / f"{name}.yaml").write_text("")
     return new

@@ -52,7 +52,7 @@ def test_the_attack_list_covers_our_rules():
 @pytest.fixture
 def made(tmp_path):
     store, folder = LocalStore(tmp_path / "data", True), tmp_path / "content"
-    shutil.copytree(content.CONTENT, folder)
+    shutil.copytree(content.CONTENT, folder, ignore=shutil.ignore_patterns("bulletins"))
     ttps.update(store, [{**row("https://x.example/1", ["UAC-0050"], {"T1566.001": "</script><b>"}), "title": "A <report>"}, row("https://x.example/2", ["Sandworm"], {"T1485": ""})], ATTACK, "2026-05-02")
     (folder / "my_landscape.yaml").write_text("groups:\n  - {name: UAC-0050, reviewed: 2026-12-27}\n", "utf-8")
     return store, folder, lambda **more: site.Site(store, topics.load(store, folder), datetime(2026, 12, 27, tzinfo=timezone.utc), folder=folder, **more).files()

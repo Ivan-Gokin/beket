@@ -123,7 +123,7 @@ def test_a_look_of_your_own(tmp_path):
     from cti.store import LocalStore
     from datetime import datetime, timezone
     folder = tmp_path / "content"
-    shutil.copytree(content.CONTENT, folder, ignore=shutil.ignore_patterns("look"))
+    shutil.copytree(content.CONTENT, folder, ignore=shutil.ignore_patterns("look", "bulletins"))
     build = lambda: site.Site(LocalStore(tmp_path / "data"), topics.load(LocalStore(tmp_path / "data")), datetime(2026, 12, 27, tzinfo=timezone.utc), True, folder).write(tmp_path / "public")
     build()
     page = lambda path: (tmp_path / "public" / path).read_text("utf-8")

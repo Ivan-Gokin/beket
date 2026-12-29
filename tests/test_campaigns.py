@@ -39,7 +39,7 @@ def test_the_page_shows_approved_groups_only(tmp_path):
     import shutil
     from cti import content
     folder, store = tmp_path / "content", LocalStore(tmp_path / "data", True)
-    shutil.copytree(content.CONTENT, folder)
+    shutil.copytree(content.CONTENT, folder, ignore=shutil.ignore_patterns("bulletins"))
     build = lambda: site.Site(store, topics.load(store, folder), datetime(2026, 12, 27, tzinfo=timezone.utc), folder=folder).files()
     assert "campaigns.html" not in build()
     (folder / "my_landscape.yaml").write_text("groups:\n  - {name: GitPower campaign, reviewed: 2026-12-27}\n", "utf-8")

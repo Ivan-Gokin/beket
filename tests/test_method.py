@@ -18,7 +18,7 @@ def build(store, folder):
 
 @pytest.fixture
 def folder(tmp_path):
-    shutil.copytree(content.CONTENT, tmp_path / "content")
+    shutil.copytree(content.CONTENT, tmp_path / "content", ignore=shutil.ignore_patterns("bulletins"))
     (tmp_path / "content" / "my_site.yaml").write_text("")
     return tmp_path / "content"
 
