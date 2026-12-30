@@ -198,7 +198,7 @@ class Method:
 
     def picture(self, file, what, whose, words=""):
         up = "../" if self.lang == "en" else ""
-        return f'<figure class="plate"><img src="{up}{book.FOLDER}/{file}" alt="{_(what)}"{book.size(self.pictures / file)}><figcaption>{f"<b>{_(words)}</b> " if words else ""}<span>{_(whose)}</span></figcaption></figure>\n'
+        return f'<figure class="plate"><img src="{up}{book.FOLDER}/{file}" alt="{_(what)}"{book.size(self.pictures / file)} loading="lazy"><figcaption>{f"<b>{_(words)}</b> " if words else ""}<span>{_(whose)}</span></figcaption></figure>\n'
 
     def cycle(self):
         """The phases in order. A look can put them in a ring."""
@@ -232,7 +232,7 @@ class Method:
         turn += [("next", pages[k + 1])] if k + 1 < len(pages) else []
         if turn:
             body += f'<nav class="w turn-page" aria-label="{self.t("turn")}">' + "".join(f'<a class="{how.replace("back", "prev")}" href="{self.link(p)}"><span class="s">{self.t("turn-" + how)}</span> {name(p)}</a>' for how, p in turn) + "</nav>\n"
-        return self.shell(page, title, body)
+        return self.shell(page, html.unescape(title), body)
 
     # ---------- the parts made from the program's lists ----------
 

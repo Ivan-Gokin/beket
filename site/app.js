@@ -1,6 +1,9 @@
 // Filters. Without this script every page still shows its whole table.
 (() => {
   document.documentElement.classList.remove('nojs');
+  let folded = [];          // paper can't be unfolded, so everything is open while the page is printed
+  addEventListener('beforeprint', () => { folded = [...document.querySelectorAll('details:not([open])')]; folded.forEach((d) => { d.open = true; }); });
+  addEventListener('afterprint', () => { folded.forEach((d) => { d.open = false; }); });
   const $ = (id) => document.getElementById(id), rows = [...document.querySelectorAll('#list tbody tr')], box = $('find');
   if (!rows.length || !box) return;
   const tight = (x) => x.replace(/[\s-]+/g, '');

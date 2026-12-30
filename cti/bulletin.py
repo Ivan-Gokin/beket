@@ -7,6 +7,7 @@ import html
 import re
 from collections import namedtuple
 from datetime import date
+from urllib.parse import urlsplit
 
 from . import language, sources
 from .content import CONTENT, read
@@ -21,6 +22,7 @@ PAGE = re.compile(r"[a-z]+\.html(#[a-z]+)?")
 IOC = re.compile(r"\b(?:\d{1,3}(?:\.|\[\.\])){3}\d{1,3}\b|\b[0-9a-f]{32,}\b", re.I)
 CVE = re.compile(r"CVE-\d{4}-\d{4,}")
 FIXED = re.compile(r"\*\*([^*]*\d{4}):\*\* (.+)")         # what was corrected and when, under the TLP label
+DAY = re.compile(r"(\d{2})\.(\d{2})\.(\d{4})$")
 WHOLE = re.compile(r"(?<![\w./-])(?=[\w.]*[A-Z0-9])[A-Za-z0-9.]+(?:-[A-Za-z0-9.]*[A-Za-z0-9])+(?![\w/-])")       # a version or a number with a hyphen: a line must not end inside
 
 
@@ -139,6 +141,29 @@ def pins(b):
     return out
 
 
+def mentions(b):
+    """[(requirement, title, place on the page, source, address, CVEs)] of all that an issue covers: its news, then the products of its table."""
+    out, need, n, row = [], "", 0, 0
+    for x in b.blocks:
+        n += x[0] in ("h2", "news")
+        if x[0] == "h2":
+            need = (re.match(r"GIR-\d+", x[1]) or [""])[0]
+        elif x[0] == "news":
+            out.append((need, x[1], f"h{n}", x[3], x[2], []))
+        elif x[0] == "table":
+            for r in (r for r in x[2] if len(r) > 2 and any(r[1:])):
+                row += 1
+                name = LINK.match(r[0])
+                out.append((need, name[1] if name else r[0], f"p{row}", urlsplit(name[2]).hostname.removeprefix("www.") if name else "", name[2] if name else "", list(dict.fromkeys(CVE.findall(LINK.sub(r"\1", r[2]))))))
+    return out
+
+
+def fixes(b):
+    """[(day, words before the colon, what changed)] from the lines under the TLP label, the newest first."""
+    found = [m for x in b.blocks if x[0] == "p" and (m := FIXED.fullmatch(x[1])) and DAY.search(m[1])]
+    return sorted((("-".join(reversed(DAY.search(m[1]).groups())), m[1], m[2][0].upper() + m[2][1:]) for m in found), reverse=True)
+
+
 def queue(b):
     """{number of the row: ("first" or "next", the words for it)} for the products that the main actions name, and {name in the actions: number of the row}."""
     rows, order, names = [name[1] if (name := LINK.match(r[0])) else r[0] for r in flaws(b)], {}, {}
@@ -233,6 +258,11 @@ def inline(text, scale=""):
     return re.sub(r"(<a class=cve [^>]*>(?:<span[^>]*>)?[^<]*(?:</span>)?</a>\)) (<span class=\"tag [^<]*</span>)", r'<span class="nb">\1 \2</span>', out)
 
 
+def plain(text):
+    """The words without the markup, for the feed."""
+    return re.sub(r"\*\*|`", "", LINK.sub(r"\1", text))
+
+
 def _plain(text, scale):
     text = WHOLE.sub(r'<span class="nb">\g<0></span>', html.escape(text))
     text = re.sub(r"`([^`]+)`", lambda m: f"<code>{re.sub('<[^>]+>', '', m[1])}</code>", text)
@@ -315,7 +345,9 @@ def render(b, t, scale="", tlp=""):
         if kind == "p" and (m := re.fullmatch(r"\[(TLP:CLEAR)\]\((https://[^()\s]+)\)", x[0])):
             head += f'<a class="tlp" href="{tlp or html.escape(m[2])}">{m[1]}</a>'
         elif kind == "p" and (m := FIXED.fullmatch(x[0])):
-            head += f'<details class="fix"><summary>{html.escape(m[1])}</summary><p>{inline(m[2][0].upper() + m[2][1:], scale)}</p></details>'
+            day, first = DAY.search(m[1]), "<details" not in head          # the newest one is open: it may change what a reader has already done
+            at = f' id="d{"-".join(reversed(day.groups()))}"' if day else ""
+            head += f'<details class="fix"{at}{" open" if first else ""}><summary>{html.escape(m[1])}</summary><p>{inline(m[2][0].upper() + m[2][1:], scale)}</p></details>'
         else:
             head += go([(kind, *x)])
     for x in blocks:

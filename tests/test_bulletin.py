@@ -161,6 +161,26 @@ def test_the_controls_have_names():
     assert {c for found in table["techniques"].values() for c in found} == set(table["names"])
 
 
+def test_the_archive_the_feed_and_the_marks(full, issued):  # noqa: F811
+    note = "**Уточнено 02.01.2027:** acme: видаліть `setup.cgi`.\n\n**Уточнено 01.01.2027:** нова версія.\n\n"
+    text = UK.replace("## This week\n\n- [ ] **Update** Acme < 2.1 & others", f"{note}## This week\n\n- [ ] **Оновити першими:** Acme OS")
+    (issued / "bulletins" / "2026-12-31.uk.md").write_text(text, "utf-8")
+    (issued / "bulletins" / "2026-12-31.en.md").write_text(text.replace("Уточнено", "Corrected on").replace("Оновити першими", "Update first").replace("Вигадана група надсилає вигадані листи", "A made-up group"), "utf-8")
+    (issued / "my_site.yaml").write_text("pages: {pipeline: 2026-12-29}")
+    files = site.Site(full, topics.load(full), NOW, folder=issued).files()
+    archive = files["archive.html"]
+    assert '<a href="brief-2026-12-31.html#p1">Acme OS</a><span class="s">CVE-2026-1234</span>' in archive and ">acme.test</a>" in archive
+    assert re.search(r'<a href="brief-2026-12-31.html#(h\d+)">Вигадана група', archive)[1] == re.search(r'id="(h\d+)"><a href="https://vendor.test/letters"', files["brief-2026-12-31.html"])[1]
+    feed = files["feed.xml"]
+    assert re.findall(r"<guid>[^<]*?([^</]+)</guid>", feed) == ["brief-2026-12-31.html#d2027-01-02", "brief-2026-12-31.html#d2027-01-01", "brief-2026-12-31.html"]
+    assert "<description>Acme: видаліть setup.cgi.</description>" in feed and "<description>Оновити першими: Acme OS. Вигадана" in feed
+    page = files["index.html"]
+    assert page.count('<details class="fix"') == 2 and '<details class="fix" id="d2027-01-02" open>' in page and 'id="d2027-01-01">' in page
+    meaning = "Є публічний код, працездатність не перевірено"
+    assert page.count(meaning) == 1 and files["release.html"].count(meaning) == 1 and 'href="release.html#marks"' in page          # one text in two places
+    assert not any("&amp;#" in f.partition("</title>")[0] for name, f in files.items() if name.endswith(".html"))
+
+
 def test_no_issue_if_the_bulletin_takes_its_place(tmp_path):
     for text, want in (("", True), ("draft: issue", True), ("draft: none", False)):
         (tmp_path / "my_settings.yaml").write_text(text)

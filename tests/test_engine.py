@@ -32,7 +32,7 @@ def test_every_text_is_there_in_both_languages_and_used():
         | {"link " + k for k in relations.KINDS if k != "none"} | {"back " + k for k in relations.KINDS if k != "none" and k not in relations.SAME} | {"name", "language", "site-readme", "for-you-brief", "for-you-campaigns", "stage-in", "stage-after"} \
         | {f"step-{k}" for k in (1, 2, 3, 4)} | {"base-" + p for p in ("names", "tools", "watch", "links", "reports", "techniques")} | {"known-gaps", "known-others", "known-nobody", "known-use"} | {f"letter-{x}" for x in "abcdef"} | {f"number-{x}" for x in "123456"} | {"level-" + x for x in knowledge.LEVELS} | {"cost-" + x for x in knowledge.COSTS}
     used |= {"base-" + p for p in ("book", "foreword", "appendix", "requirements", "products", "collection", "sources", "scales", "tlp")} | {"answer-" + x for x in ("partly", "no")} | {f"turn-{x}" for x in ("back", "again", "next")} | {"theme-light", "theme-dark", "book-tabs"} | {"skill-" + x for x in ("name", "what", "get")} | {f"sources-{g}{x}" for g in method.GROUPS for x in ("", "-note")} | {"products-in", "products-out", "products-in-note", "products-out-note", "req-decision", "req-test", "req-how", "products-how", "sources-how", "coll-how", "marks-more"} | {"by-" + w for w in method.WHO}
-    used |= {"about-foreword", "about-appendix"} | {f"mark-{k}-means" for k in ("kev", "att", "poc")} | {f"how-{k}{x}" for k in ("rules", "person", "tracking") for x in ("", "-title")}
+    used |= {"about-foreword", "about-appendix"} | {f"how-{k}{x}" for k in ("rules", "person", "tracking") for x in ("", "-title")}
     assert used == set(texts), used ^ set(texts)
     same = {"new-ttp", "base-reports", "base-tlp"} & set(texts)
     for key, text in texts.items():

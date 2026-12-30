@@ -77,11 +77,19 @@ class Front:
 
     def legend(self, issue):
         """The marks in one paragraph, where they are first met."""
-        words = {k: f'<span class="tag {k}">{_(bulletin.words().names[k][self.lang])}</span> {self.t(f"mark-{k}-means")}' for k in ("kev", "att", "poc")}
+        said = self.marks()
+        words = " ".join(f'<span class="tag {k}">{_(name)}</span> {said[name]}.' for k, by in bulletin.words().names.items() if (name := by[self.lang]) in said)
         rating = f'<a class="adm" href="{self.place("scales")}">[B2]</a>' if self.place("scales") else '<b class="adm">[B2]</b>'
         whole = f'#{issue["key"]}' if issue["key"] else self.place("marks")
         more = f' <a href="{whole}">{self.t("marks-more")}</a>' if whole else ""
-        return f'<p class="marks-key"><b>{self.t("marks")}</b> {rating} {self.t("mark-rating-means")} {words["kev"]} {words["att"]} {words["poc"]} {self.t("mark-gir-means")}{more}</p>\n'
+        return f'<p class="marks-key"><b>{self.t("marks")}</b> {rating} {self.t("mark-rating-means")} {words} {self.t("mark-gir-means")}{more}</p>\n'
+
+    def marks(self):
+        """{mark: what it means} from the table of marks in the book, so that the words stand in one place only."""
+        if not self.place("marks"):
+            return {}
+        section = next(s for s in self.book[self.at["marks"][0]][self.lang].sections if s.id == "marks")
+        return {r[0].strip("*"): self.words_of(r[1]).rstrip(".") for kind, *x in section.items if kind == "table" for r in x[1]}
 
     def opening(self, day, issue, front):
         """The first sheet: the label, the corrections, the main points and the contents."""

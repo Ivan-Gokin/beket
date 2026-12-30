@@ -276,7 +276,7 @@ class Site(guide.Guide, method.Method, front.Front):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>{_(title)}{" · " + site if page != "index" else ""}</title>
+<title>{_(title) if page != "index" else f"{site} - {self.t('site-title')}"}{" · " + site if page != "index" else ""}</title>
 <meta name="description" content="{self.t('description')}">
 {icon}
 {alternate}{head}<script src="{up}theme.js"></script>
@@ -477,7 +477,16 @@ class Site(guide.Guide, method.Method, front.Front):
         return body
 
     def archive(self):
-        rows = "".join(f'<tr{self.tags(u)}><td data-l="{self.t('published')}">{self.day(d)}</td><th scope="row"><a href="{_url(u)}">{_(self.title(t, u))}</a></th><td data-l="{self.t('source')}">{_(self.by(s))}</td><td data-l="GIR">{_(g)}</td></tr>\n' for d, s, t, u, g in self.covered)
+        """News and products of every bulletin, each with a link to its place in the issue, and the reports behind the rest of the site."""
+        line = lambda day, title, source, gir, tags="": f'<tr{tags}><td data-l="{self.t("published")}">{day}</td><th scope="row">{title}</th><td data-l="{self.t("source")}">{source}</td><td data-l="GIR">{_(gir)}</td></tr>\n'
+        out, ours = [], set()
+        for d, pair in self.bulletins.items():
+            for need, title, at, source, url, cves in bulletin.mentions(pair[self.lang]):
+                ours.add(url)
+                more = f'<span class="s">{", ".join(cves)}</span>' if cves else ""
+                out.append((d, line(self.day(d), f'<a href="{self.link(f"brief-{d}#{at}")}">{_(title)}</a>{more}', f'<a href="{_url(url)}">{_(source)}</a>' if url else "", need, self.tags(url))))
+        out += [(d, line(self.day(d), f'<a href="{_url(u)}">{_(self.title(t, u))}</a>', _(self.by(s)), g, self.tags(u))) for d, s, t, u, g in self.covered if u not in ours]
+        rows = "".join(row for _d, row in sorted(out, key=lambda x: x[0], reverse=True))
         body = self.top(self.t('archive-title'), self.t('archive-intro'))
         body += f'''<section class="w">{self._search(self.t('archive-find'), self.example("archive"), self.t('n-of-all'))}<table class="t" id="list"><thead><tr><th scope="col" style="width:12%">{self.t('published')}</th><th scope="col" style="width:55%">{self.t('report')}</th><th scope="col">{self.t('source')}</th><th scope="col" style="width:9%">GIR</th></tr></thead><tbody>
 {rows}</tbody></table><p id="none" hidden>{self.t('nothing-here-matches')}</p></section>
@@ -487,7 +496,16 @@ class Site(guide.Guide, method.Method, front.Front):
     def feed(self):
         """The approved briefs as RSS."""
         base = f"{self.address}/{'en/' if self.lang == 'en' else ''}"
-        items = "".join(f"<item><title>{_(self.bulletins[d][self.lang].title if d in self.bulletins else self.briefs[d][self.lang][0])}</title><link>{_(base)}brief-{d}.html</link><guid>{_(base)}brief-{d}.html</guid><description>{_("; ".join(self.headlines(d)))}</description><pubDate>{datetime.fromisoformat(d):%a, %d %b %Y} 06:00:00 GMT</pubDate></item>\n" for d in self.issues[:-21:-1])
+        item = lambda title, page, text, day: f"<item><title>{_(title)}</title><link>{_(base)}{page}</link><guid>{_(base)}{page}</guid><description>{_(text)}</description><pubDate>{datetime.fromisoformat(day):%a, %d %b %Y} 06:00:00 GMT</pubDate></item>\n"
+        items = ""
+        for d in self.issues[:-21:-1]:
+            paper = self.bulletins[d][self.lang] if d in self.bulletins else None
+            for day, title, text in bulletin.fixes(paper) if paper else ():         # a correction is news for those who have already read the issue
+                items += item(title, f"brief-{d}.html#d{day}", bulletin.plain(text), day)
+            order, names = bulletin.queue(paper) if paper else ({}, {})
+            urgent = [name for name, k in names.items() if order[k][0] == "first"]
+            lead = [f"{order[names[urgent[0]]][1]}: {', '.join(urgent)}"] if urgent else []
+            items += item(paper.title if paper else self.briefs[d][self.lang][0], f"brief-{d}.html", ". ".join([*lead, *self.headlines(d)]), d)
         return f'<?xml version="1.0" encoding="utf-8"?>\n<rss version="2.0"><channel><title>{_(self.set["name"][self.lang])}</title><link>{_(base)}</link><description>{self.t('weekly-briefs')}</description><language>{self.lang}</language>\n{items}</channel></rss>\n'
 
     def files(self):

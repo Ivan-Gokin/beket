@@ -25,7 +25,7 @@ CTI_LOCAL_DIR=/tmp/data python -m cti material material.json
 
 **Readers' answers** are issues with the label `feedback` in the repo: `gh issue list --label feedback --state open`, or the public address `https://api.github.com/repos/<you>/<repo>/issues?labels=feedback&state=open`. Tell the person in a few lines what readers used, what they missed and which question they ask. If the answers point to a new requirement or product, suggest the change. Don't make it yourself.
 
-**Reported errors** are open issues with the label `report`. Check each against the original and tell the person what you found. When a published bulletin is corrected, a line under its TLP label says what changed and when, in both languages: `**Уточнено 29.12.2026:** ...`.
+**Reported errors** are open issues with the label `report`. Check each against the original and tell the person what you found. When a published bulletin is corrected, a line under its TLP label says what changed and when, in both languages: `**Уточнено 29.12.2026:** ...`. Write it as what to do now for someone who has already acted on the issue, and name every changed action, version, hunting hint, mark and control. The newest line stands unfolded on the page and goes to subscribers by RSS.
 
 **The check list** is the newest `brief/*.check.md` in the data: silent sources, requirements without reports, names to check. Pass on what needs a decision.
 
@@ -51,8 +51,11 @@ Short is the point: a reader should be able to act after two minutes. Leave the 
 
 ## Головне цього тижня
 
-- [ ] **Оновити першими й перевірити, чи не зламали раніше**, бо їх уже атакують: SonicWall SMA1000, ...
+Two or three sentences: what is new about Ukraine this week, how sure we are, and whether the flaws in the table were used here.
+
+- [ ] **Оновити першими й перевірити, чи не зламали раніше**, бо їх уже атакують: SonicWall SMA1000, ...; [як перевірити](planning.html#hacked).
 - [ ] **Оновити далі:** iOS, ...
+- [ ] **What else to do.** Це проти ZR Agent [B2].
 
 ## GIR-1. Атаки на Україну
 
@@ -87,7 +90,7 @@ Who was attacked, how, and what the attacker gets. Two or three sentences.
 | Продукт | Що зробити | Вразливості |
 | --- | --- | --- |
 | **Мережеві пристрої** | | |
-| [SonicWall SMA1000](https://notice-of-the-vendor) [B1] | **Оновити** до 12.4.3. **До оновлення:** закрити SSH | Обхід автентифікації ([CVE-2026-152654](https://www.cve.org/CVERecord?id=CVE-2026-152654)) **Атакують**; повідомляє вендор |
+| [SonicWall SMA1000](https://notice-of-the-vendor) [B2] | **Оновити** до 12.4.3. **До оновлення:** закрити SSH. **Перевірити:** ознаки зламу є в бюлетені вендора | Обхід автентифікації ([CVE-2026-152654](https://www.cve.org/CVERecord?id=CVE-2026-152654)) **Атакують**; повідомляє вендор |
 | **Операційні системи** | | |
 | [Apple iOS, iPadOS](https://notice-of-the-vendor) [B1] | **Оновити** до 27.3.1 | Виконання коду через SQLite ([CVE-2026-145459](https://www.cve.org/CVERecord?id=CVE-2026-145459), **KEV**) |
 | **Цього тижня немає:** СУБД, поштові сервери, ... | | |
@@ -105,7 +108,7 @@ Who was attacked, how, and what the attacker gets. Two or three sentences.
 - **Above the table** say what gets into it, and which of the flaws were used against Ukraine, or that the sources don't say.
 - **Every product and system you name as affected** needs a source that says so. If the flaw is in a component, tell those who run it without the product in the row.
 - **Versions** come from the vendor's notice, not from the news. The CVE record is a second look. If there is no fix, say what to do until then.
-- **The mark** is the rating of the source and of the statement. The letter comes from `content/sources.yaml`; a source that isn't there is F. The number is 1 only if someone independent confirmed it, and then that source is named or the row has KEV. 2: nothing else confirms it, but it fits what is known. 3: it fits only in part, or rests on one little-known source. The author's own tone doesn't count. By a heading the number covers the event, in the table the flaw and the attacks.
+- **The mark** is the rating of the source and of the statement. The letter comes from `content/sources.yaml`; a source that isn't there is F. The number is 1 only if someone independent confirmed it, and then that source is named or the row has KEV. 2: nothing else confirms it, but it fits what is known. 3: it fits only in part; say in the assessment what doesn't. The full definitions are under `scales` in `content/method.yaml`. A little-known source changes the letter, not the number. The author's own tone doesn't count. By a heading the number covers the event, in the table the flaw and the attacks.
 - **Indicators never stand in the text.** Link to the pulse of AlienVault's own account on OTX. If there is none, link to the report. Compare the two: if the pulse lacks something important, such as C2 addresses, say it is only in the report.
 - **If a report doesn't say something, say so in words:** "у звіті не сказано, як архів потрапляє до жертви". No square brackets except the marks.
 - **Hunting** must follow from the report. If you add a query of your own, say that it is yours and hasn't been tested.

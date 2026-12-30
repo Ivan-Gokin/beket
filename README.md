@@ -2,7 +2,7 @@
 
 *Бекет* was a Cossack watch post on the steppe that lit a fire when raiders came. This one watches public reports on cyberattacks against Ukraine.
 
-Collects 34 public feeds, 3 watched pages and one Mastodon account, plus CISA KEV and EPSS, twice a day, and extracts CVEs, ATT&CK IDs and IOCs with fixed rules. Once a week it gathers the material for a short bulletin built around your intelligence requirements; an AI assistant or a person writes it, and a person approves it. It can also write a longer brief by rules alone. You can add single reports by hand and follow Mastodon accounts. It also keeps a list of who attacks Ukraine and with what, how those groups are linked, with a source and an Admiralty rating for each link, and a table of CERT-UA's reports. Data you no longer need is deleted by itself. No server and no database, and the pipeline itself works without AI.
+Reads the public sources in [`content/sources.yaml`](content/sources.yaml), CISA KEV and EPSS twice a day, and extracts CVEs, ATT&CK IDs and IOCs with fixed rules. Once a week it gathers the material for a short bulletin built around your intelligence requirements; an AI assistant or a person writes it, and a person approves it. It can also write a longer brief by rules alone. You can add single reports by hand and follow Mastodon accounts. It also keeps a list of who attacks Ukraine and with what, how those groups are linked, with a source and an Admiralty rating for each link, and a table of CERT-UA's reports. Data you no longer need is deleted by itself. No server and no database, and the pipeline itself works without AI.
 
 **To make your own copy, go to [docs/copy.md](docs/copy.md).** It takes about an hour.
 
@@ -211,7 +211,7 @@ New groups and new tools appear in the weekly brief under GIR-1.
 
 ### Which vulnerabilities count
 
-`content/products.yaml` lists the products we watch, by category: mail servers and webmail; firewalls, VPN and routers; operating systems and phones; everyday programs such as WinRAR; websites and their components; remote support; virtualisation with backup and file servers; office telephony; and shared online services such as Microsoft 365, Entra ID and GitHub. GIR-3 counts a flaw only if its title names one of them.
+`content/products.yaml` lists the products we watch, by category. GIR-3 counts a flaw only if its title names one of them.
 
 - **Nothing is hidden.** The brief names exploited flaws in other products in one line, and counts the other reports. The items table keeps them all.
 - **Attacks through shared services have their own question,** EEI-2.4: stolen tokens, taken over accounts and abused apps rarely come with a patch, so GIR-3 would miss them.
@@ -375,7 +375,7 @@ The program can write a public site in Ukrainian and English: who attacks Ukrain
 
 **The newest bulletin is the front page**, whole, with the three before it and their headlines below, and "About the project" at the end. The same list goes out as RSS. The method is a book that follows the intelligence cycle, a chapter for each phase; its texts are in `content/book/`. The addresses of the pages that were there before it lead to the right chapter.
 
-Below the bulletin the site starts from the reader, in four steps:
+**Parts of the site appear only after you approve them,** see the table below. A new copy shows the bulletin, and the book if you approve it. Once you approve groups, the site also starts from the reader, below the bulletin, in four steps:
 
 1. **Who you are:** the field, and what the organisation runs.
 2. **Who attacks you:** groups that reports tie to that field, then those that attack anyone.
