@@ -247,6 +247,7 @@ Word rules miss what a report says in unusual words, and take advice or a tool's
 
 - **It replaces the rules for that report.** A report that isn't in the file still goes through `content/ttps.yaml`.
 - **Read so far:** CERT-UA's reports on attacks from January 2022 to September 2026. AI read them, and nobody has checked them yet. The words next to a technique are a short retelling, not a quotation.
+- **Read through a machine extract, not line by line:** 11 vendor reports, ESET's half-year review and five of the state's older reviews. They are marked "read through an extract". If a report covers several groups, what it says stands under each group's name.
 - **To correct an entry,** copy it to `content/my_readings.yaml`.
 
 **When a group was last active** stands in `content/activity.yaml`, by the month tables in the state's half-year reports. The date of the last report isn't enough: a group can go on attacking for years after anyone last wrote about it. These months were read by eye from coloured tables, so one may be off by a month. They go into `facts.json`; the lists here still show the last report.
@@ -442,7 +443,7 @@ With your own domain, enter it under Settings > Pages and add the variable `SITE
 | `activity` | The last month a cluster was active, by the state's half-year reports, also for clusters that no report covers | A cluster number |
 
 - **Facts only.** It has no advice, no risk ratings, no controls and no report texts. What to conclude is up to the project that reads it.
-- **An empty `reviewed` means that no person has checked the group yet.** A technique is marked with where it comes from: "found by words" by the word rules, "stated" if the report gives its number, "read in full" if the whole report was read, and "read in full, the tool can do it" if the report only says what the malware is able to do.
+- **An empty `reviewed` means that no person has checked the group yet.** A technique is marked with where it comes from: "found by words" by the word rules, "stated" if the report gives its number, "read in full" if the whole report was read, and "read in full, the tool can do it" if the report only says what the malware is able to do. "Read through an extract" means the same, but the text was read through a machine extract.
 - **Keep a copy** in your project and update it by a reviewed change, so a mistake here never breaks your site.
 - `schema` goes up if a field changes its meaning or disappears. New fields can appear without that.
 

@@ -7,6 +7,7 @@ from . import clusters
 from .content import CONTENT, PLACE
 
 READ, ABLE = "read in full", "read in full, the tool can do it"
+EXTRACT, EXTRACT_ABLE = "read through an extract", "read through an extract, the tool can do it"
 
 
 def _open(name, folder):
@@ -21,30 +22,41 @@ def _open(name, folder):
     return data.get("reports") or {}
 
 
+def _parts(name, url, r, sectors):
+    parts = [r.get(k) or {} for k in ("victims", "did", "can")] if isinstance(r, dict) and not set(r) - {"victims", "did", "can"} else []
+    if not parts or not all(isinstance(p, dict) and all(isinstance(w, str) and w.strip() for w in p.values()) for p in parts):
+        raise SystemExit(f"{name}: a report needs victims, did and can as lists of key and words: {url}")
+    victims, did, can = parts
+    if unknown := set(victims) - set(sectors):
+        raise SystemExit(f"{name}: {url} names {', '.join(sorted(map(str, unknown)))}, which is not under sectors")
+    if both := set(did) & set(can):
+        raise SystemExit(f"{name}: {url} has {', '.join(sorted(both))} both as done and as possible")
+    return {"victims": victims, "did": did, "can": can}
+
+
 def load(sectors, folder=CONTENT):
-    """{address: {victims, did, can}}. An entry in my_readings.yaml replaces the shared one."""
+    """{address: {group: {victims, did, can, extract}}}. The group is "" if the report is about one. An entry in my_readings.yaml replaces the shared one."""
     out = {}
     for name in ("readings.yaml", "my_readings.yaml"):
         for url, r in _open(name, folder).items():
-            parts = [r.get(k) or {} for k in ("victims", "did", "can")] if isinstance(r, dict) and not set(r) - {"victims", "did", "can"} else []
-            if not str(url).startswith("https://") or not parts or not all(isinstance(p, dict) and all(isinstance(w, str) and w.strip() for w in p.values()) for p in parts):
-                raise SystemExit(f"{name}: a report needs its https address, and victims, did and can as lists of key and words: {url}")
-            victims, did, can = parts
-            if unknown := set(victims) - set(sectors):
-                raise SystemExit(f"{name}: {url} names {', '.join(sorted(map(str, unknown)))}, which is not under sectors")
-            if both := set(did) & set(can):
-                raise SystemExit(f"{name}: {url} has {', '.join(sorted(both))} both as done and as possible")
-            out[url] = {"victims": victims, "did": did, "can": can}
+            if not str(url).startswith("https://") or not isinstance(r, dict) or not isinstance(extract := r.get("extract", False), bool):
+                raise SystemExit(f"{name}: a report needs its https address, and extract is true or false: {url}")
+            r = {k: v for k, v in r.items() if k != "extract"}
+            if "groups" in r and (set(r) != {"groups"} or not isinstance(r["groups"], dict) or not r["groups"]):
+                raise SystemExit(f"{name}: if a report has groups, everything else it says stands under them: {url}")
+            out[url] = {str(g): {**_parts(name, url, x, sectors), "extract": extract} for g, x in (r.get("groups") or {"": r}).items()}
     return out
 
 
 def apply(row, known):
     """A report's row with what was read in it. What a person wrote about victims in landscape.yaml stays."""
-    r = known.get(row["url"])
+    found = known.get(row["url"]) or {}
+    r = found.get("") or next((found[g] for g in row.get("groups") or [] if g in found), None)
     if not r:
         return row
     by_hand = {k: "" for k, words in (row.get("victims") or {}).items() if not words}
-    return {**row, "ttps": {**r["did"], **r["can"]}, "how": {**dict.fromkeys(r["did"], READ), **dict.fromkeys(r["can"], ABLE)}, "victims": {**by_hand, **{k: w for k, w in r["victims"].items() if k != "any"}}}
+    did, can = (EXTRACT, EXTRACT_ABLE) if r["extract"] else (READ, ABLE)
+    return {**row, "ttps": {**r["did"], **r["can"]}, "how": {**dict.fromkeys(r["did"], did), **dict.fromkeys(r["can"], can)}, "victims": {**by_hand, **{k: w for k, w in r["victims"].items() if k != "any"}}}
 
 
 def activity(folder=CONTENT):
