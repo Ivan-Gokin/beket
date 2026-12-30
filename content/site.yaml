@@ -784,6 +784,9 @@ texts:
   heat-read:
     en: "(from reading the whole report)"
     uk: "(за повним текстом звіту)"
+  heat-extract:
+    en: "(from a machine extract of the report)"
+    uk: "(за машинним витягом зі звіту)"
   heat-can:
     en: "(the program can do it; the report doesn’t say it was done)"
     uk: "(програма це вміє, але чи робили, у звіті не сказано)"

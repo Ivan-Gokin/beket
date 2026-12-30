@@ -49,6 +49,9 @@ groups:
   - {name: UAC-0200, aim: targeted, goal: information, hits: [state, defence, arms], ways: [messenger], path: "Signal message, often from the hacked account of someone you know, with an archive about drones or jamming"}
   - {name: UAC-0219, aim: targeted, goal: information, hits: [state, critical], ways: [mail_link, files], path: "Email from a hacked account with a link to a file-sharing site; a script then steals files"}
   - {name: UAC-0226, aim: targeted, goal: information, hits: [defence, justice, local], ways: [mail_file, old_app, macro], path: "Password-protected archive that exploits an old WinRAR; before that, Excel files with macros"}
+  - {name: UAC-0227, aim: targeted, goal: information, hits: [local, critical, defence], ways: [mail_file, fake_check], path: "Email with an SVG picture or a request to run a command; then steals passwords"}
+  - {name: UAC-0218, aim: targeted, goal: information, hits: [defence], ways: [mail_link, files], path: "Email with a link to an archive on a file-sharing site; a script then steals files in one pass"}
+  - {name: UAC-0188, aim: targeted, goal: money, hits: [finance], ways: [mail_link, remote_tool], path: "Email with a link to a file that installs a real remote access program"}
   - {name: UAC-0239, aim: targeted, goal: information, hits: [defence, local], ways: [mail_file, files], path: "Email in the name of the Security Service with an archive or a virtual disk file; then steals files"}
   - {name: UAC-0241, aim: targeted, goal: information, hits: [education, state, local], ways: [mail_file], path: "Email from a hacked account with an archive; a shortcut inside starts the attack"}
   - {name: UAC-0245, aim: targeted, goal: information, hits: [defence], ways: [messenger, macro], path: "Archive with a malicious Excel add-in, sent over Signal"}
@@ -77,7 +80,7 @@ groups:
   - {name: UAC-0063, service: "Close to APT28", sure: medium, aim: targeted, goal: information}
   - {name: SaintBear, service: GRU unit 29155, sure: medium, aim: targeted, goal: "sabotage, information"}
   - {name: UAC-0215, service: "Close to APT29", sure: medium, aim: mass, goal: information}
-  - {name: InvisiMole, service: "Russia, service unknown", sure: medium, aim: targeted, goal: information}
+  - {name: InvisiMole, service: "Russia, service unknown", sure: medium, aim: targeted, goal: information, hits: [state], ways: [mail_file, supplier], path: "Email with an archive where a shortcut starts the attack; also infected Windows images on torrent sites"}
   - {name: Winter Vivern, service: "Russia, service unknown", sure: low, aim: targeted, goal: information}
   - {name: UAC-0184, service: "Russia-aligned, service unknown", by: "IBM X-Force, about Hive0156, which strongly overlaps with it", url: "https://www.ibm.com/think/x-force/hive0156-continues-remcos-campaigns-against-ukraine", aim: targeted, goal: information, hits: [defence], ways: [messenger, talk], path: "Chat over Signal or Viber under a dating or military pretext, then an archive; then controls the computer"}
   - {name: UAC-0185, service: "Russia, service unknown", sure: medium, aim: targeted, goal: information}
@@ -85,8 +88,8 @@ groups:
   - {name: RomCom, service: "Crime and espionage", sure: medium, aim: targeted, goal: "money, information"}
   - {name: UAC-0098, service: Former Conti members, sure: medium, aim: targeted, goal: money}
   - {name: Scarab, service: Probably China, sure: medium, aim: targeted, goal: information}
-  - {name: UAC-0149, aim: targeted, goal: information}
-  - {name: UAC-0180, aim: targeted, goal: information}
+  - {name: UAC-0149, aim: targeted, goal: information, hits: [defence], ways: [messenger, macro, old_app], path: "Signal message with a table or an archive; a macro or an old WinRAR then opens a backdoor"}
+  - {name: UAC-0180, aim: targeted, goal: information, hits: [defence, arms], ways: [mail_file, remote_tool], path: "Email with an archive; a link inside its PDF installs a real remote access program"}
   - {name: UAC-0027, aim: mass, goal: money}
   - {name: UAC-0041, aim: mass}
 
@@ -195,3 +198,21 @@ reports:
   - {date: 2026-01-05, source: "360, through The Hacker News", groups: [UAC-0184], tools: [Remcos, Hijack Loader], url: "https://thehackernews.com/2026/01/russia-aligned-hackers-abuse-viber-to.html"}
   - {date: 2025-02-05, source: "CloudSEK", groups: [UAC-0006], tools: [SmokeLoader], title: "SmokeLoader against customers of PrivatBank", url: "https://cloudsek.com/blog/getsmoked-uac-0006-returns-with-smokeloader-targeting-ukraines-largest-state-owned-bank"}
   - {date: 2024-12-11, source: "Microsoft on Secret Blizzard", groups: [Turla], tools: [Tavdig, Kazuar], url: "https://www.microsoft.com/en-us/security/blog/2024/12/11/frequent-freeloader-part-ii-russian-actor-secret-blizzard-using-tools-of-other-groups-to-attack-ukraine/"}
+  # The state's older reviews. They carry no date of their own, so the date here is the last day of the period they cover.
+  - {date: 2025-06-30, source: "SSSCIP review, first half of 2025", groups: [UAC-0218], url: "https://cip.gov.ua/services/cm/api/attachment/download?id=71277"}
+  - {date: 2025-06-30, source: "SSSCIP review, first half of 2025", groups: [UAC-0227], url: "https://cip.gov.ua/services/cm/api/attachment/download?id=71277"}
+  - {date: 2025-06-30, source: "SSSCIP review, first half of 2025", groups: [UAC-0001], url: "https://cip.gov.ua/services/cm/api/attachment/download?id=71277"}
+  - {date: 2025-06-30, source: "SSSCIP review, first half of 2025", groups: [UAC-0002], url: "https://cip.gov.ua/services/cm/api/attachment/download?id=71277"}
+  - {date: 2025-06-30, source: "SSSCIP review, first half of 2025", groups: [UAC-0010], url: "https://cip.gov.ua/services/cm/api/attachment/download?id=71277"}
+  - {date: 2024-12-31, source: "SSSCIP review, second half of 2024", groups: [UAC-0001], url: "https://cip.gov.ua/services/cm/api/attachment/download?id=68768"}
+  - {date: 2024-06-30, source: "SSSCIP review, first half of 2024", groups: [UAC-0184], url: "https://cip.gov.ua/services/cm/api/attachment/download?id=68770"}
+  - {date: 2024-06-30, source: "SSSCIP review, first half of 2024", groups: [UAC-0006], url: "https://cip.gov.ua/services/cm/api/attachment/download?id=68770"}
+  - {date: 2024-06-30, source: "SSSCIP review, first half of 2024", groups: [UAC-0188], url: "https://cip.gov.ua/services/cm/api/attachment/download?id=68770"}
+  - {date: 2024-06-30, source: "SSSCIP review, first half of 2024", groups: [UAC-0149], url: "https://cip.gov.ua/services/cm/api/attachment/download?id=68770"}
+  - {date: 2024-06-30, source: "SSSCIP review, first half of 2024", groups: [UAC-0180], url: "https://cip.gov.ua/services/cm/api/attachment/download?id=68770"}
+  - {date: 2024-06-30, source: "SSSCIP review, first half of 2024", groups: [UAC-0200], url: "https://cip.gov.ua/services/cm/api/attachment/download?id=68770"}
+  - {date: 2023-06-30, source: "SSSCIP review, first half of 2023", groups: [UAC-0010], url: "https://cip.gov.ua/services/cm/api/attachment/download?id=68774"}
+  - {date: 2023-06-30, source: "SSSCIP review, first half of 2023", groups: [UAC-0082], url: "https://cip.gov.ua/services/cm/api/attachment/download?id=68774"}
+  - {date: 2022-12-31, source: "SSSCIP review, 2022", groups: [UAC-0082], url: "https://cip.gov.ua/services/cm/api/attachment/download?id=68772"}
+  - {date: 2022-12-31, source: "SSSCIP review, 2022", groups: [UAC-0010], url: "https://cip.gov.ua/services/cm/api/attachment/download?id=68772"}
+  - {date: 2022-12-31, source: "SSSCIP review, 2022", groups: [UAC-0035], url: "https://cip.gov.ua/services/cm/api/attachment/download?id=68772"}
