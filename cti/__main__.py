@@ -9,7 +9,7 @@ from pathlib import Path
 
 import httpx
 
-from . import brief, bulletin, cleanup, deliver, facts, girs, knowledge, landscape, language, material, newcopy, parse, pipeline, relations, reports, site, sources as catalog, team, topics, ttps
+from . import brief, bulletin, cleanup, deliver, facts, girs, knowledge, landscape, language, material, newcopy, parse, pipeline, readings, relations, reports, site, sources as catalog, team, topics, ttps
 from .content import PLACE
 from .fetch import FetchError, fetch, make_client
 from .sources import load_config
@@ -203,6 +203,9 @@ def cmd_config(args):
     known = ttps.Attack().techniques
     if unknown := {t for r in landscape.load_config()[0] for t in r["ttps"]} - set(known):
         raise SystemExit(f"landscape.yaml: {', '.join(sorted(unknown))} is not in attack.yaml")
+    if unknown := {t for r in readings.load(landscape.load_config()[6]).values() for t in (*r["did"], *r["can"])} - set(known):
+        raise SystemExit(f"readings.yaml: {', '.join(sorted(unknown))} is not in attack.yaml")
+    readings.activity()
     print(f"The content is fine: {len(load_config()[0])} sources in use")
 
 

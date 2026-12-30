@@ -12,7 +12,7 @@ from datetime import date, datetime, timedelta
 
 import yaml
 
-from . import clusters, language, sourced
+from . import clusters, language, readings, sourced
 from .content import CONTENT, PLACE, WORDS
 from .knowledge import load_tools
 from .parse import item_id
@@ -89,6 +89,8 @@ class Landscape:
     def __init__(self, rules, folder=CONTENT):
         self.rules = rules
         self.start, self.judged, self.tools, self.hide, self.ranking, self.elsewhere, self.sectors = load_config(folder)
+        self.read_in_full = readings.load(self.sectors, folder)
+        self.activity = readings.activity(folder)
         self.uk = language.load("uk", folder)
         self.clusters = clusters.Clusters(rules, folder)
         self.common = set()         # names that are ordinary words, so they are never looked for in a text
@@ -158,6 +160,7 @@ class Landscape:
             merged[r["id"]] = {**known, "tools": [*known["tools"], *r["tools"]], "ttps": {**(known.get("ttps") or {}), **(r.get("ttps") or {})}, "sectors": r.get("sectors") or [], "victims": {**(r.get("victims") or {}), **(known.get("victims") or {})}} if known else r
         out = []
         for r in sourced.add_to(merged.values(), store) if store else merged.values():
+            r = readings.apply(r, self.read_in_full)
             groups = {name for g in r["groups"] for name in (self.rules.groups_in(g) or {g: 0})}
             groups = [g for g in groups if not self.left_out(g)]
             if groups or not r["groups"]:
