@@ -29,11 +29,10 @@ class Front:
     def _issue(self, day):
         """The text of a bulletin with links to its parts: {head, parts, toc, news, flaws, key}."""
         paper = self.bulletins[day][self.lang]
-        marks, tlp = (self.link("scales"), self.link("scales#tlp")) if "scales" in self.method_shelf() else ("", "")
-        issue = bulletin.render(paper, self.t, marks, tlp)
+        issue = bulletin.render(paper, self.t, self.place("scales"), self.place("tlp"))
         issue["news"] = next((at for at, head, inside in issue["parts"] if any(i.startswith("<h3") for i in inside)), "h1")
         issue["flaws"] = next((at for at, head, inside in issue["parts"] if any(" id=p1>" in i for i in inside)), "h1")
-        issue["key"] = next((at for at, head, _inside in issue["parts"][1:] if 'class="gir"' not in head), "")          # the only section that isn't a requirement explains the marks
+        issue["key"] = next((at for at, head, _inside in issue["parts"][1:] if 'class="gir"' not in head), "")          # an older issue explains the marks itself: it is the only section that isn't a requirement
         return issue
 
     # ---------- the parts of a page ----------
@@ -42,11 +41,11 @@ class Front:
         """The top of the front page: what this is, where to go, the week in numbers and the map."""
         title, period = self.titled(day)
         nb = lambda x: f'<span class="nb">{_(x)}</span>'
-        shelf = self.method_shelf()
+        chapters = self.chapters()
         menu = [("scroll main", "#h1", self.t("main-points"))] if issue else []
         menu += [("scroll", "#earlier", self.t("earlier-briefs"))] if len(self.issues) > 1 else []
-        menu += [("strap", self.link(shelf[0]), self.t("menu-method"))] if shelf else []
-        menu += [("strap", self.link("sources"), self.t("base-sources"))] if "sources" in shelf[1:] else []
+        menu += [("strap", self.link(chapters[0][0]), self.t("menu-method"))] if chapters else []
+        menu += [("strap", self.place("sources"), self.t("base-sources"))] if self.place("sources") else []
         menu = "".join(f'<li><a class="{k}" href="{to}">{t}</a></li>' for k, to, t in menu)
         return f'''<div class="desk"><div class="hello"><h1>{_(title)}</h1><p class="aim">{self.t("front-aim")}</p>
 <p class="per"><a href="{self.link("brief-" + day)}">{self.t("issue", period=nb(period))}</a>. {self.t("published-on")} {nb(self.day(day))}</p>
@@ -79,8 +78,9 @@ class Front:
     def legend(self, issue):
         """The marks in one paragraph, where they are first met."""
         words = {k: f'<span class="tag {k}">{_(bulletin.words().names[k][self.lang])}</span> {self.t(f"mark-{k}-means")}' for k in ("kev", "att", "poc")}
-        rating = f'<a class="adm" href="{self.link("scales")}">[B2]</a>' if "scales" in self.method_shelf() else '<b class="adm">[B2]</b>'
-        more = f' <a href="#{issue["key"]}">{self.t("marks-more")}</a>' if issue["key"] else ""
+        rating = f'<a class="adm" href="{self.place("scales")}">[B2]</a>' if self.place("scales") else '<b class="adm">[B2]</b>'
+        whole = f'#{issue["key"]}' if issue["key"] else self.place("marks")
+        more = f' <a href="{whole}">{self.t("marks-more")}</a>' if whole else ""
         return f'<p class="marks-key"><b>{self.t("marks")}</b> {rating} {self.t("mark-rating-means")} {words["kev"]} {words["att"]} {words["poc"]} {self.t("mark-gir-means")}{more}</p>\n'
 
     def opening(self, day, issue, front):
@@ -142,24 +142,30 @@ class Front:
         """A line above an issue that is no longer the newest."""
         return f'<p class="outdated"><b>{self.t("old-issue", period=_(self.period(day)))}</b> <a href="{self.link("index")}">{self.t("newer-issue")}</a></p>\n' if day != self.issues[-1] else ""
 
+    def asking(self, page):
+        """The words that ask for an answer, with the form and the way to report an error. Nothing without a form."""
+        to = self._goes("feedback") if self.method else None
+        wrong = self.report(page)
+        wrong = f'<p class="s">{self.t("report-ask")} {wrong}</p>' if wrong else ""
+        return f'''<p class="text">{self.t("feedback-ask")}</p>
+<a class="go" href="{to[0]}">{to[1]}</a><p class="s">{self.t("feedback-public")}</p>{wrong}''' if to else ""
+
     def ask(self, day):
         """The invitation to answer, under each issue, and beside it the way to the method."""
-        to = self._goes("feedback") if self.method else None
-        wrong = self.report("brief-" + day)
-        wrong = f'<p class="s">{self.t("report-ask")} {wrong}</p>' if wrong else ""
-        book = f'<a class="tobook" href="{self.link("scales")}"><span>{self.t("base-scales")}</span> <small>{self.t("menu-method")}</small></a>' if "scales" in self.method_shelf() else ""
-        return f'''<div class="last"><section class="card-sheet" id="feedback"><div class="paper"><h2>{self.t("feedback-title")}</h2><p class="text">{self.t("feedback-ask")}</p>
-<a class="go" href="{_url(to[0])}">{to[1]}</a><p class="s">{self.t("feedback-public")}</p>{wrong}</div></section>{book}</div>
-''' if to else ""
+        inside = self.asking("brief-" + day)
+        book = next((f'<a class="tobook" href="{self.place(x)}"><span>{self.t(words)}</span> <small>{self.t("menu-method")}</small></a>' for x, words in (("marks", "marks-more"), ("scales", "base-scales")) if self.place(x)), "")
+        return f'''<div class="last"><section class="card-sheet" id="feedback"><div class="paper"><h2>{self.t("feedback-title")}</h2>{inside}</div></section>{book}</div>
+''' if inside else ""
 
     def spread(self):
         """About the project on the left page, the method on the right one."""
-        shelf = self.method_shelf()
-        how = f' <a href="{self.link("pipeline")}">{self.t("how-pipeline")}</a>' if "pipeline" in shelf else ""
+        chapters = self.chapters()
+        how = f' <a href="{self.link("book")}">{self.t("how-pipeline")}</a>' if self.place("pipeline") else ""
         name = self.set["means"].get(self.lang)
         left = (f"<p>{_(name)}</p>\n" if name else "") + f"<p>{self.t('front-aim')} {self.t('about-text')}{how}</p>\n" + "".join(f"<p><b>{self.t(f'how-{k}-title')}</b> {self.t(f'how-{k}')}</p>\n" for k in ("rules", "person", "tracking"))
-        right = "".join(f'<li><a href="{self.link(p)}">{self.t("base-" + p)}<span>{self.t("about-" + p)}</span></a></li>' for p in shelf)
-        right = f'<div class="right"><h2>{self.t("menu-method")}</h2><ul class="index">{right}</ul></div>' if right else ""
+        about = lambda p: _(self.phases[p]["what"][self.lang]).rstrip(".") if p in self.phases else self.t("about-" + p)
+        right = "".join(f'<li><a href="{self.link(p)}">{name}<span>{about(p)}</span></a></li>' for p, name in chapters if p != "book")
+        right = f'<div class="right"><h2><a href="{self.link(chapters[0][0])}">{self.t("menu-method")}</a></h2><ul class="index">{right}</ul></div>' if right else ""
         return f'<section id="about" class="spread"><div class="left"><h2>{self.t("about")}</h2>{left}</div>{right}</section>\n'
 
     # ---------- pages ----------

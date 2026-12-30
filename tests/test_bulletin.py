@@ -38,7 +38,7 @@ The report doesn't say who sent them.
 
 ## GIR-3. Exploited flaws
 
-The rest is up to you: [how to](products.html#follow).
+The rest is up to you: [how to](planning.html#follow).
 
 | Product | What to do | Flaws |
 | --- | --- | --- |
@@ -62,10 +62,10 @@ def test_a_bulletin_on_the_site(full, issued):  # noqa: F811
     (issued / "my_site.yaml").write_text("pages: {products: 2026-12-29, scales: 2026-12-29}")
     files = site.Site(full, topics.load(full), NOW, folder=issued).files()
     page = files["brief-2026-12-31.html"]
-    assert '<a href="https://vendor.test/letters">Вигадана група надсилає вигадані листи</a>' in page and 'href="scales.html">[B2]</a>' in page
+    assert '<a href="https://vendor.test/letters">Вигадана група надсилає вигадані листи</a>' in page and 'href="analysis.html#scales">[B2]</a>' in page
     assert page.count("<h2 id=") == page.count('<li class="h2">') == 3 and "Acme &lt; 2.1 &amp; others" in page and "<details" in page
     assert re.search(r'<tr class="kind"><th[^>]*colspan="3"><b>Operating systems</b>', page) and "**" not in page
-    assert 'id="follow"' in files["products.html"]
+    assert 'id=follow>' in files["planning.html"]
     assert "https://vendor.test/letters" in files["en/archive.html"] and "Weekly bulletin, 24-31.12.2026" in files["en/feed.xml"]
     (issued / "my_landscape.yaml").write_text("groups: [{name: Turla, reviewed: 2026-12-27}]")
     files = site.Site(full, topics.load(full), NOW, folder=issued).files()
@@ -75,7 +75,7 @@ def test_a_bulletin_on_the_site(full, issued):  # noqa: F811
     assert 'template=feedback-en.yml"' in files["en/brief-2026-12-31.html"] and 'template=feedback-uk.yml"' in files["brief-2026-12-31.html"] and "<description>A made-up group sends made-up letters</description>" in files["en/feed.xml"]
     files = site.Site(full, topics.load(full), NOW, folder=issued, address="https://me.test/s").files()
     wrong = lambda name: re.findall(r'href="([^"]*template=report\.yml[^"]*)"', files[name])
-    assert wrong("products.html")[0].endswith("page=https%3A%2F%2Fme.test%2Fs%2Fproducts.html") and wrong("index.html") == wrong("brief-2026-12-31.html") and wrong("en/index.html")[0].endswith("%2Fen%2Fbrief-2026-12-31.html")
+    assert wrong("planning.html")[0].endswith("page=https%3A%2F%2Fme.test%2Fs%2Fplanning.html") and wrong("index.html") == wrong("brief-2026-12-31.html") and wrong("en/index.html")[0].endswith("%2Fen%2Fbrief-2026-12-31.html")
     assert any("Acme OS" in files[p] and "Update to 2.1" in files[p] for p in files if p.startswith("en/") and p.endswith(".html") and "brief" not in p)
 
 
@@ -159,21 +159,6 @@ def test_what_was_already_said(issued):
 def test_the_controls_have_names():
     table = material.read("nist.yaml")
     assert {c for found in table["techniques"].values() for c in found} == set(table["names"])
-
-
-def test_the_cycle_shows_where_a_page_belongs(full, issued):  # noqa: F811
-    (issued / "my_site.yaml").write_text("pages: {" + ", ".join(f"{p}: 2026-12-29" for p in method.PAGES) + "}")
-    files = site.Site(full, topics.load(full), NOW, folder=issued).files()
-    cycle = yaml.safe_load((issued / "method.yaml").read_text("utf-8"))["cycle"]
-    for name in ("sources", "products", "scales"):
-        strip = files[f"en/{name}.html"].partition('<ol class="cycle">')[2].partition("</ol>")[0]
-        assert strip.count("<li") == len(cycle["phases"]) and strip.count('class=now') == sum(name in p["pages"] for p in cycle["phases"]) and 'href="index.html"' in strip
-    whole = files["en/pipeline.html"]
-    assert [p["key"] for p in cycle["phases"]][:3] == ["release", "feedback", "planning"] and whole.index('id="feedback"') < whole.index('class="aside"') < whole.index('id="planning"')
-    assert whole.count('class="arc"') == len(cycle["phases"]) == whole.count('<section id="')
-    (issued / "my_site.yaml").write_text("pages: {products: 2026-12-29}")
-    alone = site.Site(full, topics.load(full), NOW, folder=issued).files()["en/products.html"]
-    assert "pipeline.html" not in alone and "sources.html" not in alone and "Collection" in alone
 
 
 def test_no_issue_if_the_bulletin_takes_its_place(tmp_path):

@@ -10,7 +10,7 @@ means:                    # a sentence about the name, for "About the project"
 #   plan: 2026-12-27        # the plan in the guide, from measures.yaml
 #   tools: 2026-12-27       # the common tools, from tools.yaml
 #   names: 2026-12-27       # the names of all groups
-#   pipeline: 2026-12-29       # how the programme works, step by step. The words on this page and the five below are in method.yaml
+#   pipeline: 2026-12-29       # the method as a book, with its texts from book/. The five below are parts of its chapters
 #   requirements: 2026-12-29   # the requirements, from girs.yaml
 #   products: 2026-12-29       # the software it watches, from products.yaml
 #   collection: 2026-12-29     # ways to collect: feeds, STIX and TAXII, MISP, TIP

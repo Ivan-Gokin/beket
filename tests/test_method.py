@@ -25,55 +25,62 @@ def folder(tmp_path):
     return tmp_path / "content"
 
 
-def test_each_page_needs_its_own_approval(store, folder):  # noqa: F811
-    hidden = [f"{p}.html" for p in method.PAGES] + [f"data/{p}.csv" for p in method.PAGES]      # not every page has a table
-    files = build(store, folder)
-    assert not set(hidden) & set(files) and "TLP" not in files["index.html"]
-    (folder / "my_site.yaml").write_text("pages: {products: 2026-12-29}")
-    files = build(store, folder)
-    assert set(hidden) & set(files) == {"products.html", "data/products.csv"}
-    assert 'href="products.html"' in files["index.html"] and "requirements.html" not in files["products.html"]
+def approve(folder, *parts):
+    (folder / "my_site.yaml").write_text("pages: {" + ", ".join(f"{p}: 2026-12-29" for p in parts or method.PARTS) + "}")
 
 
-def test_the_pages_show_what_the_program_uses(store, folder):  # noqa: F811
-    (folder / "my_site.yaml").write_text("pages: {" + ", ".join(f"{p}: 2026-12-29" for p in method.PAGES) + "}")
+def test_each_part_needs_its_own_approval(store, folder):  # noqa: F811
+    chapters = ["book", "foreword", "planning", "collecting", "processing", "analysis", "release", "feedback", "appendix"]
+    hidden = {f"{p}.html" for p in (*chapters, *method.PARTS)} | {f"data/{p}.csv" for p in method.PARTS}      # not every part has a table
+    files = build(store, folder)
+    assert not hidden & set(files) and "TLP" not in files["index.html"]
+    approve(folder, "products")
+    files = build(store, folder)
+    assert hidden & set(files) == {"planning.html", "products.html", "data/products.csv"}
+    page = files["en/planning.html"]
+    assert 'href="planning.html"' in files["index.html"] and "<h2>Software we watch</h2>" in page and "id=follow" in page
+    assert not any(x in page for x in ("Requirements make", "id=requirements", "How it is done here", "sources.html", "book.html", "class=\"tabs\""))
+
+
+def test_the_book_shows_what_the_program_uses(store, folder):  # noqa: F811
+    approve(folder)
     (folder / "my_sources.yaml").write_text("- {id: trendmicro, enabled: false}\n- {id: synaptic, grade: B}")
     files = build(store, folder)
-    listed = files["en/sources.html"]
+    listed = files["en/collecting.html"]
     assert "Trend Micro Research" not in listed and "BleepingComputer" not in listed and re.search(r'>Synaptic Security</a></th><td[^>]*><span class="rate">B<', listed)
     rows = list(csv.DictReader(io.StringIO(files["data/sources.csv"].lstrip("\ufeff"))))
     assert len(rows) == len(sources.load_config(folder)[0]) and {r["grade"] for r in rows if r["kind"] == "team"} == {"A"}
+    assert f"reads {len(rows)} public sources" in listed and "{" not in listed.partition('class="flow"')[2].partition("</ol>")[0]
     needs = girs.Requirements(folder)
     for lang, say in (("en/", str), ("", site.language.load("uk", folder))):
-        page = files[lang + "requirements.html"]
+        page = files[lang + "planning.html"]
         assert all(site._(say(p["question"])) in page for g in needs.girs for p in g["parts"])
-    assert "Not in the bulletin" not in files["en/products.html"] and "Forti*" not in files["en/products.html"]
+    assert "Not in the bulletin" not in files["en/planning.html"] and "Forti*" not in files["en/planning.html"]
     kinds = yaml.safe_load((folder / "products.yaml").read_text("utf-8"))
     (folder / "products.yaml").write_text(yaml.safe_dump([{k: v for k, v in c.items() if (c["key"], k) != ("apps", "bulletin")} for c in kinds]))
-    inside, outside = build(store, folder)["en/products.html"].split("<h2>Not in the bulletin</h2>")
+    inside, outside = build(store, folder)["en/planning.html"].split('<h3 class="part">Not in the bulletin</h3>')
     assert [n in inside for n in ("Mail servers", "Office telephony", "Everyday programs")] == [True, True, False] and "Everyday programs" in outside
-    assert 'href="scales.html#tlp">TLP:CLEAR' in files["en/index.html"] and "TLP:AMBER+STRICT" in files["scales.html"]
+    assert 'href="release.html#tlp">TLP:CLEAR' in files["en/index.html"] and "TLP:AMBER+STRICT" in files["release.html"]
 
 
-def test_the_pipeline_counts_and_links(store, folder):  # noqa: F811
-    (folder / "my_site.yaml").write_text("pages: {pipeline: 2026-12-29, sources: 2026-12-29}")
+def test_the_steps_link_to_what_is_there(store, folder):  # noqa: F811
+    approve(folder, "pipeline", "sources")
     files = build(store, folder)
-    page, n = files["en/pipeline.html"], len(sources.load_config(folder)[0])
-    assert f"reads {n} public sources" in page and "{" not in page.partition('class="flow"')[2].partition("</ol>")[0]
-    assert 'href="sources.html"' in page and 'href="requirements.html"' not in page and "/blob/main/content/girs.yaml" in page
-    assert files["en/index.html"].count('href="pipeline.html"') == 3           # the menu, "About the project" and the list of the method
+    assert 'href="collecting.html#sources"' in files["en/collecting.html"] and "#requirements" not in files["en/planning.html"] and "/blob/main/content/girs.yaml" in files["en/planning.html"]
+    assert "Admiralty scale" in files["en/collecting.html"] and "#scales" not in files["en/collecting.html"] + files["en/release.html"]           # words without a link, since the scales aren't approved
+    assert files["en/index.html"].count('href="book.html"') == 3           # the menu, "About the project" and the title of the method
 
 
 def test_a_skill_can_be_downloaded(store, folder):  # noqa: F811
     assert not any(p.endswith(".zip") for p in build(store, folder))
-    (folder / "my_site.yaml").write_text("pages: {pipeline: 2026-12-29}")
+    approve(folder, "pipeline")
     files = build(store, folder)
     with zipfile.ZipFile(io.BytesIO(files["data/cti-bulletin.zip"])) as z:
         assert z.namelist() == ["cti-bulletin/SKILL.md", "cti-bulletin/references/format.md"]
         text = z.read("cti-bulletin/SKILL.md").decode()
     head = yaml.safe_load(text.split("---")[1])
     assert head["name"] == "cti-bulletin" and len(head["description"]) < 1024 and "references/format.md" in text
-    assert 'href="../data/cti-bulletin.zip"' in files["en/pipeline.html"] and 'href="data/cti-bulletin.zip"' in files["pipeline.html"] and files["data/cti-bulletin.zip"] == build(store, folder)["data/cti-bulletin.zip"]
+    assert 'href="../data/cti-bulletin.zip"' in files["en/analysis.html"] and 'href="data/cti-bulletin.zip"' in files["analysis.html"] and files["data/cti-bulletin.zip"] == build(store, folder)["data/cti-bulletin.zip"]
 
 
 SKILLS = [p.parent for p in sorted((content.ENGINE / "skills").glob("*/SKILL.md"))]
@@ -116,12 +123,12 @@ def test_one_publisher_has_one_channel():
 
 def test_a_copy_can_do_without_these_pages(store, folder):  # noqa: F811
     (folder / "method.yaml").unlink()
-    assert "requirements.html" not in site.Site(store, topics.load(store, folder), NOW, True, folder).files()
+    assert not {"requirements.html", "book.html"} & set(site.Site(store, topics.load(store, folder), NOW, True, folder).files())
 
 
 @pytest.mark.parametrize("change", [lambda d: d.pop("sources"), lambda d: d["products"]["title"].pop("uk"), lambda d: d["scales"]["letters"].pop("E"), lambda d: d["requirements"]["how"][0]["en"].pop(),
                                     lambda d: d["scales"]["tlp"].update(ours="TLP:WHITE"), lambda d: d["scales"].pop("tlp"), lambda d: d["pipeline"]["steps"][0].update(see=["content/no.yaml"]), lambda d: d["pipeline"]["steps"][0].update(by=["magic"]), lambda d: d["pipeline"].pop("steps"),
-                                    lambda d: d["collection"]["ways"][0]["uk"].pop(), lambda d: d["collection"]["words"][0].pop("links")])
+                                    lambda d: d["collection"]["ways"][0]["uk"].pop(), lambda d: d["collection"]["words"][0].pop("links"), lambda d: d["products"]["follow"]["steps"][-1]["uk"].pop(), lambda d: d["cycle"]["phases"][0].update(key="book")])
 def test_mistakes_in_method_yaml_are_explained(folder, change):
     data = yaml.safe_load((folder / "method.yaml").read_text("utf-8"))
     change(data)

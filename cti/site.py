@@ -14,7 +14,7 @@ from urllib.parse import quote, urlsplit
 
 import yaml
 
-from . import bulletin, front, girs, guide, knowledge, landscape, language, method, relations, team, ttps
+from . import book, bulletin, front, girs, guide, knowledge, landscape, language, method, relations, team, ttps
 from .content import CONTENT, ENGINE, PLACE, read
 from .guide import _, _cap, _host, _many, _url
 
@@ -23,7 +23,7 @@ BRIEFS = "site/briefs.json"
 RUN = re.compile(r"brief/(\d{8}T\d{6}Z)\.en\.md")
 RUN_ID = re.compile(r"\d{8}T\d{6}Z")
 MOVED = {"uk": "", "en": "en/"}        # where each language lives on the site
-PAGES = ("reports", "older", "names", "tools", "watch", "plan", *method.PAGES)
+PAGES = ("reports", "older", "names", "tools", "watch", "plan", *method.PARTS)
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 AIMS = ("targeted", "mass", "both")
 SUN = '<circle cx="12" cy="12" r="4.2" fill="currentColor"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>'
@@ -240,12 +240,12 @@ class Site(guide.Guide, method.Method, front.Front):
         logo = next((f for f in (f"logo.{self.lang}.svg", "logo.svg") if (self.look / f).is_file()), None)
         return f'<a class="brand" href="{self.link("index")}">' + (f'<img src="{up}look/{logo}" alt="{name}">' if logo else name) + "</a>"
 
-    def shell(self, page, title, body, sheet=True):
-        """The whole page around its body. A page that lays out its own sheets passes sheet=False; others stand on one sheet, or in the book if they belong to a shelf."""
+    def shell(self, page, title, body, sheet=True, head=""):
+        """The whole page around its body. A page that lays out its own sheets passes sheet=False; others stand on one sheet, or in the book if they belong to a shelf. head is for the head of the page."""
         other = "uk" if self.lang == "en" else "en"
         up = "../" if self.lang == "en" else ""
         there = lambda lang: ("../" if self.lang == "en" else "en/") + self.link(page) if lang == other else self.link(page)
-        shelves = [[(p, self.t("base-" + p)) for p in pages] for pages in (self.shelf(), self.method_shelf())]
+        shelves = [[(p, self.t("base-" + p)) for p in self.shelf()], self.chapters()]
         shelf = next((s for s in shelves if page in dict(s)), [])       # the pages that stand next to this one
         base, how = (s[0][0] if s else "" for s in shelves)
         menu = [("index", self.t('weekly-brief'), self.issues), ("start", self.t("menu-start"), self.table), ("campaigns", self.t("campaigns-title"), self.campaigns), ("groups", self.t('threat-landscape'), self.table), (base, self.t("menu-base"), base),
@@ -253,7 +253,7 @@ class Site(guide.Guide, method.Method, front.Front):
         on = lambda p: ' aria-current="page"' if p == page or p == "index" and page.startswith("brief-") or p in (base, how) and p in dict(shelf) else ""
         tabs = "".join(f'<a href="{self.link(p)}"{" aria-current=page" if p == page else ""}>{t}</a>' for p, t in shelf) if len(shelf) > 1 else ""
         if tabs:            # the same links twice: beside the book on a wide screen, folded on a phone. The style shows one of them
-            label = self.t("menu-method" if page in dict(shelves[1]) else "menu-base")
+            label = self.t("book-tabs" if page in dict(shelves[1]) else "menu-base")
             tabs = f'<nav class="tabs" aria-label="{label}"><div>{tabs}</div></nav><details class="tabs-phone"><summary>{label}</summary><nav aria-label="{label}">{tabs}</nav></details>\n'
         if sheet:
             body = f'<div class="book"><div class="in">{tabs}{body}</div></div>\n' if shelf else self.sheet(body)
@@ -266,7 +266,7 @@ class Site(guide.Guide, method.Method, front.Front):
         header = f'''<div class="bar"><header><div class="w">{self.brand()}
 <nav aria-label="{self.t('main-menu')}">{nav}</nav><div class="side"><span class="lang">{lang}</span>{self.switch()}</div></div></header></div>'''
         archive = f' <a href="{self.link("archive")}">{self.t("archive")}</a>' if self.covered else ""
-        tlp = f' <a href="{self.link("scales")}#tlp">{_(self.method["scales"]["tlp"]["ours"])}</a>' if "scales" in self.method_shelf() else ""
+        tlp = f' <a href="{self.place("tlp")}">{_(self.method["scales"]["tlp"]["ours"])}</a>' if self.place("tlp") else ""
         look = f'\n<link rel="stylesheet" href="{up}look/look.css">' if (self.look / "look.css").is_file() else ""
         icon = f'<link rel="icon" href="{up}look/icon.svg">' if (self.look / "icon.svg").is_file() else ICON
         return f'''<!doctype html>
@@ -279,7 +279,7 @@ class Site(guide.Guide, method.Method, front.Front):
 <title>{_(title)}{" · " + site if page != "index" else ""}</title>
 <meta name="description" content="{self.t('description')}">
 {icon}
-{alternate}<script src="{up}theme.js"></script>
+{alternate}{head}<script src="{up}theme.js"></script>
 <link rel="stylesheet" href="{up}style.css">{look}
 <link rel="alternate" type="application/rss+xml" title="{site}" href="feed.xml">
 </head>
@@ -528,6 +528,8 @@ class Site(guide.Guide, method.Method, front.Front):
         shutil.copytree(STATIC, folder, dirs_exist_ok=True)
         if self.look.is_dir():
             shutil.copytree(self.look, folder / "look")
+        if book.WHOLE in self.method_shelf() and self.pictures.is_dir():
+            shutil.copytree(self.pictures, folder / book.FOLDER)
         for path, text in files.items():
             (folder / path).parent.mkdir(parents=True, exist_ok=True)
             (folder / path).write_bytes(text if isinstance(text, bytes) else text.encode("utf-8"))
