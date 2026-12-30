@@ -23,7 +23,7 @@
 - {name: FRwL, also: [From Russia with Love, Z-Team, UAC-0118]}
 - {name: Vermin, also: [UAC-0020]}
 - {name: UAC-0184, also: [Storm-2049, Hive0156]}
-- {name: UAC-0185, also: [UNC4221]}
+- {name: UNC4221, also: [UAC-0185]}
 - {name: UAC-0063, also: [TAG-110]}
 - {name: XakNet, also: [XakNet Team, UAC-0106]}
 - {name: UAC-0100}       # online fraud, says CERT-UA; the MISP list takes it for XakNet

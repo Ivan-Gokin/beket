@@ -13,12 +13,12 @@ families:
   belarus: Belarus
   luhansk: Security bodies in occupied Luhansk
   russia: Russia, service unknown
-  hire: Mercenaries
-  crime: Crime, sometimes with espionage
-  public: Groups that act in public
   china: China
   north_korea: North Korea
   other: Other states
+  hire: Mercenaries
+  crime: Crime, sometimes with espionage
+  public: Groups that act in public
   none: Nobody named
 clusters:
   - {numbers: [UAC-0001, UAC-0028], name: APT28, family: gru, sure: high, seen: "2026-10", tools: [BEARDSHELL, CredoMap, HOOKEDGE, LAMEHUG, MiniDoor, NotDoor, PixyNetLoader, SLIMAGENT], public: [COVENANT], url: "https://cert.gov.ua/article/40102"}
