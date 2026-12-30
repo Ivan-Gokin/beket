@@ -27,7 +27,7 @@ A copy in which the settings are the person's own, the checks pass, the first co
 
 1. Read `docs/copy.md` in the repository in full. It lists what to change, in the order of the intelligence cycle.
 2. **Start the copy:** `python -m cti start <owner>/<repo>`. It removes the approvals, settings and bulletins of the original, because the person hasn't approved any of them.
-3. **Planning:** write the requirements into `content/girs.yaml` and the software into `content/products.yaml`. Each requirement is one question with a decision behind it.
+3. **Planning:** write the requirements and the software into `content/my_girs.yaml`, so that updates of the shared files don't clash with them. Each requirement is one question with a decision behind it.
 4. **Collection:** go through `content/sources.yaml`. Switch off what doesn't serve the requirements, and add sources with `python -m cti add-source`.
 5. **Another country:** change the files that `docs/copy.md` names. Empty the lists about the old country and don't fill them from memory: the pipeline adds to them from reports.
 6. **Check:** `python -m cti check-config`, `python -m cti check-feeds`, then the tests that `docs/copy.md` names.

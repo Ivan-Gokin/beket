@@ -488,9 +488,11 @@ class Site(guide.Guide, method.Method, front.Front):
                 out.append((d, line(self.day(d), f'<a href="{self.link(f"brief-{d}#{at}")}">{_(title)}</a>{more}', f'<a href="{_url(url)}">{_(source)}</a>' if url else "", need, self.tags(url) + f' data-also="{_(also)}"')))
         out += [(d, line(self.day(d), f'<a href="{_url(u)}">{_(self.title(t, u))}</a>', _(self.by(s)), g, self.tags(u))) for d, s, t, u, g in self.covered if u not in ours]
         rows = "".join(row for _d, row in sorted(out, key=lambda x: x[0], reverse=True))
+        to = {k: self.place(k) for k in ("products", "follow")}
+        empty = self.t("not-covered", **to) if all(to.values()) else self.t("nothing-here-matches")
         body = self.top(self.t('archive-title'), self.t('archive-intro'))
         body += f'''<section class="w">{self._search(self.t('archive-find'), self.example("archive"), self.t('n-of-all'))}<table class="t" id="list"><thead><tr><th scope="col" style="width:12%">{self.t('date')}</th><th scope="col" style="width:55%">{self.t('report')}</th><th scope="col">{self.t('source')}</th><th scope="col" style="width:9%">GIR</th></tr></thead><tbody>
-{rows}</tbody></table><p id="none" hidden>{self.t('nothing-here-matches')}</p></section>
+{rows}</tbody></table><p id="none" hidden>{empty}</p></section>
 '''
         return self.shell("archive", self.t('archive'), body)
 

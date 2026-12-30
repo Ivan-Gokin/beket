@@ -207,3 +207,9 @@ def test_no_issue_if_the_bulletin_takes_its_place(tmp_path):
     (tmp_path / "my_settings.yaml").write_text("draft: sometimes")
     with pytest.raises(SystemExit, match="draft"):
         cleanup.wants_issue(tmp_path)
+
+
+def test_a_correction_has_a_line_for_each_product():
+    b = bulletin.parse("# T, 1.1.2027\n\n**Уточнено 01.01.2027:** нова версія. **Acme:** оновіть `anacron-*`. **Other:** нічого.\n\n## Головне\n\nТекст.\n")
+    fixes = bulletin.render(b, lambda key, **_values: key)["fixes"]
+    assert re.findall(r'<span class="line">(.*?)</span>', fixes) == ["Нова версія.", "<b>Acme:</b> оновіть <code>anacron-*</code>.", "<b>Other:</b> нічого."]

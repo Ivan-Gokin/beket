@@ -322,7 +322,7 @@ def _item(text, scale):
 
 
 def _steps(cell, scale=""):
-    """What to do about a product: each step that begins with a bold word gets a line of its own."""
+    """What to do about a product, or a correction: each step that begins with a bold word gets a line of its own."""
     parts = re.split(r"(?<=[.;]) (?=\*\*)", cell)
     return "".join(f'<span class="line">{inline(p, scale)}</span>' for p in parts) if len(parts) > 1 else inline(cell, scale)
 
@@ -392,7 +392,7 @@ def render(b, t, scale="", tlp=""):
             day, first = DAY.search(m[1]), not changed          # the newest one is open: it may change what a reader has already done
             at = "d" + "-".join(reversed(day.groups())) if day else "fix"
             head += f'<a class="fixed" href="#{at}">{html.escape(m[1])}</a>' if first else ""
-            changed += f'<details class="fix"{f' id="{at}"' if day or first else ""}{" open" if first else ""}><summary>{html.escape(m[1])}</summary><p>{inline(m[2][0].upper() + m[2][1:], scale)}</p></details>\n'
+            changed += f'<details class="fix"{f' id="{at}"' if day or first else ""}{" open" if first else ""}><summary>{html.escape(m[1])}</summary><p>{_steps(m[2][0].upper() + m[2][1:], scale)}</p></details>\n'
         else:
             head += go([(kind, *x)])
     for x in blocks:

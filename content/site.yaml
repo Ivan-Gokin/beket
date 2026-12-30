@@ -373,6 +373,9 @@ texts:
   n-of-all:
     en: "{n} of {all}"
     uk: "{n} із {all}"
+  not-covered:
+    en: "We haven't written about this. That doesn't mean there is no threat: see <a href='{products}'>the products we watch</a> and <a href='{follow}'>how to follow the rest</a>."
+    uk: "Ми про це не писали. Це не означає, що загрози немає: ось <a href='{products}'>продукти, за якими ми стежимо</a>, і <a href='{follow}'>як стежити за рештою</a>."
   nothing-here-matches:
     en: "Nothing here matches."
     uk: "Тут збігів немає."

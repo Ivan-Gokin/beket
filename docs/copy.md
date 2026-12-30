@@ -16,8 +16,8 @@ If you use Claude, the skill in `skills/cti-pipeline-setup/` goes through the sa
 
 | What | Where | Advice |
 | --- | --- | --- |
-| Requirements | `content/girs.yaml` | One question each, with the decision it helps to make. Three are enough. Keep the ids GIR-1 to GIR-3, because rules answer them |
-| Software | `content/products.yaml` | Types with `bulletin: true` get into the bulletin. Take the widespread and the critical ones |
+| Requirements | `content/my_girs.yaml`, its Ukrainian wording in `my_uk.yaml` | One question each, with the decision it helps to make. Three are enough. Keep the ids GIR-1 to GIR-3, because rules answer them |
+| Software | `content/my_girs.yaml` too: switch types on or off and add names (they count, but the site's page shows only the shared list). The shared list is `content/products.yaml` | Types with `bulletin: true` get into the bulletin. Take the widespread and the critical ones |
 
 ## Collection
 
@@ -28,7 +28,7 @@ If you use Claude, the skill in `skills/cti-pipeline-setup/` goes through the sa
 
 ## Another country
 
-The engine doesn't know any country. A test builds a whole site for an invented one. To move from Ukraine, change:
+The engine doesn't know any country. A test builds a whole site for an invented one. To move from Ukraine, change the files below. They are shared, so at each update you merge your changes with the original by hand:
 
 | File | What to do |
 | --- | --- |

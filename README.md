@@ -153,7 +153,7 @@ On GitHub, warnings don't stop the branch. Read them on the run's page before yo
 
 The test also works out how to read the articles and how long a silence is normal. Every source you add starts at grade F, and raising it is your decision, made after you have seen its reports. In the shared list, national CERTs have an A, and vendors and research teams with several years of their own findings have a B. The tests can't judge whether a source is honest or whether its terms allow this use, so check both yourself.
 
-You can edit `content/my_sources.yaml` by hand too. `python -m cti check-config` explains any mistake, and it also runs on every push. An entry with no `checked` date is refused, so a source can't skip the test by accident.
+You can edit `content/my_sources.yaml` by hand too. `python -m cti check-config` explains any mistake, and it also runs on every push. An entry there with no `checked` date is refused, so a source can't skip the test by accident.
 
 If a feed mixes research with marketing, add `--only /research/` to keep just the links with that in their path.
 
@@ -317,6 +317,7 @@ The bulletin on the site is short and written from the originals: what happened,
 
 - **Which flaws it takes:** the types with `bulletin: true` in `content/products.yaml`.
 - **NIST controls:** `content/nist.yaml` comes from the mapping by the Center for Threat-Informed Defense ([Apache License 2.0](content/nist.LICENSE.txt)).
+- **New versions of ATT&CK:** `check-config` stops when a text names a technique that `content/attack.yaml` doesn't have. Then refresh two files by hand or with Claude: `attack.yaml` from [MITRE's data](https://github.com/mitre-attack/attack-stix-data), and `nist.yaml` from the [mappings by CTID](https://github.com/center-for-threat-informed-defense/mappings-explorer), which usually follow an older version of ATT&CK. Keep the shape of the files, the versions in their first lines and the Ukrainian names of tactics, then run `check-config` and the tests.
 
 **Readers can answer.** Under each bulletin stands a link to a short form: what they did, what was missing, what to look into next. The forms are in `.github/ISSUE_TEMPLATE/`; answers come as public issues with the label `feedback`. To use another form, change `feedback` in `content/method.yaml`.
 
