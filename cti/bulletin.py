@@ -166,6 +166,23 @@ def anchors(b):
     return heads, rows
 
 
+def names(b):
+    """The names in Latin letters from the text of each item of mentions(), in the same order, so that the archive finds a group that no title names."""
+    flat = lambda x: x if isinstance(x, str) else " ".join(map(flat, x)) if isinstance(x, (list, tuple)) else ""
+    texts, news = [], False
+    for x in b.blocks:
+        if x[0] == "h2":
+            news = False
+        elif x[0] == "news":
+            news = True
+            texts.append("")
+        elif x[0] == "table":
+            texts += [flat(r[1:]) for r in x[2] if len(r) > 2 and r[1]]
+        elif news:
+            texts[-1] += " " + flat(x[1:])
+    return [" ".join(dict.fromkeys(re.findall(r"[A-Za-z][A-Za-z0-9.-]+[A-Za-z0-9]|[A-Z][A-Z0-9]", plain(x)))) for x in texts]
+
+
 def mentions(b):
     """[(requirement, title, place on the page, source, address, CVEs)] of all that an issue covers: its news, then the products of its table."""
     out, need, n, row = [], "", 0, 0

@@ -24,7 +24,7 @@ If you use Claude, the skill in `skills/cti-pipeline-setup/` goes through the sa
 | What | Where | Advice |
 | --- | --- | --- |
 | Sources | `content/sources.yaml`, yours in `my_sources.yaml` | `enabled: false` turns one off. Add with `python -m cti add-source <address>`: it tests the feed first |
-| Ratings | `grade` of each source | A to F by the Admiralty scale, with a reason. A source nobody has rated is F |
+| Ratings | `grade` of each source | A to F by the Admiralty scale. When you raise a source above F, say why in a comment next to it. A source nobody has rated is F |
 
 ## Another country
 

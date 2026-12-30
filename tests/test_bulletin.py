@@ -171,6 +171,7 @@ def test_the_archive_the_feed_and_the_marks(full, issued):  # noqa: F811
     archive = files["archive.html"]
     assert '<a href="brief-2026-12-31.html#cve-2026-1234">Acme OS</a><span class="s">CVE-2026-1234</span>' in archive and ">acme.test</a>" in archive
     assert re.search(r'<a href="brief-2026-12-31.html#(h\d+)">Вигадана група', archive)[1] == re.search(r'id="(h\d+)"><a href="https://vendor.test/letters"', files["brief-2026-12-31.html"])[1]
+    assert "AlienVault" in re.search(r'data-also="([^"]*)"[^\n]*Вигадана група', archive)[1]         # a name that only the text has
     feed = files["feed.xml"]
     assert re.findall(r"<guid>[^<]*?([^</]+)</guid>", feed) == ["brief-2026-12-31.html#d2027-01-02", "brief-2026-12-31.html#d2027-01-01", "brief-2026-12-31.html"]
     assert "<description>Acme: видаліть setup.cgi.</description>" in feed and "<description>Оновити першими: Acme OS. Вигадана" in feed

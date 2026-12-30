@@ -28,7 +28,7 @@
 | Інформування управлінських процесів СУІБ | 41% |
 | Тренування команд безпеки, підвищення обізнаності | 38% |
 
-Джерело: [Trellix, The Mind of the CISO](https://www.trellix.com/trellix-mind-of-the-ciso-threat-intel-ebook/).
+Джерело: [Trellix, The Mind of the CISO](https://www.trellix.com/trellix-mind-of-the-ciso-threat-intel-ebook/). Формулювання пунктів наше.
 
 ## Від даних до мудрості {#wisdom}
 

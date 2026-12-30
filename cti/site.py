@@ -482,10 +482,10 @@ class Site(guide.Guide, method.Method, front.Front):
         line = lambda day, title, source, gir, tags="": f'<tr{tags}><td data-l="{self.t("date")}">{day}</td><th scope="row">{title}</th><td data-l="{self.t("source")}">{source}</td><td data-l="GIR">{_(gir)}</td></tr>\n'
         out, ours = [], set()
         for d, pair in self.bulletins.items():
-            for need, title, at, source, url, cves in bulletin.mentions(pair[self.lang]):
+            for (need, title, at, source, url, cves), also in zip(bulletin.mentions(pair[self.lang]), bulletin.names(pair["uk"])):
                 ours.add(url)
                 more = f'<span class="s">{", ".join(cves)}</span>' if cves else ""
-                out.append((d, line(self.day(d), f'<a href="{self.link(f"brief-{d}#{at}")}">{_(title)}</a>{more}', f'<a href="{_url(url)}">{_(source)}</a>' if url else "", need, self.tags(url))))
+                out.append((d, line(self.day(d), f'<a href="{self.link(f"brief-{d}#{at}")}">{_(title)}</a>{more}', f'<a href="{_url(url)}">{_(source)}</a>' if url else "", need, self.tags(url) + f' data-also="{_(also)}"')))
         out += [(d, line(self.day(d), f'<a href="{_url(u)}">{_(self.title(t, u))}</a>', _(self.by(s)), g, self.tags(u))) for d, s, t, u, g in self.covered if u not in ours]
         rows = "".join(row for _d, row in sorted(out, key=lambda x: x[0], reverse=True))
         body = self.top(self.t('archive-title'), self.t('archive-intro'))

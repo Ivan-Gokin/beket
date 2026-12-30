@@ -56,7 +56,7 @@
 - key: remote
   name: Remote support and administration
   bulletin: true
-  words: [ConnectWise ScreenConnect, SimpleHelp, TeamViewer, AnyDesk, BeyondTrust, N-able N-central, RustDesk, MeshCentral, Remote Utilities, Ivanti Endpoint Manager, SolarWinds Web Help Desk, Zammad, Omnissa, HaloPSA, ServiceNow]
+  words: [ConnectWise ScreenConnect, SimpleHelp, TeamViewer, AnyDesk, BeyondTrust, N-able N-central, RustDesk, MeshCentral, Remote Utilities, Ivanti Endpoint Manager, SolarWinds Web Help Desk, Zammad, Omnissa, Citrix XenMobile, HaloPSA, ServiceNow]
   also: [ScreenConnect, N-able, N-central, Web Help Desk, ConnectWise]
 - key: servers
   name: Virtualisation, backup, file and print servers

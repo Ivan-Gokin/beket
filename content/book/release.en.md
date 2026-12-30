@@ -33,7 +33,7 @@ Share of 67 CISOs and CSOs surveyed. Source: [SANS CTI Survey 2026](https://www.
 | --- | --- |
 | [B2] | The letter is the reliability of the source (A completely reliable, B usually reliable, C fairly reliable, F can't be judged), the number is the statement (1 confirmed independently, 2 probably true, 3 possibly true). [The whole scale](analysis.html#scales) |
 | **Update first** | First what is already attacked (it is in KEV, or the vendor or researchers reported it) and can be reached from the internet |
-| **Update next** | The rest of what is attacked, then flaws with a public exploit, then planned updates. [How to follow the rest](planning.html#follow) |
+| **Update next** | The rest of what is attacked, then flaws with a public exploit and backdoors, then planned updates. [How to follow the rest](planning.html#follow) |
 | **KEV** | Already used in attacks, according to [CISA](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) |
 | **Attacked** | The vendor or researchers report attacks, but the flaw isn't in KEV yet |
 | **PoC** | Public code exists; whether it works hasn't been checked |

@@ -48,10 +48,15 @@ class Front:
         menu += [("strap", self.place("sources"), self.t("base-sources"))] if self.place("sources") else []
         menu = "".join(f'<li><a class="{k}" href="{to}">{t}</a></li>' for k, to, t in menu)
         return f'''<div class="desk"><div class="hello"><h1>{_(title)}</h1><p class="aim">{self.t("front-aim")}</p>
-<p class="per"><a href="{self.link("brief-" + day)}">{self.t("issue", period=nb(period))}</a>. {self.t("published-on")} {nb(self.day(day))}</p>
+<p class="per"><a href="{self.link("brief-" + day)}">{self.t("issue", period=nb(period))}</a>. {self.t("published-on")} {nb(self.day(day))}{self.changed(day)}. <a href="{self.link("index#about")}">{self.t("who-writes")}</a></p>
 {f'<nav aria-label="{self.t("sections")}"><ul class="menu">{menu}</ul></nav>' if menu else ""}</div>
 {self.counts(day, issue) + self.map(day, "beside") if issue else ""}</div>
 '''
+
+    def changed(self, day):
+        """The newest correction beside the date, for those who read the issue before it."""
+        fixed = bulletin.fixes(self.bulletins[day][self.lang]) if day in self.bulletins else []
+        return f', <a href="#d{fixed[0][0]}">{_(fixed[0][1][:1].lower() + fixed[0][1][1:])}</a>' if fixed else ""
 
     def counts(self, day, issue):
         """The week in numbers. Each number leads to what it counts."""

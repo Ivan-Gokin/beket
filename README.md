@@ -318,9 +318,9 @@ The bulletin on the site is short and written from the originals: what happened,
 - **Which flaws it takes:** the types with `bulletin: true` in `content/products.yaml`.
 - **NIST controls:** `content/nist.yaml` comes from the mapping by the Center for Threat-Informed Defense ([Apache License 2.0](content/nist.LICENSE.txt)).
 
-**Readers can answer.** Under each bulletin stands a link to a short form: what they did, what was missing, what to look into next. The forms are in `.github/ISSUE_TEMPLATE/`; answers come as public issues with the label `feedback`, which you create once under Issues > Labels. To use another form, change `feedback` in `content/method.yaml`.
+**Readers can answer.** Under each bulletin stands a link to a short form: what they did, what was missing, what to look into next. The forms are in `.github/ISSUE_TEMPLATE/`; answers come as public issues with the label `feedback`. To use another form, change `feedback` in `content/method.yaml`.
 
-**Anyone can report an error.** The foot of each page has a link to `report.yml`, with the address of the page filled in. These issues get the label `report`; create it once as well. After a correction, add a line at the top of the issue of the bulletin that says what changed and when.
+**Anyone can report an error.** The foot of each page has a link to `report.yml`, with the address of the page filled in. These issues get the label `report`. The workflow *start my copy* creates both labels; check them under Issues > Labels. After a correction, add a line at the top of the issue of the bulletin that says what changed and when.
 
 The program also writes a longer brief by rules alone, without AI. It is described next. If you use only the bulletin, set `draft: none` in `content/my_settings.yaml`: the brief is still saved, but no issue opens for it.
 

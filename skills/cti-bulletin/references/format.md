@@ -25,7 +25,7 @@ CTI_LOCAL_DIR=/tmp/data python -m cti material material.json
 
 **Readers' answers** are issues with the label `feedback` in the repo: `gh issue list --label feedback --state open`, or the public address `https://api.github.com/repos/<you>/<repo>/issues?labels=feedback&state=open`. Tell the person in a few lines what readers used, what they missed and which question they ask. If the answers point to a new requirement or product, suggest the change. Don't make it yourself.
 
-**Reported errors** are open issues with the label `report`. Check each against the original and tell the person what you found. When a published bulletin is corrected, a line under its TLP label says what changed and when, in both languages: `**Уточнено 29.12.2026:** ...`. Write it as what to do now for someone who has already acted on the issue, and name every changed action, version, hunting hint, mark and control. Lines of earlier days stay as they are. A correction goes out only after the person has approved its text, like a new issue. The newest line stands unfolded on the page and goes to subscribers by RSS.
+**Reported errors** are open issues with the label `report`. Check each against the original and tell the person what you found. When a published bulletin is corrected, a line under its TLP label says what changed and when, in both languages: `**Уточнено 29.12.2026:** ...`. Write it as what to do now for someone who has already acted on the issue, and name every changed action, version, hunting hint, mark (the old one too) and control. Lines of earlier days stay as they are. A correction goes out only after the person has approved its text, like a new issue. The newest line stands unfolded on the page and goes to subscribers by RSS.
 
 **The check list** is the newest `brief/*.check.md` in the data: silent sources, requirements without reports, names to check. Pass on what needs a decision.
 
@@ -129,7 +129,8 @@ Put the Ukrainian text into a **new document** that the person can edit, such as
 1. Read the document again: it holds the person's corrections. Take the text as it is now.
 2. Write it to `content/bulletins/YYYY-MM-DD.uk.md`, with the day of publication. The markup is the one above and nothing more.
 3. Write the same in English to `YYYY-MM-DD.en.md`: the same links, marks, CVEs and order. If the person corrected facts, the English text has them too.
-4. Run `python -m cti check-bulletin` and then the tests. The check stops on indicators in the text, news sites as sources, stray brackets, a missing TLP label, and differences between the languages in links, CVEs, marks, versions and the products to update first. Read the other numbers and dates by eye.
-5. Commit and push. The site updates itself. Open the page and look at it in both languages.
+4. If the table names a product that isn't in `content/products.yaml`, ask the person whether to add it there, to the same type, so that the published list and the bulletin agree.
+5. Run `python -m cti check-bulletin` and then the tests. The check stops on indicators in the text, news sites as sources, stray brackets, a missing TLP label, and differences between the languages in links, CVEs, marks, versions and the products to update first. Read the other numbers and dates by eye.
+6. Commit and push. The site updates itself. Open the page and look at it in both languages.
 
 To take an issue back, keep its files: cut what was wrong and put `**Відкликано 31.12.2026:** reason` under the TLP label, in both languages. The page and its rows in the archive stay. Delete the files only if the text itself must not be public.

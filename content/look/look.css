@@ -618,6 +618,9 @@ header nav a[aria-current]:focus-visible, .go:focus-visible { clip-path: none!im
   .site.site .desk { margin-bottom: 14px!important }
   .site.site .per, .site.site .marks-key { margin-top: 8px }
   .site.site .card-sheet h3 { margin-top: 10px }
+  /* Стрілки й риски - картинки, а папір їх не друкує */
+  .site.site .todo > li::before { content: "\25A1"; background: none; font: 20px/1 sans-serif; top: 1px }
+  .site.site .todo .sub li::before { content: "-"; background: none; height: auto; top: 0 }
   /* На папері видно, чий це бюлетень і де джерело: назва вгорі, адреса після заголовка новини й назви продукту */
   .site.site .bar { background: none!important }
   .site.site header .brand img { height: 30px; filter: grayscale(1) brightness(.25) }
