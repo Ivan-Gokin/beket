@@ -2,7 +2,7 @@
 
 *Бекет* was a Cossack watch post on the steppe that lit a fire when raiders came. This one watches public reports on cyberattacks against Ukraine.
 
-Collects 34 public feeds, 3 watched pages and one Mastodon account, plus CISA KEV and EPSS, twice a day, and extracts CVEs, ATT&CK IDs and IOCs with fixed rules. Once a week it gathers the material for a short bulletin built around your intelligence requirements; an AI assistant or a person writes it, and a person approves it. It can also write a longer brief by rules alone. You can add single reports by hand and follow Mastodon accounts. It also keeps a list of who attacks Ukraine and with what, how those groups are linked, with a source and an Admiralty rating for each link, and a table of CERT-UA's reports. Data you no longer need is deleted by itself. No server and no database, and the pipeline itself works without AI.
+Reads the public sources in [`content/sources.yaml`](content/sources.yaml), CISA KEV and EPSS twice a day, and extracts CVEs, ATT&CK IDs and IOCs with fixed rules. Once a week it gathers the material for a short bulletin built around your intelligence requirements; an AI assistant or a person writes it, and a person approves it. It can also write a longer brief by rules alone. You can add single reports by hand and follow Mastodon accounts. It also keeps a list of who attacks Ukraine and with what, how those groups are linked, with a source and an Admiralty rating for each link, and a table of CERT-UA's reports. Data you no longer need is deleted by itself. No server and no database, and the pipeline itself works without AI.
 
 **To make your own copy, go to [docs/copy.md](docs/copy.md).** It takes about an hour.
 
@@ -153,7 +153,7 @@ On GitHub, warnings don't stop the branch. Read them on the run's page before yo
 
 The test also works out how to read the articles and how long a silence is normal. Every source you add starts at grade F, and raising it is your decision, made after you have seen its reports. In the shared list, national CERTs have an A, and vendors and research teams with several years of their own findings have a B. The tests can't judge whether a source is honest or whether its terms allow this use, so check both yourself.
 
-You can edit `content/my_sources.yaml` by hand too. `python -m cti check-config` explains any mistake, and it also runs on every push. An entry with no `checked` date is refused, so a source can't skip the test by accident.
+You can edit `content/my_sources.yaml` by hand too. `python -m cti check-config` explains any mistake, and it also runs on every push. An entry there with no `checked` date is refused, so a source can't skip the test by accident.
 
 If a feed mixes research with marketing, add `--only /research/` to keep just the links with that in their path.
 
@@ -211,7 +211,7 @@ New groups and new tools appear in the weekly brief under GIR-1.
 
 ### Which vulnerabilities count
 
-`content/products.yaml` lists the products we watch, by category: mail servers and webmail; firewalls, VPN and routers; operating systems and phones; everyday programs such as WinRAR; websites and their components; remote support; virtualisation with backup and file servers; office telephony; and shared online services such as Microsoft 365, Entra ID and GitHub. GIR-3 counts a flaw only if its title names one of them.
+`content/products.yaml` lists the products we watch, by category. GIR-3 counts a flaw only if its title names one of them.
 
 - **Nothing is hidden.** The brief names exploited flaws in other products in one line, and counts the other reports. The items table keeps them all.
 - **Attacks through shared services have their own question,** EEI-2.4: stolen tokens, taken over accounts and abused apps rarely come with a patch, so GIR-3 would miss them.
@@ -316,11 +316,12 @@ The bulletin on the site is short and written from the originals: what happened,
 **A file in `content/bulletins/` is public** as soon as it is pushed. Keep drafts elsewhere.
 
 - **Which flaws it takes:** the types with `bulletin: true` in `content/products.yaml`.
-- **NIST controls:** `content/nist.yaml` comes from the mapping by the Center for Threat-Informed Defense (Apache License 2.0).
+- **NIST controls:** `content/nist.yaml` comes from the mapping by the Center for Threat-Informed Defense ([Apache License 2.0](content/nist.LICENSE.txt)).
+- **New versions of ATT&CK:** `check-config` stops when a text names a technique that `content/attack.yaml` doesn't have. Then refresh two files by hand or with Claude: `attack.yaml` from [MITRE's data](https://github.com/mitre-attack/attack-stix-data), and `nist.yaml` from the [mappings by CTID](https://github.com/center-for-threat-informed-defense/mappings-explorer), which usually follow an older version of ATT&CK. Keep the shape of the files, the versions in their first lines and the Ukrainian names of tactics, then run `check-config` and the tests.
 
-**Readers can answer.** Under each bulletin stands a link to a short form: what they did, what was missing, what to look into next. The forms are in `.github/ISSUE_TEMPLATE/`; answers come as public issues with the label `feedback`, which you create once under Issues > Labels. To use another form, change `feedback` in `content/method.yaml`.
+**Readers can answer.** Under each bulletin stands a link to a short form: what they did, what was missing, what to look into next. The forms are in `.github/ISSUE_TEMPLATE/`; answers come as public issues with the label `feedback`. To use another form, change `feedback` in `content/method.yaml`.
 
-**Anyone can report an error.** The foot of each page has a link to `report.yml`, with the address of the page filled in. These issues get the label `report`; create it once as well. After a correction, add a line at the top of the issue of the bulletin that says what changed and when.
+**Anyone can report an error.** The foot of each page has a link to `report.yml`, with the address of the page filled in. These issues get the label `report`. The workflow *start my copy* creates both labels; check them under Issues > Labels. After a correction, add a line at the top of the issue of the bulletin that says what changed and when.
 
 The program also writes a longer brief by rules alone, without AI. It is described next. If you use only the bulletin, set `draft: none` in `content/my_settings.yaml`: the brief is still saved, but no issue opens for it.
 
@@ -375,7 +376,7 @@ The program can write a public site in Ukrainian and English: who attacks Ukrain
 
 **The newest bulletin is the front page**, whole, with the three before it and their headlines below, and "About the project" at the end. The same list goes out as RSS. The method is a book that follows the intelligence cycle, a chapter for each phase; its texts are in `content/book/`. The addresses of the pages that were there before it lead to the right chapter.
 
-Below the bulletin the site starts from the reader, in four steps:
+**Parts of the site appear only after you approve them,** see the table below. A new copy shows the bulletin, and the book if you approve it. Once you approve groups, the site also starts from the reader, below the bulletin, in four steps:
 
 1. **Who you are:** the field, and what the organisation runs.
 2. **Who attacks you:** groups that reports tie to that field, then those that attack anyone.
@@ -428,7 +429,7 @@ After that the site updates itself after each collection and each change of your
 
 **The two languages** hold the same pages: Ukrainian at the main address, English under `/en/`, with a switch at the top of each page. Titles of reports stay in their own language.
 
-**Light and dark:** the site follows the reader's system, and a switch in the header overrides that. The choice stays in the reader's browser. The switch appears only if `look.css` has rules for `[data-theme="dark"]`.
+**Light and dark:** the look in `content/look/` is light only, whatever the reader's system says. To add a dark one, write rules for `[data-theme="dark"]` in `look.css`: the site then follows the system, and a switch appears in the header. The choice stays in the reader's browser.
 
 **The look** is in `content/look/`, and `look.css` there is loaded after the plain style in `site/`. Replace the folder with your own, or delete it to get the plain style.
 

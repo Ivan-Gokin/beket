@@ -25,7 +25,7 @@ CTI_LOCAL_DIR=/tmp/data python -m cti material material.json
 
 **Readers' answers** are issues with the label `feedback` in the repo: `gh issue list --label feedback --state open`, or the public address `https://api.github.com/repos/<you>/<repo>/issues?labels=feedback&state=open`. Tell the person in a few lines what readers used, what they missed and which question they ask. If the answers point to a new requirement or product, suggest the change. Don't make it yourself.
 
-**Reported errors** are open issues with the label `report`. Check each against the original and tell the person what you found. When a published bulletin is corrected, a line under its TLP label says what changed and when, in both languages: `**Уточнено 29.12.2026:** ...`.
+**Reported errors** are open issues with the label `report`. Check each against the original and tell the person what you found. When a published bulletin is corrected, a line under its TLP label says what changed and when, in both languages: `**Уточнено 29.12.2026:** ...`. Begin each product with its name in bold after a full stop, `**PaperCut:** ...`: it gets a line of its own, one for each product. Write it as what to do now for someone who has already acted on the issue, and name every changed action, version, hunting hint, mark (the old one too) and control. Lines of earlier days stay as they are. A correction goes out only after the person has approved its text, like a new issue. The newest line stands unfolded on the page and goes to subscribers by RSS.
 
 **The check list** is the newest `brief/*.check.md` in the data: silent sources, requirements without reports, names to check. Pass on what needs a decision.
 
@@ -51,8 +51,11 @@ Short is the point: a reader should be able to act after two minutes. Leave the 
 
 ## Головне цього тижня
 
-- [ ] **Оновити першими й перевірити, чи не зламали раніше**, бо їх уже атакують: SonicWall SMA1000, ...
+Two or three sentences: what is new about Ukraine this week, how sure we are, and whether the flaws in the table were used here.
+
+- [ ] **Оновити першими й перевірити, чи не зламали раніше**, бо їх уже атакують, а до них часто можна дістатися з інтернету: SonicWall SMA1000, ...; [як перевірити](planning.html#hacked).
 - [ ] **Оновити далі:** iOS, ...
+- [ ] **What else to do.** Це проти ZR Agent [B2].
 
 ## GIR-1. Атаки на Україну
 
@@ -82,12 +85,12 @@ Who was attacked, how, and what the attacker gets. Two or three sentences.
 
 ## GIR-3. Вразливості, які експлуатують
 
-Беремо найпоширеніші продукти за [переліком](planning.html#products). Вразливості в решті своїх продуктів відстежуйте самостійно: [як це робити](planning.html#follow).
+Беремо продукти з [переліку](planning.html#products): поширені і ті, про атаки на які ми дізналися. Вразливості в решті своїх продуктів відстежуйте самостійно: [як це робити](planning.html#follow).
 
 | Продукт | Що зробити | Вразливості |
 | --- | --- | --- |
 | **Мережеві пристрої** | | |
-| [SonicWall SMA1000](https://notice-of-the-vendor) [B1] | **Оновити** до 12.4.3. **До оновлення:** закрити SSH | Обхід автентифікації ([CVE-2026-152654](https://www.cve.org/CVERecord?id=CVE-2026-152654)) **Атакують**; повідомляє вендор |
+| [SonicWall SMA1000](https://notice-of-the-vendor) [B2] | **Оновити** до 12.4.3. **До оновлення:** закрити SSH. **Перевірити:** ознаки зламу є в бюлетені вендора | Обхід автентифікації ([CVE-2026-152654](https://www.cve.org/CVERecord?id=CVE-2026-152654)) **Атакують**; повідомляє вендор |
 | **Операційні системи** | | |
 | [Apple iOS, iPadOS](https://notice-of-the-vendor) [B1] | **Оновити** до 27.3.1 | Виконання коду через SQLite ([CVE-2026-145459](https://www.cve.org/CVERecord?id=CVE-2026-145459), **KEV**) |
 | **Цього тижня немає:** СУБД, поштові сервери, ... | | |
@@ -96,8 +99,8 @@ Who was attacked, how, and what the attacker gets. Two or three sentences.
 - **Order:** the week's main actions, GIR-1, GIR-2, and flaws last. A requirement with nothing to report stays, with one sentence that says so.
 - **The table** has a row for each type of `content/products.yaml` that has a flaw this week: first the types with something to update first, then the rest, both in the order of that file. The types without one stand together in the last row, so the reader sees that they were looked at. Write "none" only after you have been through the news leads as well.
 - **The page is built from the wording**, so keep these words exact; they are in `content/bulletin.yaml` in both languages.
-  - **Оновити першими, Оновити далі** (Update first, Update next) begin the two main points about products. Name each product as in its row of the table, or by a part of that name: the row then gets the same label, the name becomes a link to it, and the page counts them.
-  - **На мапі** (On the map) stands under a news heading: a short name, a hyphen and one to three words. It puts a flag on the front page: at home for GIR-1, around it for the rest. Up to three flags at home and four around fit.
+  - **Оновити першими, Оновити далі** (Update first, Update next) begin the two main points about products. Name each product as in its row of the table, or by a part of that name: in the order of the table: the row then gets the same label, the name becomes a link to it, and the page counts them.
+  - **На мапі** (On the map) stands under a news heading: a short name, a hyphen and one to three words. The name is also the address of the item on the page, so don't change it later. It puts a flag on the front page: at home for GIR-1, around it for the rest. Up to three flags at home and four around fit.
   - **IOC, Полювання, Правила виявлення, NIST SP 800-53** (Hunting, Detection rules) are what to look up. They become a list under the steps, so nothing to do may hide there.
   - In a cell of the table, each step that begins with a bold word gets a line of its own.
 - **Three marks for flaws**, after the bracket with the CVE or inside it. **KEV:** CISA says it is used in attacks. **Атакують** (Attacked): the vendor or researchers report attacks, but it isn't in KEV yet; say after it who reports them. **PoC:** attack code is public. File names, paths and settings go in `backquotes`.
@@ -105,7 +108,7 @@ Who was attacked, how, and what the attacker gets. Two or three sentences.
 - **Above the table** say what gets into it, and which of the flaws were used against Ukraine, or that the sources don't say.
 - **Every product and system you name as affected** needs a source that says so. If the flaw is in a component, tell those who run it without the product in the row.
 - **Versions** come from the vendor's notice, not from the news. The CVE record is a second look. If there is no fix, say what to do until then.
-- **The mark** is the rating of the source and of the statement. The letter comes from `content/sources.yaml`; a source that isn't there is F. The number is 1 only if someone independent confirmed it, and then that source is named or the row has KEV. 2: nothing else confirms it, but it fits what is known. 3: it fits only in part, or rests on one little-known source. The author's own tone doesn't count. By a heading the number covers the event, in the table the flaw and the attacks.
+- **The mark** is the rating of the source and of the statement. The letter comes from `content/sources.yaml`; a vendor's notice on its own product is B; any other source that isn't there is F. The source is whoever wrote it, not the site it was posted on. The number is 1 only if someone independent confirmed it, and then that source is named or the row has KEV, or if the maker of the product acknowledged a flaw that someone else found. 2: nothing else confirms it, but it fits what is known. 3: it fits only in part; say in the assessment what doesn't. The full definitions are under `scales` in `content/method.yaml`. A little-known source changes the letter, not the number. The author's own tone doesn't count. By a heading the number covers the event, in the table the flaw and the attacks.
 - **Indicators never stand in the text.** Link to the pulse of AlienVault's own account on OTX. If there is none, link to the report. Compare the two: if the pulse lacks something important, such as C2 addresses, say it is only in the report.
 - **If a report doesn't say something, say so in words:** "у звіті не сказано, як архів потрапляє до жертви". No square brackets except the marks.
 - **Hunting** must follow from the report. If you add a query of your own, say that it is yours and hasn't been tested.
@@ -126,7 +129,8 @@ Put the Ukrainian text into a **new document** that the person can edit, such as
 1. Read the document again: it holds the person's corrections. Take the text as it is now.
 2. Write it to `content/bulletins/YYYY-MM-DD.uk.md`, with the day of publication. The markup is the one above and nothing more.
 3. Write the same in English to `YYYY-MM-DD.en.md`: the same links, marks, CVEs and order. If the person corrected facts, the English text has them too.
-4. Run `python -m cti check-bulletin` and then the tests. The check stops on indicators in the text, news sites as sources, stray brackets, a missing TLP label, and differences between the languages.
-5. Commit and push. The site updates itself. Open the page and look at it in both languages.
+4. If the table names a product that isn't in `content/products.yaml`, ask the person whether to add it there, to the same type, so that the published list and the bulletin agree.
+5. Run `python -m cti check-bulletin` and then the tests. The check stops on indicators in the text, news sites as sources, stray brackets, a missing TLP label, and differences between the languages in links, CVEs, marks, versions and the products to update first. Read the other numbers and dates by eye.
+6. Commit and push. The site updates itself. Open the page and look at it in both languages.
 
-To take an issue back, delete its two files.
+To take an issue back, keep its files: cut what was wrong and put `**Відкликано 31.12.2026:** reason` under the TLP label, in both languages. The page and its rows in the archive stay. Delete the files only if the text itself must not be public.

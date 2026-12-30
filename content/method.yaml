@@ -36,7 +36,7 @@ pipeline:
     - name: {en: "Weekly check", uk: "Щотижнева перевірка"}
       phase: feedback
       by: [rules, person]
-      what: {en: "Once a week comes a check list: which requirement got nothing for 30 days, which source has gone quiet, which important reports fitted nowhere. Together with readers’ answers it changes the requirements and the lists.", uk: "Раз на тиждень приходить перелік для перевірки: яка вимога 30 днів без звітів, яке джерело замовкло, які важливі звіти нікуди не підійшли. Разом із відповідями читачів він змінює вимоги й переліки."}
+      what: {en: "Once a week the program makes a check list: which requirement got nothing for 30 days, which source has gone quiet, which important reports fitted nowhere. Together with readers’ answers it changes the requirements and the lists.", uk: "Раз на тиждень програма складає перелік для перевірки: яка вимога 30 днів без звітів, яке джерело замовкло, які важливі звіти нікуди не підійшли. Разом із відповідями читачів він змінює вимоги й переліки."}
       without: {en: "Without it the lists grow old and nobody notices.", uk: "Без цього переліки старіють, і ніхто не помічає."}
       see: [cti/brief.py]
     - name: {en: "Requirements", uk: "Вимоги"}
@@ -66,7 +66,7 @@ pipeline:
     - name: {en: "Assessment", uk: "Оцінка"}
       phase: analysis
       by: [ai, person]
-      what: {en: "Who attacks whom, how groups are linked, and how sure we are. AI drafts the descriptions from the reports, and each relationship carries an Admiralty mark and a source. A person has the last word.", uk: "Хто кого атакує, як пов'язані групи і наскільки ми в цьому певні. Описи за звітами готує ШІ, а кожен зв'язок має адміралтейську оцінку й джерело. Останнє слово за людиною."}
+      what: {en: "Who attacks whom, how groups are linked, and how sure we are. AI drafts the descriptions from the reports, and each relationship carries an Admiralty mark and a source. A person has the last word: only what they have checked gets onto the site, the rest in these files is a draft.", uk: "Хто кого атакує, як пов'язані групи і наскільки ми в цьому певні. Описи за звітами готує ШІ, а кожен зв'язок має адміралтейську оцінку й джерело. Останнє слово за людиною: на сайт потрапляє лише те, що вона перевірила, решта в цих файлах - чернетка."}
       without: {en: "Without marks the reader can’t tell a fact from a guess.", uk: "Без оцінок читач не відрізнить факт від припущення."}
       see: [scales, content/landscape.yaml, content/relations.yaml]
     - name: {en: "Draft", uk: "Чернетка"}
@@ -182,7 +182,7 @@ products:
     steps:
       - {en: ["Subscribe to your products.", "OpenCVE writes to you when a CVE of a vendor or product you chose appears or changes. For the most important ones also take the vendor’s own notices."], uk: ["Підпишіться на свої продукти.", "OpenCVE надсилає листа, коли з'являється або змінюється CVE вибраного вендора чи продукту. Для найважливіших підпишіться ще й на бюлетені вендора."], url: "https://docs.opencve.io/"}
       - {en: ["Subscribe to KEV.", "This is CISA’s list of flaws that are already used in attacks."], uk: ["Підпишіться на KEV.", "Це перелік CISA вразливостей, які вже використовують в атаках."], url: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"}
-      - {en: ["Set the order.", "First what is already attacked (in KEV, or the vendor says so) and open to the internet, then the rest of what is attacked, then flaws with a public exploit, then planned updates."], uk: ["Визначте черговість.", "Спершу те, що вже атакують (є в KEV або про це повідомив вендор) і доступне з інтернету. Далі решта, яку атакують, потім вразливості з публічним експлойтом, потім планові оновлення."]}
+      - {en: ["Set the order.", "First what is already attacked (in KEV, or the vendor or researchers say so) and open to the internet, then the rest of what is attacked, then flaws with a public exploit and backdoors, then planned updates."], uk: ["Визначте черговість.", "Спершу те, що вже атакують (є в KEV або про це повідомив вендор чи дослідники) і доступне з інтернету. Далі решта, яку атакують, потім вразливості з публічним експлойтом і бекдори, потім планові оновлення."]}
       - {en: ["Take the version from the vendor,", "not from the news. If there is no fix, close access from the internet or switch the weak function off."], uk: ["Версію беріть із бюлетеня вендора,", "а не з новини. Якщо виправлення немає, закрийте доступ з інтернету або вимкніть вразливу функцію."]}
       - key: hacked
         en: ["Check whether someone got in before.", "If the flaw was already used in attacks, an update won’t remove an intruder: look through the logs from before it, for the whole period you have.", "The signs to look for are in the vendor’s notice; if it has none, look for new administrators, unknown files and processes.", "If you find traces, isolate the system but don’t wipe it, keep the logs, change every password and key stored on it, follow the vendor’s steps, and tell your response team or CERT-UA."]
@@ -211,8 +211,8 @@ scales:
        uk: ["Оцінюйте окремо джерело й твердження.", "Надійне джерело може помилитися, а новий блог - мати рацію."]}
     - {en: ["Don’t copy the source’s own confidence.", "A bold tone proves nothing. Ask what else is known. For links between groups our program starts from what the source says about itself, and a person can change it."],
        uk: ["Не переписуйте впевненість джерела.", "Рішучий тон нічого не доводить. Запитайте, що ще про це відомо. Для зв'язків між групами наша програма починає зі слів джерела про себе, а людина може це змінити."]}
-    - {en: ["Don’t count retellings as proof.", "A claim is confirmed only when someone else found it independently."],
-       uk: ["Перекази - не підтвердження.", "Твердження підтверджено, лише коли хтось інший дійшов до нього незалежно."]}
+    - {en: ["Don’t count retellings as proof.", "A claim is confirmed when someone else found it independently. The exceptions are named beside the number 1."],
+       uk: ["Перекази - не підтвердження.", "Твердження підтверджено, коли хтось інший дійшов до нього незалежно. Винятки названо біля цифри 1."]}
     - {en: ["Raise the TLP label with your own data.", "Once a copy holds your incidents or systems, it is no longer TLP:CLEAR."],
        uk: ["Додали власні дані - змініть позначку TLP.", "Щойно в копії з'явилися ваші інциденти чи системи, це вже не TLP:CLEAR."]}
   # What each mark means in general, and what we give it to
@@ -224,7 +224,7 @@ scales:
     E: {en: ["Unreliable", "We don’t take such sources"], uk: ["Ненадійне", "Таких джерел не беремо"]}
     F: {en: ["Can’t be judged", "News sites, personal accounts and new blogs, until someone has judged them"], uk: ["Оцінити не можна", "Новинні сайти, особисті акаунти й нові блоги, доки їх не оцінено"]}
   numbers:
-    "1": {en: ["Confirmed", "A second source found the same independently. By convention, attacks on a flaw also count as confirmed if it is in KEV, though CISA doesn’t publish its evidence"], uk: ["Підтверджено", "Друге джерело незалежно дійшло того самого. За домовленістю, атаки на вразливість теж вважаємо підтвердженими, якщо вона є в KEV, хоча своїх доказів CISA не публікує"]}
+    "1": {en: ["Confirmed", "A second source found the same independently. By convention, attacks on a flaw also count as confirmed if it is in KEV, though CISA doesn’t publish its evidence. The same goes for a flaw that someone else found and the maker of the affected product acknowledged"], uk: ["Підтверджено", "Друге джерело незалежно дійшло того самого. За домовленістю, атаки на вразливість теж вважаємо підтвердженими, якщо вона є в KEV, хоча своїх доказів CISA не публікує. Так само якщо ваду знайшов хтось інший, а виробник ураженого продукту її визнав"]}
     "2": {en: ["Probably true", "Nothing else confirms it, but it makes sense and fits what is known"], uk: ["Імовірно, правда", "Іншого підтвердження немає, але твердження логічне й узгоджується з відомим"]}
     "3": {en: ["Possibly true", "Nothing else confirms it, and it fits what is known only in part"], uk: ["Можливо, правда", "Іншого підтвердження немає, з відомим узгоджується частково"]}
     "4": {en: ["Doubtful", "Nothing else confirms it, and it doesn’t fit what is known"], uk: ["Сумнівно", "Іншого підтвердження немає, і з відомим не узгоджується"]}

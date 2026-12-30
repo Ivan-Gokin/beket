@@ -7,7 +7,7 @@ And which information is really worth something.
 > Threat intelligence is cyber threat information that has been aggregated, transformed, analyzed, interpreted, or enriched to provide the necessary context for decision-making processes.
 > - [NIST SP 800-150](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-150.pdf)
 
-### The questions it answers
+## The questions it answers {#answers}
 
 - Who might attack us, and with what?
 - Is this file really malicious?

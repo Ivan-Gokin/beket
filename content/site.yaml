@@ -22,12 +22,15 @@ texts:
   main-menu:
     en: "Main"
     uk: "Головне меню"
+  site-title:
+    en: "cyber threat intelligence bulletin"
+    uk: "бюлетень розвідки кіберзагроз"
   description:
-    en: "Who attacks Ukraine, how they get in and whom they go after, from public reports"
-    uk: "Хто атакує Україну, як проникає і на кого полює, за відкритими звітами"
+    en: "A weekly threat intelligence bulletin: who attacks Ukraine, what from elsewhere could work here, and which vulnerabilities to fix first"
+    uk: "Тижневий бюлетень розвідки кіберзагроз: хто атакує Україну, що з чужих загроз може спрацювати й тут і які вразливості виправити першими"
   skip:
-    en: "Skip to the content"
-    uk: "До змісту"
+    en: "Skip to the main text"
+    uk: "Перейти до основного тексту"
   public-sources-only:
     en: "Public sources only."
     uk: "Лише відкриті джерела."
@@ -92,23 +95,14 @@ texts:
     en: "A drawn map: a fort with a signal tower, and flags for this week's news"
     uk: "Мальована мапа: січ із сигнальною вежею і прапорці з новинами тижня"
   exploit-code:
-    en: "Attack code is public for"
-    uk: "Код атаки відкрито для"
+    en: "Public attack code that we know of"
+    uk: "Відкритий код атаки, про який ми знаємо"
   marks:
     en: "Marks."
     uk: "Позначки."
   mark-rating-means:
-    en: "the letter is the reliability of the source (A is the best, F can't be judged), the number is how well the statement is confirmed (1 is the best)."
-    uk: "літера - надійність джерела (A найвища, F оцінити не можна), цифра - наскільки підтверджено (1 найбільше)."
-  mark-kev-means:
-    en: "already used in attacks, according to CISA."
-    uk: "уже атакують, за даними CISA."
-  mark-att-means:
-    en: "the vendor or researchers report attacks."
-    uk: "про атаки повідомляють вендор або дослідники."
-  mark-poc-means:
-    en: "attack code is public."
-    uk: "є публічний код атаки."
+    en: "the letter is the reliability of the source (A is the best, F can't be judged), the number is how well the statement is confirmed (1 is the best; a flaw in KEV gets it too)."
+    uk: "літера - надійність джерела (A найвища, F оцінити не можна), цифра - наскільки підтверджено (1 найбільше, його має й вразливість із KEV)."
   mark-gir-means:
     en: "GIR is a general intelligence requirement, a standing question of this bulletin."
     uk: "GIR - постійна вимога розвідки."
@@ -142,6 +136,9 @@ texts:
   all-issues:
     en: "All issues"
     uk: "Усі випуски"
+  who-writes:
+    en: "Drafted by AI, approved by a person"
+    uk: "Чернетку готує ШІ, затверджує людина"
   published-on:
     en: "Published on"
     uk: "Опубліковано"
@@ -365,8 +362,8 @@ texts:
     en: "Ukraine’s response team writes about clusters it numbers itself, from UAC-0001 up. Here they are in one table."
     uk: "Команда реагування України пише про кластери, які сама нумерує, від UAC-0001. Тут вони в одній таблиці."
   report:
-    en: "Report"
-    uk: "Звіт"
+    en: "What we wrote about"
+    uk: "Про що писали"
   team-reports-note:
     en: "Reports open on CERT-UA’s site. This table holds only facts about them, not their text. Tools and ATT&CK techniques were found by word rules, so don’t build detections on them."
     uk: "Звіти відкриваються на сайті CERT-UA. У таблиці лише факти про них, без тексту. Інструменти й техніки ATT&CK знайдено за правилами пошуку слів, тож не будуйте на них виявлення."
@@ -376,15 +373,15 @@ texts:
   n-of-all:
     en: "{n} of {all}"
     uk: "{n} із {all}"
+  not-covered:
+    en: "We haven't written about this. That doesn't mean there is no threat: see <a href='{products}'>the products we watch</a> and <a href='{follow}'>how to follow the rest</a>."
+    uk: "Ми про це не писали. Це не означає, що загрози немає: ось <a href='{products}'>продукти, за якими ми стежимо</a>, і <a href='{follow}'>як стежити за рештою</a>."
   nothing-here-matches:
     en: "Nothing here matches."
     uk: "Тут збігів немає."
   other-briefs:
     en: "Other bulletins"
     uk: "Інші бюлетені"
-  published:
-    en: "Published"
-    uk: "Дата"
   source:
     en: "Source"
     uk: "Джерело"
@@ -392,8 +389,8 @@ texts:
     en: "Everything we covered"
     uk: "Усе, про що ми писали"
   archive-intro:
-    en: "Every report behind this site. Newest first; nothing leaves this list."
-    uk: "Кожен звіт, на який спирається сайт. Спершу нові; зі списку нічого не зникає."
+    en: "News and vulnerabilities from every issue. Newest first; nothing leaves this list. The date is that of the issue; for reports that weren't in an issue, that of the report. The search also finds names from the text of our news, such as UAC-0184."
+    uk: "Новини й вразливості з усіх випусків. Спершу нові; зі списку нічого не зникає. Дата - це дата випуску, а для звітів, яких у випусках не було, - дата звіту. Пошук знаходить і назви з тексту наших новин, наприклад UAC-0184."
   archive-find:
     en: "Did we cover it?"
     uk: "Чи писали ми про це?"
@@ -1046,8 +1043,8 @@ texts:
     en: "In the bulletin"
     uk: "У бюлетені"
   products-in-note:
-    en: "The most widespread and most critical products, by type. If yours isn’t here, follow it yourself: see how below."
-    uk: "Найпоширеніші й найкритичніші продукти за типами. Якщо вашого тут немає, стежте за ним самостійно: нижче є інструкція."
+    en: "Widespread products by type, and those we learned were attacked. If yours isn’t here, follow it yourself: see how below."
+    uk: "Поширені продукти за типами і ті, про атаки на які ми дізналися. Якщо вашого тут немає, стежте за ним самостійно: нижче є інструкція."
   products-out:
     en: "Not in the bulletin"
     uk: "Поза бюлетенем"
@@ -1156,4 +1153,4 @@ source_names:
   - [" and ", " і "]
 
 # Examples shown in the search boxes
-examples: {names: Shuckworm, watch: PsExec, groups: Remcos, team-reports: UAC-0099, archive: FortiMail}
+examples: {names: Shuckworm, watch: PsExec, groups: Remcos, team-reports: UAC-0099, archive: SonicWall}
