@@ -1,0 +1,16 @@
+# Words that the program looks for in a bulletin, in both languages. The writer uses them exactly so:
+# skills/cti-bulletin/references/format.md explains each one.
+
+map: {en: On the map, uk: На мапі}                # "**On the map:** name - a few words" under a news heading puts a flag on the front page
+first: {en: Update first, uk: Оновити першими}    # the main point that lists the products to update first
+next: {en: Update next, uk: Оновити далі}         # and the one with the rest
+between: {en: [and, "on"], uk: [та, і, й, в, у]}    # besides commas, these words end the name of a product in those lists
+
+facts:                                            # what to look up, as opposed to what to do: shown as a list under the steps
+  en: [IOC, Hunting, Detection rules, NIST SP 800-53]
+  uk: [IOC, Полювання, Правила виявлення, NIST SP 800-53]
+
+marks:                                            # in bold in the text, a label on the page
+  kev: {en: KEV, uk: KEV}
+  att: {en: Attacked, uk: Атакують}
+  poc: {en: PoC, uk: PoC}
