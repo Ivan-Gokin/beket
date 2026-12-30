@@ -94,12 +94,24 @@ def row(number, title, text, when, run=""):
 def facts(r, land, techniques, links):
     """What the rest of the program needs to know about a report. From its text, or as it was stored."""
     if "text" not in r:
-        return r["facts"]
+        return _regroup(r["facts"], land)
     whole = f"{r['title']}\n{r['text']}"
     line, seen = describe(r, land, techniques), land.read(r["title"], r["text"], True)
     return {"line": {k: v for k, v in line.items() if k != "report_text"}, "read": seen, "techniques": {n: techniques.names[n] for n in techniques.mapped(whole)},
             "people": bool(PEOPLE.search(r["text"])), "cves": list(dict.fromkeys(CVE.findall(r["text"]))), "possible": links.possible(INDICATORS.split(r["text"])[0]),
             "sectors": sectors_in(r["title"], r["text"]), "victims": victims_in(r["title"], INDICATORS.split(r["text"])[0])}
+
+
+def _regroup(known, land):
+    """A stored report that names one number and one group: if a person has moved that number to another group since, the report goes with it."""
+    line, seen = known["line"], known["read"]
+    number = line.get("clusters", "")
+    if not seen or len(seen[0]) != 1 or not PLACE.number.fullmatch(number):
+        return known
+    now, before = (next(iter(land.rules.groups_in(name)), name) for name in (number, seen[0][0]))
+    if now == before or land.left_out(now):
+        return known
+    return {**known, "line": {**line, "group": now, "country": land.rules.countries.get(now) or ""}, "read": [[now], seen[1]]}
 
 
 def digest(r, land, techniques, links):
@@ -181,7 +193,7 @@ def read_archive(store, state, client, sleep, run_id, now, digest=None):
 def describe(r, land, techniques):
     """Everything the table says about one report."""
     if "text" not in r:
-        return {**{PLACE.old_columns.get(k, k): v for k, v in r["facts"]["line"].items()}, "report_text": ""}
+        return {**{PLACE.old_columns.get(k, k): v for k, v in _regroup(r["facts"], land)["line"].items()}, "report_text": ""}
     rules, prose = land.rules, INDICATORS.split(r["text"])[0]
     numbers = list(dict.fromkeys(PLACE.numbers.findall(r["title"]))) or list(dict.fromkeys(PLACE.numbers.findall(prose[:1500])))
     seen = land.read(r["title"], r["text"], True) or ([], [])

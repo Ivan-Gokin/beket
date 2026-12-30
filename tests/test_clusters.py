@@ -17,7 +17,7 @@ def report(groups, tools, run="", n=1):
 
 def test_the_shipped_clusters(land):  # noqa: F811
     c, uk = land.clusters, language.load("uk")
-    assert len(c.all) == 67 and sum(len(x["numbers"]) for x in c.all) == 76
+    assert len(c.all) == 68 and sum(len(x["numbers"]) for x in c.all) == 76
     assert all(uk(name) != name for name in c.families.values())
     assert c.group["UAC-0082"] == "Sandworm" and c.family["Sandworm"] == "gru" and c.family["Turla"] == "fsb"
     for x in c.all:        # nobody is named without a level of certainty
@@ -48,7 +48,7 @@ def test_hints(land):  # noqa: F811
 def test_the_list_shows_who_is_behind(land, store):  # noqa: F811
     rows = land.rows(store)
     table = {g["group"]: g["family"] for g in land.table(rows, NOW)}
-    assert (table["APT28"], table["Turla"], table["Gorbag"], table["GitPower campaign"], table["UAC-0226"]) == ("gru", "fsb", "russia", "other", "none")
+    assert (table["APT28"], table["Turla"], table["Gorbag"], table["GitPower campaign"], table["UAC-0226"]) == ("gru", "fsb", "russia", "north_korea", "none")
     page = land.page(rows, NOW, brief.escape)
     behind = page.split("## By who is behind them")[1].split("\n## ")[0]
     assert "| FSB | " in behind and "**Turla**" in behind and "[UAC-0020](https://cert.gov.ua/article/37815) Vermin, 2024-08" in behind

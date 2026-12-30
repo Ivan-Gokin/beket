@@ -23,7 +23,7 @@ def rules():
 @pytest.mark.parametrize("text, groups", [
     ("Fancy Bear phishes again", ["APT28"]), ("APT 28 and APT-28", ["APT28"]), ("Sandworm-linked wiper", ["Sandworm"]),
     ("UAC-0010 returns", ["Gamaredon Group"]), ("Midnight Blizzard", ["APT29"]), ("NoName057(16) DDoS", ["NoName057(16)"]),
-    ("Cadet Blizzard", ["Cadet Blizzard"]),                 # listed under two groups, so it stands for itself
+    ("Cadet Blizzard", ["Ember Bear"]),                 # the national team and CISA have them as one group
     ("Grizzly Steppe", ["Grizzly Steppe"]),
     ("A snake at the summit, in a castle of Calcium. Snake, SUMMIT, Group 100", []),       # ordinary words
     ("fancy bear costume, a sandworm in Dune", []), ("https://x.test/apt28x and turla.example.com", [])])

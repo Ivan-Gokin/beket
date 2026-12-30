@@ -458,11 +458,14 @@ texts:
     en: "{letter}: source. {number}: claim"
     uk: "{letter}: джерело. {number}: твердження"
   mark-legend:
-    en: "A mark such as [B2] stands by every relationship between groups. The letter rates the source, the number rates the claim. Press it to open the source."
-    uk: "Позначка на кшталт [B2] стоїть біля кожного зв'язку між групами. Літера оцінює джерело, цифра - твердження. Натисніть її, щоб відкрити джерело."
+    en: "A mark such as [B2] stands by every relationship between groups and by who is behind a group. The letter rates the source, the number rates the claim. Press it to open the source."
+    uk: "Позначка на кшталт [B2] стоїть біля кожного зв'язку між групами й біля того, хто за групою стоїть. Літера оцінює джерело, цифра - твердження. Натисніть її, щоб відкрити джерело."
   mark-scale:
     en: "All links and the scale"
     uk: "Усі зв'язки і шкала"
+  link known as:
+    en: "known as"
+    uk: "відома як"
   link part of:
     en: "part of"
     uk: "частина"

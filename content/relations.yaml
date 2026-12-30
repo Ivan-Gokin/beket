@@ -1,7 +1,7 @@
 # How the clusters are linked. Drafted with AI from public reports (October 2026). A link needs a public source, or it isn't listed.
 # The pipeline never adds a link by itself: when a new report names two groups in one sentence, it lists a possible link for you to check.
 # Your own links go into my_relations.yaml, in the same form.
-#   link   part of | also numbered | passes access to | works with | uses tools of | overlaps with | resembles
+#   link   known as | part of | also numbered | passes access to | works with | uses tools of | overlaps with | resembles
 #   date   as exact as the source: a day, a month (2024-12) or a year
 #   sure   high | medium | low, as the source puts it; left out if the source gives none
 #   note   a comment, shown next to the source. Its Ukrainian wording is in uk.yaml
@@ -46,4 +46,27 @@
 - {from: UAC-0051, link: also numbered, to: UAC-0057 (Ghostwriter), by: CERT-UA, date: 2022-03-07, url: "https://cert.gov.ua/article/37626"}
 - {from: UAC-0096, link: also numbered, to: UAC-0050, by: CERT-UA, date: 2023-02-21, url: "https://cert.gov.ua/article/3863542"}
 - {from: UAC-0247, link: also numbered, to: UAC-0244, by: CERT-UA, date: 2026-04-20, url: "https://cert.gov.ua/article/6288271"}
-- {from: UAC-0168, link: also numbered, to: UAC-0132 (RomCom), sure: medium, by: Microsoft, date: 2023-07-11, url: "https://www.microsoft.com/en-us/security/blog/2023/07/11/storm-0978-attacks-reveal-financial-and-espionage-motives/"}
+- {from: UAC-0168, link: also numbered, to: UAC-0132 (RomCom), sure: medium, by: Microsoft, date: 2023-07-11, note: "Microsoft describes the same campaign but doesn't give the number", url: "https://www.microsoft.com/en-us/security/blog/2023/07/11/storm-0978-attacks-reveal-financial-and-espionage-motives/"}
+
+# A number and the name everybody knows. "known as" says that both are one group
+- {from: UAC-0001, link: known as, to: APT28, by: CERT-UA, date: 2024-07, url: "https://cert.gov.ua/article/6280129"}
+- {from: UAC-0002, link: known as, to: Sandworm, by: CERT-UA, date: 2026-08, url: "https://cert.gov.ua/article/6318863"}
+- {from: UAC-0010, link: known as, to: Gamaredon Group, by: CERT-UA, date: 2023-07, url: "https://cert.gov.ua/article/5160737"}
+- {from: UAC-0003, link: known as, to: Turla, by: CERT-UA, date: 2023-07, url: "https://cert.gov.ua/article/5213167"}
+- {from: UAC-0029, link: known as, to: APT29, by: SSSCIP, grade: A, date: 2023-09, url: "https://cip.gov.ua/services/cm/api/attachment/download?id=60068"}
+- {from: UAC-0036, link: known as, to: Callisto, sure: medium, by: SSSCIP, grade: A, date: 2025, note: "Named in the chart on page 4, where some labels carry question marks", url: "https://cip.gov.ua/services/cm/api/attachment/download?id=69131"}
+- {from: UAC-0056, link: known as, to: Ember Bear, by: CISA and partners, grade: A, date: 2024-09-05, url: "https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-249a", confirmed: "https://cert.gov.ua/article/3947787"}
+- {from: UAC-0057, link: known as, to: Ghostwriter, by: CERT-UA, date: 2023-07, url: "https://cert.gov.ua/article/5098518"}
+- {from: UAC-0190, link: known as, to: Void Blizzard, sure: medium, by: CERT-UA, date: 2026-01, url: "https://cert.gov.ua/article/6286942"}
+- {from: UAC-0020, link: known as, to: Vermin, by: CERT-UA, date: 2022-03-17, url: "https://cert.gov.ua/article/37815"}
+- {from: UAC-0035, link: known as, to: InvisiMole, by: CERT-UA, date: 2022-03-18, url: "https://cert.gov.ua/article/37829"}
+- {from: UAC-0114, link: known as, to: Winter Vivern, by: CERT-UA, date: 2023-02-01, url: "https://cert.gov.ua/article/3761023"}
+- {from: UAC-0026, link: known as, to: Scarab, sure: high, by: SentinelLabs, date: 2022-03-24, url: "https://www.sentinelone.com/labs/chinese-threat-actor-scarab-targeting-ukraine/"}
+- {from: UAC-0185, link: known as, to: UNC4221, by: CERT-UA, date: 2024-12-07, url: "https://cert.gov.ua/article/6281632", confirmed: "https://cloud.google.com/blog/topics/threat-intelligence/russia-targeting-signal-messenger"}
+- {from: UAC-0132, link: known as, to: RomCom, sure: medium, by: CERT-UA, date: 2022-10-21, note: "CERT-UA calls the group behind RomCom Tropical Scorpius, or UNC2596, and considers the tie possible", url: "https://cert.gov.ua/article/2394117"}
+- {from: UAC-0008, link: known as, to: BuhTrap, by: CERT-UA, date: 2022-02, url: "https://cert.gov.ua/article/37246"}
+- {from: UAC-0106, link: known as, to: XakNet, by: SSSCIP, grade: A, date: 2023-09, url: "https://cip.gov.ua/services/cm/api/attachment/download?id=60068"}
+- {from: UAC-0118, link: known as, to: FRwL, by: CERT-UA, date: 2022-11-11, url: "https://cert.gov.ua/article/2724253"}
+- {from: UAC-0177, link: known as, to: Joker DPR, by: CERT-UA, date: 2023-12, url: "https://cert.gov.ua/article/6276799"}
+- {from: UAC-0255, link: known as, to: Cyber Serp, by: CERT-UA, date: 2026-03-29, url: "https://cert.gov.ua/article/6288047"}
+- {from: UAC-0184, link: overlaps with, to: Hive0156, by: IBM X-Force, grade: B, date: 2025, note: "IBM says the overlap is strong", url: "https://www.ibm.com/think/x-force/hive0156-continues-remcos-campaigns-against-ukraine"}

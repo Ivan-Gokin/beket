@@ -346,7 +346,7 @@ class Site(guide.Guide, method.Method, front.Front):
     def mark(self, r):
         """[B2] after a relationship: the letter rates the source, the number the claim. It opens the source."""
         scale = self.t("mark-means", letter=self.t(f'letter-{r["rating"][0].lower()}'), number=self.t(f'number-{r["rating"][1]}'))
-        return f'<a class="adm" href="{_url(r["url"])}" title="{_(scale)}. {_(self.by(r["by"]))}, {_(self.day(r["date"]))}">[{r["rating"]}]</a>'
+        return f'<a class="adm" href="{_url(r["url"])}" title="{_(scale)}. {_(self.by(r["by"]))}{f", {_(self.day(r['date']))}" if r.get("date") else ""}">[{r["rating"]}]</a>'
 
     def relatives(self, group):
         """What links this group to others, each with its mark."""
@@ -354,7 +354,7 @@ class Site(guide.Guide, method.Method, front.Front):
         return _cap("; ".join(lines))
 
     def mark_legend(self, groups):
-        shown = any(self.kin.get(g["group"]) or set(g["numbers"]) & set(self.same) for g in groups)
+        shown = any(g["service"] or self.kin.get(g["group"]) or set(g["numbers"]) & set(self.same) for g in groups)
         return f'<p class="s">{self.t("mark-legend")} <a href="{self.link("links")}">{self.t("mark-scale")}</a></p>' if shown else ""
 
     def starred(self):
@@ -371,7 +371,7 @@ class Site(guide.Guide, method.Method, front.Front):
             last = next(r for r in reversed(self.rows) if g["group"] in r["groups"])
             tools = "".join(f'<a href="{_url(self.tool_from[(g["group"], t)][1])}">{_(t)}</a> ' for t in g["tools"] if (g["group"], t) in self.tool_from)
             sure = f'; {self.say(g["words"]) if g["words"] else self.t("sure-" + g["sure"])}' if g["sure"] else ""
-            who = f'<a href="{_url(g["url"])}">{_(_cap(self.say(g["service"])))}</a><span class="s">{_(self.by(g["by"]) + sure)}</span>' if g["service"] else self.t('not-stated')
+            who = f'<a href="{_url(g["url"])}">{_(_cap(self.say(g["service"])))}</a> {self.mark(g)}<span class="s">{_(self.by(g["by"]) + sure)}</span>' if g["service"] else self.t('not-stated')
             goal = _cap(", ".join(self.say(x) for x in g["goal"].split(", "))) if g["goal"] else self.t('not-known')
             tags = (f'<span class="tag on" data-day="{g["seen"]}">{self.t('active-this-week')}</span>' if g["week"] else "") + (f'<span class="tag" data-day="{fresh["date"]}">{self.t('new-ttp')}</span>' if g["new_ttp"] else "")
             new = f'<span class="s"><b>{self.t('new')}:</b> <a href="{_url(fresh["url"])}">{_(self.say(fresh["what"]))}</a></span>' if fresh and g["new_ttp"] else ""
