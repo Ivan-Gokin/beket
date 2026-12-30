@@ -11,15 +11,15 @@ from .fetch import host_allowed
 from .landscape import _cell
 from .sources import _read
 
-KINDS = ("passes access to", "works with", "uses tools of", "part of", "overlaps with", "resembles", "also numbered", "none")
-SAME = ("part of", "also numbered")        # these say that a number belongs to a group, not that two groups are linked
+KINDS = ("passes access to", "works with", "uses tools of", "known as", "part of", "overlaps with", "resembles", "also numbered", "none")
+SAME = ("known as", "part of", "also numbered")        # these say that a number belongs to a group, not that two groups are linked
 SURE = {"high": "2", "": "2", "medium": "3", "low": "4"}      # what the source says about its own claim, as an Admiralty number
 RATING = re.compile(r"[A-F][1-6]")
 TABLE = "landscape/relations.csv"
 CUE = WORDS("linked")
 
 
-def _grades(folder):
+def source_grades(folder):
     """{source id: (its Admiralty letter, its hosts)}, from the same lists that grade the feeds. Social sites are shared by everyone, so their hosts don't count."""
     known = {}
     for name in ("sources.yaml", "my_sources.yaml"):
@@ -38,7 +38,7 @@ def rate(link, grades):
 
 
 def load(folder=CONTENT):
-    raw, grades = [], _grades(folder)
+    raw, grades = [], source_grades(folder)
     for name in ("relations.yaml", "my_relations.yaml"):
         path = folder / name
         try:

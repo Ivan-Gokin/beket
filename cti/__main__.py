@@ -139,7 +139,7 @@ def write_landscape(store, now):
     ttps.update(store, attacks, ttps.Attack(), now.date().isoformat())
     described = [{**r, "techniques": f["techniques"], "groups": (f["read"] or ([],))[0], "people": f["people"], "cves": f["cves"]}
                  for r in reports_ for f in [team.facts(r, land, techniques, links)]]
-    store.put(facts.KEY, facts.text(facts.build(land, attacks, described, topics.directory(store), now)).encode())
+    store.put(facts.KEY, facts.text(facts.build(land, attacks, described, topics.directory(store), links, now)).encode())
     return land, attacks, links, described
 
 

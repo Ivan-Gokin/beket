@@ -237,7 +237,7 @@ A filter for banks shows the groups with `finance` first, then those with `any`.
 
 ### Clusters
 
-`content/clusters.yaml` holds 76 UAC numbers in 67 clusters, from the owner's handbook and the state's half-year reports. It does three things:
+`content/clusters.yaml` holds 76 UAC numbers in 68 clusters, from the owner's handbook and the state's half-year reports. It does three things:
 
 - **Sorts the groups by who is behind them:** the GRU, the FSB, crime and so on, with how sure the sources are. The older clusters that no report in the list covers appear there too.
 - **Teaches the pipeline the names of their tools,** so it finds them in vendor reports.
@@ -260,7 +260,7 @@ The starting list was drafted with AI. Give a group, a link, a cluster or a thre
 
 ### How the groups are linked
 
-`content/relations.yaml` holds the known links, each with its source, a comment and a rating: one group passing access to another, a subcluster, a shared tool, a resemblance, or one group under several numbers.
+`content/relations.yaml` holds the known links, each with its source, a comment and a rating: one group passing access to another, a subcluster, a shared tool, a resemblance, one group under several numbers, or a number and the name everybody knows (`known as`). A number that belongs to a named group needs such a link with a source: a test checks it.
 
 **Ratings** follow the Admiralty scale, which rates the source and the claim apart. B2 means a usually reliable source and a claim that is probably true.
 
@@ -269,7 +269,9 @@ The starting list was drafted with AI. Give a group, a link, a cluster or a thre
 | Letter, the source | Its grade in `content/sources.yaml`, found by its name or by the site the report is on; F if neither is listed | `grade: C` on one link, or the source's grade in `my_sources.yaml` |
 | Number, the claim | 1 if `confirmed` holds the address of a second, independent report. Otherwise what the source says about its own claim: 2 for high confidence or no stated doubt, 3 for medium, 4 for low | `rating: C3`, which overrules both parts |
 
-A number from 1 to 4 set this way is a starting point, not a judgement. No link has a 1 yet.
+A number from 1 to 4 set this way is a starting point, not a judgement.
+
+**Who is behind a group** gets its mark by the same rules, from `by`, `url`, `sure`, `grade` and `confirmed` in `content/landscape.yaml`. If a statement is read through someone else, it goes one letter down.
 
 The program never adds a link by itself. When a report names two groups in one sentence with a word such as "overlaps" or "handed over", the check list shows it as a possible link, with the sentence. Record it in `content/my_relations.yaml`, or reject it there with `link: none`.
 
@@ -449,7 +451,7 @@ With your own domain, enter it under Settings > Pages and add the variable `SITE
 
 | Part | One entry | Key |
 | --- | --- | --- |
-| `groups` | Names, cluster numbers, who is behind it and who says so, the fields it goes after, ways in, last seen, and the day a person approved it | A number in `clusters`, such as UAC-0050. Names differ between companies, numbers don't |
+| `groups` | Names, cluster numbers, who is behind it and who says so (`attribution`), how each number belongs to the name (`ties`), both with an Admiralty mark and the address of the source, the fields it goes after, ways in, last seen, and the day a person approved it | A number in `clusters`, such as UAC-0050. Names differ between companies, numbers don't |
 | `reports` | Address, dates, source, groups, the fields it speaks of, tools, ATT&CK techniques, CVEs | `url` |
 | `activity` | The last month a cluster was active, by the state's half-year reports, also for clusters that no report covers | A cluster number |
 

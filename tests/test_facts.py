@@ -20,8 +20,8 @@ def build(tmp_path, public=True):
 
 def test_the_shape_that_others_rely_on(tmp_path):
     out, store = build(tmp_path)
-    assert out["schema"] == 1 and set(out) == {"schema", "made", "country", "sectors", "activity", "groups", "reports"}
-    assert set(out["groups"][0]) == {"name", "clusters", "also", "attribution", "aim", "sectors", "victims", "ways", "first", "seen", "reviewed"}
+    assert out["schema"] == 1 and set(out) == {"schema", "made", "country", "sectors", "families", "activity", "groups", "reports"}
+    assert set(out["groups"][0]) == {"name", "clusters", "ties", "also", "family", "attribution", "aim", "sectors", "victims", "ways", "first", "seen", "reviewed"}
     assert set(out["reports"][0]) == {"url", "date", "seen", "title", "source", "official", "numbers", "groups", "sectors", "tools", "techniques", "cves"}
     assert len({r["url"] for r in out["reports"]}) == len(out["reports"]) and all(r["url"].startswith("https://") for r in out["reports"])
     assert {g for r in out["reports"] for g in r["groups"]} == {g["name"] for g in out["groups"]}          # every reference resolves
@@ -51,6 +51,35 @@ def test_a_number_finds_its_group(tmp_path):
             assert owner.setdefault(n, g["name"]) == g["name"]
     assert owner["UAC-0001"] == "APT28" and owner["UAC-0002"] == "Sandworm" == owner["UAC-0133"] and owner["UAC-0247"] == "UAC-0244" and owner["UAC-0255"] == "Cyber Serp"
     assert not [n for g in groups for n in g["also"] if n.upper().startswith("UAC-")] and "Shuckworm" in next(g for g in groups if g["name"] == "Gamaredon Group")["also"]
+
+
+def test_how_sure_we_are_of_a_number_and_of_who_is_behind_it():
+    """A number stands by a name only with a mark and a source that says so; the same goes for who is behind the group."""
+    from cti import relations
+    ties = {r["from"]: r for r in relations.load() if r["link"] in relations.SAME}
+    assert ties["UAC-0036"]["rating"] == "A3" and ties["UAC-0190"]["rating"] == "A3" and ties["UAC-0056"]["rating"] == "A1" and ties["UAC-0026"]["rating"] == "B2"
+    grades = relations.source_grades(content.CONTENT)
+    assert relations.rate({"by": "Vendor nobody rated", "url": "https://vendor.test/x", "sure": ""}, grades) == "F2" and relations.rate({"by": "ESET", "url": "https://x.test", "sure": "low"}, grades) == "B4"
+
+
+def test_every_number_in_the_shipped_list_has_a_source(tmp_path):
+    from cti import landscape, relations
+    rules = topics.load(LocalStore(tmp_path, True))
+    ties = {r["from"] for r in relations.load() if r["link"] in relations.SAME}
+    main = {c["numbers"][0]: next(iter(rules.groups_in(c["numbers"][0])), "") for c in landscape.clusters.load()[1]}
+    everything = {n: next(iter(rules.groups_in(n)), "") for c in landscape.clusters.load()[1] for n in c["numbers"]}
+    assert not [n for n, g in everything.items() if g and g != n and n not in ties], "a number that belongs to a named group needs a link with a source"
+    assert main["UAC-0100"] == "UAC-0100" and main["UAC-0106"] == "XakNet"
+
+
+def test_a_stored_report_follows_its_number():
+    """The texts aren't kept, so when a person moves a number to another group, the stored facts have to move too."""
+    from cti import landscape
+    land = landscape.Landscape(topics.Rules([], [{"name": "Named"}, {"name": "UAC-0100"}, {"name": "UAC-0106", "also": ["Other"]}], []))
+    stored = lambda numbers, *groups: {"id": "1", "facts": {"line": {"clusters": numbers, "group": "; ".join(groups), "country": "RU"}, "read": [list(groups), []]}}
+    groups = lambda r: team.facts(r, land, None, None)["read"][0]
+    assert groups(stored("UAC-0100", "Named")) == ["UAC-0100"] and team.describe(stored("UAC-0100", "Named"), land, None)["group"] == "UAC-0100"
+    assert groups(stored("UAC-0100; UAC-0106", "Named")) == ["Named"] and groups(stored("UAC-0100", "Named", "Other")) == ["Named", "Other"]        # not clear which name the number gave
 
 
 def test_it_says_facts_not_conclusions(tmp_path):

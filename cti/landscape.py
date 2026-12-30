@@ -87,7 +87,9 @@ def _fold(name):
 
 class Landscape:
     def __init__(self, rules, folder=CONTENT):
-        self.rules = rules
+        from . import relations         # it needs this module first
+        self.rules, self._grades = rules, relations.source_grades(folder)
+        self._rate = relations.rate
         self.start, self.judged, self.tools, self.hide, self.ranking, self.elsewhere, self.sectors = load_config(folder)
         self.read_in_full = readings.load(self.sectors, folder)
         self.activity = readings.activity(folder)
@@ -195,7 +197,7 @@ class Landscape:
             cited = judged if judged.get("url") else {}        # who is behind a group is shown only with a public source
             out.append({"group": group, "numbers": sorted(set(numbers.get(group, [])) - {group}), "country": self.rules.countries.get(group) or "",
                         "family": judged.get("family") or self.clusters.family.get(group, "none"),
-                        "service": cited.get("service", ""), "sure": cited.get("sure", ""), "words": cited.get("words", ""), "by": cited.get("by", ""), "url": cited.get("url", ""),
+                        "service": cited.get("service", ""), "sure": cited.get("sure", ""), "words": cited.get("words", ""), "by": cited.get("by", ""), "url": cited.get("url", ""), "rating": self._rating(cited), "confirmed": cited.get("confirmed", ""),
                         "aim": judged.get("aim", "unclear"), "probably": bool(judged.get("probably")), "goal": judged.get("goal", ""), "note": judged.get("note", ""), "warn": judged.get("warn", ""), "reviewed": str(judged.get("reviewed", "")),
                         "status": "active" if age <= ACTIVE else "quiet" if age <= QUIET else "dormant", "most_active": group in ranked,
                         "path": judged.get("path", ""), "ways": judged.get("ways") or [], "hits": [k for k in self.sectors if k in said and k not in (judged.get("not_hits") or []) or k == "any" and k in (judged.get("hits") or [])], "victims": said, "seen": seen, "fresh": fresh[::-1],
@@ -204,6 +206,10 @@ class Landscape:
                         "year": sum(now.date() - date.fromisoformat(r["date"]) <= timedelta(days=365) for r in mine),
                         "tools": sorted(tools, key=lambda t: (tools[t], t), reverse=True)})
         return sorted(out, key=lambda g: (g["last"], g["most_active"], g["group"]), reverse=True)
+
+    def _rating(self, who):
+        """The Admiralty mark of who is behind a group, such as B2, by the same rules as for the links."""
+        return self._rate({**who, "sure": who.get("sure", "")}, self._grades) if who.get("service") else ""
 
     def for_sector(self, table, sector):
         """(groups that go after this type of organisation, groups that no report ties to it). Those that name it come first."""

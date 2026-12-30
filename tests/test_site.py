@@ -175,7 +175,7 @@ def test_every_relationship_has_a_rating_and_its_source(full, folder, tmp_path):
         return lambda name: (tmp_path / "out" / name).read_text("utf-8")
 
     (folder / "my_landscape.yaml").write_text("groups: [{name: Turla, reviewed: 2026-12-27}, {name: Gamaredon Group, reviewed: 2026-12-27}]")
-    assert not build(full, folder).kin and "class=\"adm\"" not in pages()("groups.html")           # an unapproved link is shown nowhere
+    assert not build(full, folder).kin and pages()("groups.html").count("class=\"adm\"") == 2       # one mark each for who is behind them;         # an unapproved link is shown nowhere
     (folder / "my_relations.yaml").write_text("- {from: Gamaredon Group, to: Turla, reviewed: 2026-12-27}\n- {from: UAC-0024, to: UAC-0003 (Turla), reviewed: 2026-12-27}")
     for lang, gives, gets in (("en/", "Passes access to Turla", "Gets access from Gamaredon"), ("", "Передає доступ Turla", "Отримує доступ від Gamaredon")):
         for name in ("groups", "start"):

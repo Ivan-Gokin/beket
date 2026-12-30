@@ -15,10 +15,18 @@
 - {name: UAC-0050, also: [DaVinci Group, Mercenary Akula, Fire Cells Group, UAC-0096]}
 - {name: RomCom, also: [Storm-0978, Tropical Scorpius, UAC-0132, UAC-0168]}
 - {name: InvisiMole, also: [UAC-0035]}
+- {name: Ember Bear, also: [SaintBear, Cadet Blizzard, DEV-0586, UNC2589, Bleeding Bear, UAC-0056], country: RU}    # one group for CERT-UA and CISA; MITRE keeps Saint Bear apart
+- {name: Scarab, also: [UAC-0026]}
+- {name: BuhTrap, also: [Buhtrap, UAC-0008]}
+- {name: Winter Vivern, also: [TA473, TAG-70, UAC-0114]}
+- {name: Joker DPR, also: [JokerDPR, UAC-0177]}
+- {name: FRwL, also: [From Russia with Love, Z-Team, UAC-0118]}
+- {name: Vermin, also: [UAC-0020]}
 - {name: UAC-0184, also: [Storm-2049, Hive0156]}
-- {name: UAC-0185, also: [UNC4221]}
+- {name: UNC4221, also: [UAC-0185]}
 - {name: UAC-0063, also: [TAG-110]}
-- {name: XakNet, also: [XakNet Team, UAC-0100, UAC-0106]}
+- {name: XakNet, also: [XakNet Team, UAC-0106]}
+- {name: UAC-0100}       # online fraud, says CERT-UA; the MISP list takes it for XakNet
 - {name: GREYVIBE}
 - {name: COBA campaign}
 - {name: Azalea campaign}                                         # the malware itself is sold to several operators, so it is no alias
