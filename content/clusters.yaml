@@ -54,6 +54,7 @@ clusters:
   - {numbers: [UAC-0173], name: Black notaries, uk: Чорні нотаріуси, family: crime, sure: high, seen: "2026-06", public: [AsyncRAT, DarkCrystal RAT, XWorm], url: "https://cert.gov.ua/article/5628441"}
   - {numbers: [UAC-0277], name: LUNEXSTEALER, family: crime, sure: low, seen: "2026-09", tools: [LUNARAXE, LUNEXSTEALER, NAIVEMESS], url: "https://cert.gov.ua/article/6319983"}
   - {numbers: [UAC-0118], name: FRwL (From Russia with Love), family: public, sure: low, seen: "2022", tools: [Somnia], url: "https://cert.gov.ua/article/2724253"}
+  - {numbers: [UAC-0250], name: "Mail server flaws, backup codes", uk: "Вразливості поштового сервера, резервні коди", family: none, seen: "2025-12", url: "https://cip.gov.ua/services/cm/api/attachment/download?id=74645"}
   - {numbers: [UAC-0252], name: PalachPro, family: public, sure: medium, seen: "2026-02", tools: [DEAFTICK, SHADOWSNIFF], public: [SALATSTEALER], url: "https://cert.gov.ua/article/6287707"}
   - {numbers: [UAC-0255], name: Cyber Serp, uk: Кибер Серп, family: public, sure: medium, seen: "2026-03", tools: [AGEWHEEZE], url: "https://cert.gov.ua/article/6288047"}
   - {numbers: [UAC-0026], name: "Scarab, HeaderTip", family: other, sure: medium, seen: "2022-03", tools: [HeaderTip], url: "https://www.sentinelone.com/labs/chinese-threat-actor-scarab-targeting-ukraine/"}
@@ -76,8 +77,12 @@ clusters:
   - {numbers: [UAC-0219], name: WRECKSTEEL, family: none, seen: "2025-03", tools: [WRECKSTEEL], url: "https://cert.gov.ua/article/6282902"}
   - {numbers: [UAC-0226], name: GIFTEDCROOK, family: none, seen: "2025-06", tools: [GIFTEDCROOK], url: "https://cert.gov.ua/article/6282946"}
   - {numbers: [UAC-0227], name: SVG and ClickFix mailings, uk: Розсилки SVG і ClickFix, family: none, seen: "2025", public: [Amatera Stealer, Strela Stealer], url: "https://malpedia.caad.fkie.fraunhofer.de/actor/uac-0227"}
+  - {numbers: [UAC-0232], name: Fake site of a regional administration, uk: Фальшивий сайт обласної адміністрації, family: none, seen: "2025-10", url: "https://cip.gov.ua/services/cm/api/attachment/download?id=74645"}
+  - {numbers: [UAC-0233], name: Webmail flaws, uk: Вразливості вебпошти, family: none, seen: "2025-11", url: "https://cip.gov.ua/services/cm/api/attachment/download?id=74645"}
+  - {numbers: [UAC-0238], name: Ransomware through open remote access, uk: Шифрувальник через відкритий віддалений доступ, family: none, seen: "2025-07", url: "https://cip.gov.ua/services/cm/api/attachment/download?id=74645"}
   - {numbers: [UAC-0239], name: Mailings in the name of the Security Service, uk: Розсилки від імені СБУ, family: none, seen: "2025-10", tools: [FILEMESS], public: [OrcaC2], url: "https://cert.gov.ua/article/6285731"}
   - {numbers: [UAC-0241], name: GAMYBEAR, family: none, seen: "2025-11", tools: [GAMYBEAR], public: [LaZagne, RESOCKS], url: "https://cert.gov.ua/article/6286219"}
+  - {numbers: [UAC-0243], name: Ransomware through a collaboration server, uk: Шифрувальник через сервер спільної роботи, family: none, seen: "2025-10", url: "https://cip.gov.ua/services/cm/api/attachment/download?id=74645"}
   - {numbers: [UAC-0244, UAC-0247], name: AGINGFLY, family: none, seen: "2026-04", tools: [AGINGFLY, CHROMELEVATOR, RAVENSHELL, SILENTLOOP, ZAPIXDESK], public: [CHISEL, LIGOLO-NG, XMRIG], url: "https://cert.gov.ua/article/6288271"}
   - {numbers: [UAC-0246], name: "XenoRAT, posing as the tax office and banks", uk: XenoRAT від імені податкової та банків, family: none, seen: "2026-09", public: [XenoRAT], url: "https://highload.tech/uk/fejkovi-sajty-brygad-zsu-ta-zastosunky-pro-tryvogu-derzhspetszv-yazku-poperedzhaye-pro-novi-zagrozy/"}
   - {numbers: [UAC-0263], name: Fake Android apps, uk: Фальшиві застосунки для Android, family: none, seen: "2026-06", public: [BTMOB RAT], url: "https://highload.tech/uk/fejkovi-sajty-brygad-zsu-ta-zastosunky-pro-tryvogu-derzhspetszv-yazku-poperedzhaye-pro-novi-zagrozy/"}

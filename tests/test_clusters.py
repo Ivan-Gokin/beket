@@ -17,7 +17,7 @@ def report(groups, tools, run="", n=1):
 
 def test_the_shipped_clusters(land):  # noqa: F811
     c, uk = land.clusters, language.load("uk")
-    assert len(c.all) == 62 and sum(len(x["numbers"]) for x in c.all) == 71
+    assert len(c.all) == 67 and sum(len(x["numbers"]) for x in c.all) == 76
     assert all(uk(name) != name for name in c.families.values())
     assert c.group["UAC-0082"] == "Sandworm" and c.family["Sandworm"] == "gru" and c.family["Turla"] == "fsb"
     for x in c.all:        # nobody is named without a level of certainty

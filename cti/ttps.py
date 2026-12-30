@@ -42,7 +42,7 @@ def of_text(title, text, techniques):
 
 def evidence(rows, attack, today=""):
     """Rows of the table. A report on several groups doesn't say who used what, so it counts for none."""
-    return [{"group": r["groups"][0], "technique": t, "name": attack.name(t), "tactic": attack.tactic(t), "seen": _seen(r), "how": "found by words" if words else "stated in the report", "words": words,
+    return [{"group": r["groups"][0], "technique": t, "name": attack.name(t), "tactic": attack.tactic(t), "seen": _seen(r), "how": (r.get("how") or {}).get(t) or ("found by words" if words else "stated in the report"), "words": words,
              "source": r["source"], "title": r["title"], "url": r["url"], "recorded": today}
             for r in rows if len(r["groups"]) == 1 for t, words in (r.get("ttps") or {}).items() if t in attack.techniques]
 

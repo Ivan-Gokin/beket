@@ -709,6 +709,12 @@ texts:
   heat-stated:
     en: "(the report names the technique itself)"
     uk: "(техніку названо в самому звіті)"
+  heat-read:
+    en: "(from reading the whole report)"
+    uk: "(за повним текстом звіту)"
+  heat-can:
+    en: "(the program can do it; the report doesn’t say it was done)"
+    uk: "(програма це вміє, але чи робили, у звіті не сказано)"
   heat-hunt:
     en: "How to hunt for it, at ATT&amp;CK"
     uk: "Як це шукати, на сайті ATT&amp;CK"
@@ -731,8 +737,8 @@ texts:
     en: "<b>Unknown unknowns:</b> what nobody has noticed yet. An empty place means that there is no public report, not that nobody attacks this way."
     uk: "<b>Невідоме невідоме:</b> те, чого ще ніхто не помітив. Порожнє місце означає, що немає відкритого звіту, а не що так не атакують."
   known-use:
-    en: "<b>For a threat model,</b> start from this list, add your own incidents and what is particular about your systems, and don’t rule out a technique because it is missing. Techniques were matched by word rules, so open the report before you rely on one. Who is behind a group and whom it goes after stand here as the reports say it, with a link; we don’t judge for ourselves. If companies disagree, both views are shown."
-    uk: "<b>Для моделі загроз</b> почніть із цього переліку, додайте власні інциденти й особливості своїх систем і не відкидайте техніку лише тому, що її тут немає. Техніки зіставлено за правилами пошуку слів, тож відкрийте звіт, перш ніж на них спиратися. Хто стоїть за групою і на кого вона полює, подано так, як кажуть звіти, з посиланням; власних висновків ми не робимо. Якщо компанії розходяться, показано обидві думки."
+    en: "<b>For a threat model,</b> start from this list, add your own incidents and what is particular about your systems, and don’t rule out a technique because it is missing. AI read some reports in full and matched them to techniques; the rest were matched by word rules. No person has checked either, so open the report before you rely on one. Who is behind a group and whom it goes after stand here as the reports say it, with a link; we don’t judge for ourselves. If companies disagree, both views are shown."
+    uk: "<b>Для моделі загроз</b> почніть із цього переліку, додайте власні інциденти й особливості своїх систем і не відкидайте техніку лише тому, що її тут немає. Частину звітів ШІ прочитав повністю й зіставив із техніками, решту зіставлено за правилами пошуку слів. Людина цього не перевіряла, тож відкрийте звіт, перш ніж на них спиратися. Хто стоїть за групою і на кого вона полює, подано так, як кажуть звіти, з посиланням; власних висновків ми не робимо. Якщо компанії розходяться, показано обидві думки."
   soon:
     en: "The first groups and bulletins will appear here once a person has checked them."
     uk: "Перші групи й бюлетені з'являться тут, щойно їх перевірить людина."

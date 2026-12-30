@@ -19,7 +19,7 @@
     rows.sort((a, b) => b[2].localeCompare(a[2])).forEach((r) => {
       const li = el('li'), a = el('a', r[4] || r[3].split('/')[2]);
       if (/^https?:\/\//.test(r[3])) a.href = r[3];
-      li.append(el('b', data.groups[r[0]]), `, ${day(r[2])}: `, a, el('span', r[5] ? ` “${r[5]}”` : ` ${panel.dataset.stated}`, 's in'));
+      li.append(el('b', data.groups[r[0]]), `, ${day(r[2])}: `, a, el('span', r[6] ? `: ${r[5]} ${panel.dataset[r[6]]}` : r[5] ? ` “${r[5]}”` : ` ${panel.dataset.stated}`, 's in'));
       list.append(li);
     });
     panel.append(list);

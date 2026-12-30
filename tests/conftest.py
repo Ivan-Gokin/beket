@@ -10,7 +10,7 @@ from cti import content  # noqa: E402
 
 # These tests look for facts of the original content: Ukrainian clusters, groups and reports. In a copy about another country they are skipped.
 ORIGINAL = "UA"
-ABOUT_FACTS = {"test_campaigns", "test_clusters", "test_facts", "test_knowledge", "test_landscape", "test_links_girs", "test_site", "test_sourced", "test_ttps",
+ABOUT_FACTS = {"test_campaigns", "test_clusters", "test_facts", "test_knowledge", "test_landscape", "test_links_girs", "test_readings", "test_site", "test_sourced", "test_ttps",
                "test_the_engine_holds_no_facts", "test_another_country_needs_no_change_in_the_engine", "test_a_bulletin_on_the_site"}
 
 

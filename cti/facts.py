@@ -5,6 +5,7 @@ import json
 
 from .content import PLACE
 from .landscape import _seen
+from .readings import apply
 from .ttps import QUOTED
 
 KEY, SCHEMA = "facts.json", 1
@@ -18,19 +19,19 @@ def build(land, rows, described, directory, now):
         e["seen"], e["title"] = max(e["seen"], _seen(r)), e["title"] or r["title"]
         for field, values in (("groups", r["groups"]), ("sectors", r.get("sectors") or []), ("tools", r["tools"] if len(r["groups"]) < 2 else [])):
             e[field] = sorted({*e[field], *values}, key=str.casefold)
-        e["techniques"].update({t: "found by words" if words else "stated" for t, words in (r.get("ttps") or {}).items()})
+        e["techniques"].update({t: (r.get("how") or {}).get(t) or ("found by words" if words else "stated") for t, words in (r.get("ttps") or {}).items()})
     for url, r in more.items():
         if url in reports:
             line = (r.get("facts") or {}).get("line") or {}
             reports[url].update(official=True, title=r["title"], source=PLACE.team, cves=sorted(r["cves"]), numbers=[PLACE.report_name.format(n) for n in dict.fromkeys(PLACE.report.findall(r["title"]))])
-            reports[url]["techniques"] = reports[url]["techniques"] or {t: "found by words" for t, _ in QUOTED.findall(line.get("ttp_evidence") or "")}
+            reports[url]["techniques"] = reports[url]["techniques"] or apply({"url": url}, land.read_in_full).get("how") or {t: "found by words" for t, _ in QUOTED.findall(line.get("ttp_evidence") or "")}
     names, groups = {g["name"]: g["also"] for g in directory}, []
     for g in land.table(rows, now):
         ids = [g["group"], *g["numbers"]]
         who = {"who": g["service"], "sure": g["words"] or g["sure"], "by": g["by"], "url": g["url"]} if g["service"] else None
         groups.append({"name": g["group"], "clusters": sorted({n for n in ids if PLACE.number.fullmatch(n)}), "also": [n for n in names.get(g["group"], ()) if not PLACE.number.fullmatch(n)],
                        "attribution": who, "aim": g["aim"], "sectors": g["hits"], "victims": {k: v["url"] for k, v in g["victims"].items()}, "ways": g["ways"], "first": g["first"], "seen": g["seen"], "reviewed": g["reviewed"]})
-    return {"schema": SCHEMA, "made": now.date().isoformat(), "country": PLACE.code, "sectors": land.sectors,
+    return {"schema": SCHEMA, "made": now.date().isoformat(), "country": PLACE.code, "sectors": land.sectors, "activity": land.activity,
             "groups": sorted(groups, key=lambda g: g["name"].casefold()), "reports": sorted(reports.values(), key=lambda r: (r["date"], r["url"]), reverse=True)}
 
 

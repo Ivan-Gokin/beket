@@ -1,0 +1,46 @@
+# The last month in which a cluster was active, by the state's half-year reports. A report's date says when someone wrote; this says when the group last attacked.
+# Read by AI, by eye, from the coloured month tables in the reports, so a month may be off by one. No person has checked it yet.
+# Newest report first. If a cluster stands in several, the latest month counts.
+reports:
+  - period: January to August 2026
+    source: SSSCIP
+    url: "https://cip.gov.ua/services/cm/api/attachment/download?id=78327"
+    last:
+      UAC-0001: "2026-08"
+      UAC-0002: "2026-08"
+      UAC-0003: "2026-05"
+      UAC-0010: "2026-08"
+      UAC-0020: "2026-08"
+      UAC-0035: "2026-02"
+      UAC-0050: "2026-08"
+      UAC-0057: "2026-08"
+      UAC-0099: "2026-07"
+      UAC-0114: "2026-06"
+      UAC-0133: "2026-08"
+      UAC-0145: "2026-08"
+      UAC-0165: "2026-07"
+      UAC-0173: "2026-08"
+      UAC-0180: "2026-05"
+      UAC-0184: "2026-07"
+      UAC-0190: "2026-04"
+      UAC-0226: "2026-08"
+      UAC-0227: "2026-08"
+      UAC-0244: "2026-05"
+      UAC-0246: "2026-08"
+      UAC-0252: "2026-06"
+      UAC-0255: "2026-04"
+      UAC-0263: "2026-06"
+  - period: January to December 2025
+    source: SSSCIP
+    url: "https://cip.gov.ua/services/cm/api/attachment/download?id=74645"
+    last:
+      UAC-0006: "2025-10"
+      UAC-0194: "2025-09"
+      UAC-0200: "2025-06"
+      UAC-0218: "2025-12"
+      UAC-0219: "2025-06"
+      UAC-0232: "2025-10"
+      UAC-0233: "2025-11"
+      UAC-0238: "2025-07"
+      UAC-0243: "2025-10"
+      UAC-0250: "2025-12"

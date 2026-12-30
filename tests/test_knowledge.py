@@ -116,7 +116,7 @@ def test_the_guide_in_both_languages(full):
     pages = build(*full, True)
     uk, en = pages["start.html"], pages["en/start.html"]
     assert uk.count('class="card') == en.count('class="card') > 15 and uk.count("<tr data-name") == en.count("<tr data-name") > 20 and uk.count('type="checkbox"') == en.count('type="checkbox"') > 18
-    assert not re.search(r"[\u0400-\u04ff]", re.sub(r'<ul class="lines" data-rank.*?</ul>|УКР', "", en, flags=re.S))       # titles of reports stay as they are
+    assert not re.search(r"[\u0400-\u04ff]", re.sub(r'<ul class="lines" data-rank.*?</ul>|<script type="application/json".*?</script>|title="[^"]*"|УКР', "", en, flags=re.S))       # titles of reports, and what they say, stay as they are
     assert 'class="tabs' in pages["names.html"] and 'class="tabs' not in uk
 
 
