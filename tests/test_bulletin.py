@@ -62,8 +62,8 @@ def test_a_bulletin_on_the_site(full, issued):  # noqa: F811
     (issued / "my_site.yaml").write_text("pages: {products: 2026-12-29, scales: 2026-12-29}")
     files = site.Site(full, topics.load(full), NOW, folder=issued).files()
     page = files["brief-2026-12-31.html"]
-    assert '<a href="https://vendor.test/letters">Вигадана група надсилає вигадані листи</a>' in page and 'href="analysis.html#scales">[B2]</a>' in page
-    assert page.count("<h2 id=") == page.count('<li class="h2">') == 3 and "Acme &lt; 2.1 &amp; others" in page and "<details" in page
+    assert '<a href="https://vendor.test/letters">Вигадана група надсилає вигадані листи</a>' in page and 'href="analysis.html#scales" aria-label="[B2] - оцінка">[B2]</a>' in page
+    assert page.count("<h2 id=") == page.count('<li class="h2">') == 3 and "Acme &lt; 2.1 &amp; others" in page and re.search(r'<summary aria-label="[^":]+: [^"]+">', page)
     assert re.search(r'<tr class="kind"><th[^>]*colspan="3"><b>Operating systems</b>', page) and "**" not in page
     assert 'id=follow>' in files["planning.html"]
     assert "https://vendor.test/letters" in files["en/archive.html"] and "Weekly bulletin, 24-31.12.2026" in files["en/feed.xml"]

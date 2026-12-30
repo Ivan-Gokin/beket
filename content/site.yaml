@@ -379,9 +379,6 @@ texts:
   other-briefs:
     en: "Other bulletins"
     uk: "Інші бюлетені"
-  published:
-    en: "Published"
-    uk: "Дата"
   source:
     en: "Source"
     uk: "Джерело"
@@ -389,8 +386,8 @@ texts:
     en: "Everything we covered"
     uk: "Усе, про що ми писали"
   archive-intro:
-    en: "News and vulnerabilities from every issue. Newest first; nothing leaves this list."
-    uk: "Новини й вразливості з усіх випусків. Спершу нові; зі списку нічого не зникає."
+    en: "News and vulnerabilities from every issue. Newest first; nothing leaves this list. The date is that of the issue; for reports that weren't in an issue, that of the report."
+    uk: "Новини й вразливості з усіх випусків. Спершу нові; зі списку нічого не зникає. Дата - це дата випуску, а для звітів, яких у випусках не було, - дата звіту."
   archive-find:
     en: "Did we cover it?"
     uk: "Чи писали ми про це?"

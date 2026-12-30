@@ -1,5 +1,5 @@
 # Vulnerabilities we care about, by type of product. GIR-3 counts a flaw only if its title names a product from a category that is on.
-# The rest isn't lost: the brief names exploited flaws outside the list in one line, and the items table keeps everything.
+# The rest isn't lost: the rule-made brief names exploited flaws outside the list in one line (a bulletin leaves them out), and the items table keeps everything.
 # A flaw used against Ukraine always counts, whatever the product: it belongs to GIR-1.
 #
 # The categories are types of product that attackers of Ukrainian organisations use or that everybody runs. They say nothing about any one organisation.

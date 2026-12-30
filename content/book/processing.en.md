@@ -26,6 +26,6 @@ An indicator of compromise is an artefact in a network or an operating system th
 
 The most valuable are TTPs, which you probably know from [MITRE ATT&CK](https://attack.mitre.org/).
 
-Source: [Pyramid of Pain](https://www.attackiq.com/glossary/pyramid-of-pain/), David Bianco.
+Source: [Pyramid of Pain](https://detect-respond.blogspot.com/2013/03/the-pyramid-of-pain.html), David Bianco.
 
 {skills}

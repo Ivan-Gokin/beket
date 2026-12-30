@@ -57,7 +57,7 @@ class Front:
         """The week in numbers. Each number leads to what it counts."""
         paper = self.bulletins[day][self.lang]
         first = sum(key == "first" for key, _words in bulletin.queue(paper)[0].values())
-        numbers = [("news", len(bulletin.news(paper)), issue["news"]), ("flaws", len(bulletin.flaws(paper)), issue["flaws"]), ("first", first, "h1"), ("exploits", len(bulletin.with_exploit(paper)), "poc")]
+        numbers = [("news", len(bulletin.news(paper)), "toc"), ("flaws", len(bulletin.flaws(paper)), issue["flaws"]), ("first", first, "h1"), ("exploits", len(bulletin.with_exploit(paper)), "poc")]
         cells = "".join(f'<li class="c-{k}"><a href="#{to}"><b>{n}</b> <span>{self.counted(n, "week-" + k)}</span></a></li>' for k, n, to in numbers if n)
         return f'<section class="counts" aria-label="{self.t("this-week")}"><ul class="w">{cells}</ul></section>\n' if cells else ""
 

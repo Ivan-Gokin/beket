@@ -318,6 +318,7 @@ def render(b, t, scale="", tlp=""):
     heads = [x[1] for x in walk(b.blocks) if x[0] in ("h2", "news")]
     where = {m[0]: spot[k] for k, h in enumerate(heads, 1) if (m := re.match(r"GIR-\d+", h))}          # "see GIR-2" leads there
     known = [*((name, f"#{line[k]}") for name, k in names.items()), *((name, f"#{spot[k]}") for _need, name, _words, k in pins(b))]
+    short = {k: name for _need, name, _words, k in pins(b)}
     toc, parts, head, changed, n, row = [], [], "", "", 0, 0
 
     def linked(text):
@@ -396,7 +397,10 @@ def render(b, t, scale="", tlp=""):
                 toc.append(f'<li class="news"><a href="#{spot[n]}">{html.escape(name)}</a></li>')
                 lead = f'<h3 id="{spot[n]}"><a href="{html.escape(url)}">{html.escape(name)}</a> <span class="by">{html.escape(source)} {_plain(f"[{mark}]", scale)}</span></h3>\n'
             if lead or inside:
-                bodies.append(lead + go(inside, need, first=not g))
+                text = go(inside, need, first=not g)
+                if lead:            # a list of buttons read aloud tells one attack from another
+                    text = re.sub(r"<summary>(.+?)</summary>", lambda m: f'<summary aria-label="{m[1]}: {html.escape(short.get(n, name))}">{m[1]}</summary>', text)
+                bodies.append(lead + text)
         shown = f'<span class="gir">{need}.</span> {html.escape(title[len(need):].lstrip(". "))}' if need else html.escape(title)
         parts.append((spot[at], f'<h2 id="{spot[at]}">{shown}</h2>\n', bodies))
     return {"head": head, "fixes": changed, "parts": parts, "toc": f'<ul class="toc">{"".join(toc)}</ul>'}

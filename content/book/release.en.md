@@ -1,6 +1,6 @@
 # Dissemination
 
-## To each their own {#why}
+## What to give to whom {#why}
 
 {picture: rider.webp; An engraving: a rider gallops across the steppe; Józef Brandt, detail of a painting; “Strategic reports go to the osavul, tactical ones to the khorunzhyi”}
 
@@ -34,7 +34,7 @@ Share of 67 CISOs and CSOs surveyed. Source: [SANS CTI Survey 2026](https://www.
 | [B2] | The letter is the reliability of the source (A completely reliable, B usually reliable, C fairly reliable, F can't be judged), the number is the statement (1 confirmed independently, 2 probably true, 3 possibly true). [The whole scale](analysis.html#scales) |
 | **Update first** | First what is already attacked (it is in KEV, or the vendor or researchers reported it) and can be reached from the internet |
 | **Update next** | The rest of what is attacked, then flaws with a public exploit, then planned updates. [How to follow the rest](planning.html#follow) |
-| **KEV** | Already used in attacks, according to CISA |
+| **KEV** | Already used in attacks, according to [CISA](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) |
 | **Attacked** | The vendor or researchers report attacks, but the flaw isn't in KEV yet |
 | **PoC** | Public code exists; whether it works hasn't been checked |
 | NIST SP 800-53 | Controls of [revision 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) that could have stopped or shown such an attack, or removed its effects. The author of the issue picks them, starting from [CTID’s mapping to ATT&CK](https://center-for-threat-informed-defense.github.io/mappings-explorer/); it is a hint, not a compliance assessment |

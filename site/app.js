@@ -4,6 +4,13 @@
   let folded = [];          // paper can't be unfolded, so everything is open while the page is printed
   addEventListener('beforeprint', () => { folded = [...document.querySelectorAll('details:not([open])')]; folded.forEach((d) => { d.open = true; }); });
   addEventListener('afterprint', () => { folded.forEach((d) => { d.open = false; }); });
+  // The front page changes with every issue, so an old link to a place on it goes to the archive, which leads to the right issue.
+  const lost = () => {
+    const at = decodeURIComponent(location.hash.slice(1));
+    if (at && document.querySelector('.desk') && document.querySelector('a[href="archive.html"]') && !document.getElementById(at)) location.replace('archive.html' + (/^(cve-|(?!gir-|h\d|d?\d))/.test(at) ? '?find=' + encodeURIComponent(at) : ''));
+  };
+  lost();
+  addEventListener('hashchange', lost);
   const $ = (id) => document.getElementById(id), rows = [...document.querySelectorAll('#list tbody tr')], box = $('find');
   if (!rows.length || !box) return;
   const tight = (x) => x.replace(/[\s-]+/g, '');

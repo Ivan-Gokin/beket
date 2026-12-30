@@ -26,6 +26,6 @@
 
 Найцінніше - TTP, які ви, ймовірно, знаєте з [MITRE ATT&CK](https://attack.mitre.org/).
 
-Джерело: [Pyramid of Pain](https://www.attackiq.com/glossary/pyramid-of-pain/), Девід Б'янко.
+Джерело: [Pyramid of Pain](https://detect-respond.blogspot.com/2013/03/the-pyramid-of-pain.html), Девід Б'янко.
 
 {skills}

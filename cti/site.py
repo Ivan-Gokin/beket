@@ -255,6 +255,7 @@ class Site(guide.Guide, method.Method, front.Front):
         if tabs:            # the same links twice: beside the book on a wide screen, folded on a phone. The style shows one of them
             label = self.t("book-tabs" if page in dict(shelves[1]) else "menu-base")
             tabs = f'<nav class="tabs" aria-label="{label}"><div>{tabs}</div></nav><details class="tabs-phone"><summary>{label}</summary><nav aria-label="{label}">{tabs}</nav></details>\n'
+        body = re.sub(r'<a class="adm"((?:(?! title=)[^>])*)>(\[[A-F][1-6]\])</a>', rf'<a class="adm"\1 aria-label="\2 - {self.t("rating").lower()}">\2</a>', body)
         if sheet:
             body = f'<div class="book"><div class="in">{tabs}{body}</div></div>\n' if shelf else self.sheet(body)
         nav = "".join(f'<a href="{self.link(p)}"{on(p)}>{t}</a>\n' for p, t, there_is in menu if there_is)
@@ -478,7 +479,7 @@ class Site(guide.Guide, method.Method, front.Front):
 
     def archive(self):
         """News and products of every bulletin, each with a link to its place in the issue, and the reports behind the rest of the site."""
-        line = lambda day, title, source, gir, tags="": f'<tr{tags}><td data-l="{self.t("published")}">{day}</td><th scope="row">{title}</th><td data-l="{self.t("source")}">{source}</td><td data-l="GIR">{_(gir)}</td></tr>\n'
+        line = lambda day, title, source, gir, tags="": f'<tr{tags}><td data-l="{self.t("date")}">{day}</td><th scope="row">{title}</th><td data-l="{self.t("source")}">{source}</td><td data-l="GIR">{_(gir)}</td></tr>\n'
         out, ours = [], set()
         for d, pair in self.bulletins.items():
             for need, title, at, source, url, cves in bulletin.mentions(pair[self.lang]):
@@ -488,7 +489,7 @@ class Site(guide.Guide, method.Method, front.Front):
         out += [(d, line(self.day(d), f'<a href="{_url(u)}">{_(self.title(t, u))}</a>', _(self.by(s)), g, self.tags(u))) for d, s, t, u, g in self.covered if u not in ours]
         rows = "".join(row for _d, row in sorted(out, key=lambda x: x[0], reverse=True))
         body = self.top(self.t('archive-title'), self.t('archive-intro'))
-        body += f'''<section class="w">{self._search(self.t('archive-find'), self.example("archive"), self.t('n-of-all'))}<table class="t" id="list"><thead><tr><th scope="col" style="width:12%">{self.t('published')}</th><th scope="col" style="width:55%">{self.t('report')}</th><th scope="col">{self.t('source')}</th><th scope="col" style="width:9%">GIR</th></tr></thead><tbody>
+        body += f'''<section class="w">{self._search(self.t('archive-find'), self.example("archive"), self.t('n-of-all'))}<table class="t" id="list"><thead><tr><th scope="col" style="width:12%">{self.t('date')}</th><th scope="col" style="width:55%">{self.t('report')}</th><th scope="col">{self.t('source')}</th><th scope="col" style="width:9%">GIR</th></tr></thead><tbody>
 {rows}</tbody></table><p id="none" hidden>{self.t('nothing-here-matches')}</p></section>
 '''
         return self.shell("archive", self.t('archive'), body)

@@ -211,8 +211,8 @@ scales:
        uk: ["Оцінюйте окремо джерело й твердження.", "Надійне джерело може помилитися, а новий блог - мати рацію."]}
     - {en: ["Don’t copy the source’s own confidence.", "A bold tone proves nothing. Ask what else is known. For links between groups our program starts from what the source says about itself, and a person can change it."],
        uk: ["Не переписуйте впевненість джерела.", "Рішучий тон нічого не доводить. Запитайте, що ще про це відомо. Для зв'язків між групами наша програма починає зі слів джерела про себе, а людина може це змінити."]}
-    - {en: ["Don’t count retellings as proof.", "A claim is confirmed only when someone else found it independently."],
-       uk: ["Перекази - не підтвердження.", "Твердження підтверджено, лише коли хтось інший дійшов до нього незалежно."]}
+    - {en: ["Don’t count retellings as proof.", "A claim is confirmed when someone else found it independently. The exceptions are named beside the number 1."],
+       uk: ["Перекази - не підтвердження.", "Твердження підтверджено, коли хтось інший дійшов до нього незалежно. Винятки названо біля цифри 1."]}
     - {en: ["Raise the TLP label with your own data.", "Once a copy holds your incidents or systems, it is no longer TLP:CLEAR."],
        uk: ["Додали власні дані - змініть позначку TLP.", "Щойно в копії з'явилися ваші інциденти чи системи, це вже не TLP:CLEAR."]}
   # What each mark means in general, and what we give it to

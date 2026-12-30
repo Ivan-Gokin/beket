@@ -428,7 +428,7 @@ After that the site updates itself after each collection and each change of your
 
 **The two languages** hold the same pages: Ukrainian at the main address, English under `/en/`, with a switch at the top of each page. Titles of reports stay in their own language.
 
-**Light and dark:** the site follows the reader's system, and a switch in the header overrides that. The choice stays in the reader's browser. The switch appears only if `look.css` has rules for `[data-theme="dark"]`.
+**Light and dark:** the look in `content/look/` is light only, whatever the reader's system says. To add a dark one, write rules for `[data-theme="dark"]` in `look.css`: the site then follows the system, and a switch appears in the header. The choice stays in the reader's browser.
 
 **The look** is in `content/look/`, and `look.css` there is loaded after the plain style in `site/`. Replace the folder with your own, or delete it to get the plain style.
 
