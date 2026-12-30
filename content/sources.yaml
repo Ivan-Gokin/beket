@@ -96,6 +96,8 @@
    checked: 2026-12-26, url: "https://www.proofpoint.com/us/blog/threat-insight"}   # shows only featured and popular reports without JavaScript; its feed has no research
 - {id: trendmicro, name: Trend Micro Research, kind: rss, section: research, article: page, hosts: [trendmicro.com], grade: B, max_quiet: 45, checked: 2026-12-25,
    url: "https://feeds.feedburner.com/TrendMicroResearch"}
+- {id: iverify, name: iVerify, kind: page, only: /blog/, section: research, article: page, hosts: [iverify.com], grade: B, max_quiet: 45, checked: 2026-12-30,
+   url: "https://www.iverify.com/blog"}                  # attacks on iPhones and Android phones: Coruna, DarkSword, P7. The blog has no feed and mixes research with product news
 
 - {id: doublepulsar, name: Kevin Beaumont, home: "https://doublepulsar.com/", kind: rss, section: research, article: feed, hosts: [doublepulsar.com], grade: F, max_quiet: 90, checked: 2026-12-29,
    url: "https://doublepulsar.com/feed"}                # DoublePulsar, a personal blog on attacks under way
