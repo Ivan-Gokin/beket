@@ -195,12 +195,12 @@ class Guide:
             mine = sorted((t for t in by if self.attack.tactic(t) == tactic), key=lambda t: (-len(by[t]), t))
             cells = "".join(f'<button type="button" class="cell" data-t="{t}" data-name="{_(self.attack.name(t))}" data-hunt="{self.base.techniques.hunt.get(t, "")}" data-level="{min(4, len(by[t]))}" aria-expanded="false"><span>{_(self.attack.name(t))}</span> <i>{len(by[t])}</i></button>' for t in mine)
             rows += f'<div class="row"><b>{_(name[self.lang])}</b><div class="cells">{cells}</div></div>\n' if cells else ""
-        proof = {"version": self.attack.version, "groups": names, "rows": [[at[self.name(r["group"])], r["technique"], r["seen"], r["url"], self.say(r["title"]) or self.by(r["source"]), r["words"], *({readings.READ: ["read"], readings.ABLE: ["can"]}.get(r["how"]) or ())] for r in self.heat]}
+        proof = {"version": self.attack.version, "groups": names, "rows": [[at[self.name(r["group"])], r["technique"], r["seen"], r["url"], self.say(r["title"]) or self.by(r["source"]), r["words"], *({readings.READ: ["read"], readings.EXTRACT: ["extract"], readings.ABLE: ["can"], readings.EXTRACT_ABLE: ["can"]}.get(r["how"]) or ())] for r in self.heat]}
         option = "".join(f'<option value="{k}">{_(n)}</option>' for k, n in enumerate(names))
         return f'''<p class="text">{self.t("heat-note")}</p><div class="tools heat-tools"><label for="who">{self.t("heat-whose")}<select id="who"><option value="all">{self.t("heat-all")}</option>{option}</select></label><button type="button" class="link" id="layer">{self.t("heat-layer")}</button></div>
 <p class="s" id="heat-form">{self.t("heat-many")}</p>
 <div id="heat" data-one="{self.t("heat-one")}" data-many="{self.t("heat-many")}" data-about="{re.sub("<[^>]+>", "", self.t("known"))}">
-{rows}</div><div id="proof" class="note" data-stated="{self.t("heat-stated")}" data-read="{self.t("heat-read")}" data-can="{self.t("heat-can")}" data-hunt="{self.t("heat-hunt")}" hidden></div><p id="heat-empty" class="text" hidden>{self.t("heat-empty")}</p>
+{rows}</div><div id="proof" class="note" data-stated="{self.t("heat-stated")}" data-read="{self.t("heat-read")}" data-extract="{self.t("heat-extract")}" data-can="{self.t("heat-can")}" data-hunt="{self.t("heat-hunt")}" hidden></div><p id="heat-empty" class="text" hidden>{self.t("heat-empty")}</p>
 <script type="application/json" id="evidence">{json.dumps(proof, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")}</script>
 '''
 
