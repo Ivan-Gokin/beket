@@ -9,7 +9,7 @@ What to take with you if you want to do intelligence yourself.
 | Document | What it is good for |
 | --- | --- |
 | [NIST SP 800-150](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-150.pdf) | Guide to Cyber Threat Information Sharing |
-| ISO/IEC 27001:2022, control A.5.7 | Threat intelligence as a requirement for an ISMS. The bulletin and a record of what you did after it can be a part of the evidence; the bulletin alone isn’t enough |
+| ISO/IEC 27001:2022, control A.5.7 | Threat intelligence as a control of Annex A; the Statement of Applicability says whether it applies. The bulletin and a record of what you did after it can be a part of the evidence; the bulletin alone isn’t enough |
 | [CTI-CMM](https://cti-cmm.org/) | Cyber Threat Intelligence Capability Maturity Model |
 | [CERT-EU](https://www.cert.europa.eu/publications/threat-intelligence/cyber-threat-intelligence-framework/) | Cyber Threat Intelligence Framework |
 

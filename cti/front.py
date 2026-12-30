@@ -31,7 +31,7 @@ class Front:
         paper = self.bulletins[day][self.lang]
         issue = bulletin.render(paper, self.t, self.place("scales"), self.place("tlp"))
         issue["news"] = next((at for at, head, inside in issue["parts"] if any(i.startswith("<h3") for i in inside)), "h1")
-        issue["flaws"] = next((at for at, head, inside in issue["parts"] if any(" id=p1>" in i for i in inside)), "h1")
+        issue["flaws"] = next((at for at, head, inside in issue["parts"] if any("<tr id=" in i for i in inside)), "h1")
         issue["key"] = next((at for at, head, _inside in issue["parts"][1:] if 'class="gir"' not in head), "")          # an older issue explains the marks itself: it is the only section that isn't a requirement
         return issue
 
@@ -63,14 +63,14 @@ class Front:
 
     def map(self, day, where):
         """The news of the week as flags: attacks on this country stand at home, the rest around it. Wide screens show the map beside the title, narrow ones under the main points."""
-        pins = bulletin.pins(self.bulletins[day][self.lang])
+        pins, spot = bulletin.pins(self.bulletins[day][self.lang]), bulletin.anchors(self.bulletins[day][self.lang])[0]
         if not pins or not (self.look / "map.webp").is_file():
             return ""
         up, flags, seen = "../" if self.lang == "en" else "", "", {}
         for need, name, words, n in pins:
             place = "home" if need == girs.ATTACKS else "away"
             seen[place] = seen.get(place, 0) + 1
-            flags += f'<a class="pin {place} at{seen[place]}" href="#h{n}"><u>{_(name)}</u> <small>{_(words)}</small></a>'
+            flags += f'<a class="pin {place} at{seen[place]}" href="#{spot[n]}"><u>{_(name)}</u> <small>{_(words)}</small></a>'
         phone = f'<source media="(max-width: 600px)" srcset="{up}look/map-phone.webp">' if (self.look / "map-phone.webp").is_file() else ""
         lazy = "" if where == "beside" else ' loading="lazy"'
         return f'<div class="sheet map {where}"><div class="in"><p class="mt">{self.t("map-title")}</p><picture>{phone}<img{lazy} src="{up}look/map.webp" alt="{self.t("map-alt")}"></picture>{flags}</div></div>\n'
@@ -94,11 +94,11 @@ class Front:
     def opening(self, day, issue, front):
         """The first sheet: the label, the corrections, the main points and the contents."""
         title, period = self.titled(day)
-        top = "" if front else f'<div class="w top"><h1>{_(title)} <span class="per">{self.t("issue", period=_(period))}</span></h1><p>{self.t("published-on")} {self.day(day)}</p></div>\n'
+        top = "" if front else f'<div class="w top"><h1>{_(title)} <span class="per">{self.t("issue", period=_(period))}</span></h1><p>{self.t("published-on")} {self.day(day)}. <a href="{self.link("index#about")}">{self.t("who-writes")}</a></p></div>\n'
         _at, head, inside = issue["parts"][0]
         rss = f'<p class="rss"><a class="go" href="feed.xml">{self.t("subscribe")}</a></p>' if front else ""
         return f'''<div class="sheet long sealed"><div class="in">{top}<div class="w paper"><div class="meta">{issue["head"]}</div>
-{head}{"".join(inside)}{self.legend(issue)}<nav id="toc" aria-label="{self.t("contents")}"><b>{self.t("contents")}</b>{issue["toc"]}</nav>{rss}</div></div></div>
+{head}{"".join(inside)}{issue["fixes"]}{self.legend(issue)}<nav id="toc" aria-label="{self.t("contents")}"><b>{self.t("contents")}</b>{issue["toc"]}</nav>{rss}</div></div></div>
 '''
 
     def cards(self, issue):

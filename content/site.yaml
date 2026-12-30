@@ -101,8 +101,8 @@ texts:
     en: "Marks."
     uk: "Позначки."
   mark-rating-means:
-    en: "the letter is the reliability of the source (A is the best, F can't be judged), the number is how well the statement is confirmed (1 is the best)."
-    uk: "літера - надійність джерела (A найвища, F оцінити не можна), цифра - наскільки підтверджено (1 найбільше)."
+    en: "the letter is the reliability of the source (A is the best, F can't be judged), the number is how well the statement is confirmed (1 is the best; a flaw in KEV gets it too)."
+    uk: "літера - надійність джерела (A найвища, F оцінити не можна), цифра - наскільки підтверджено (1 найбільше, його має й вразливість із KEV)."
   mark-gir-means:
     en: "GIR is a general intelligence requirement, a standing question of this bulletin."
     uk: "GIR - постійна вимога розвідки."
@@ -136,6 +136,9 @@ texts:
   all-issues:
     en: "All issues"
     uk: "Усі випуски"
+  who-writes:
+    en: "Drafted by AI, approved by a person"
+    uk: "Чернетку готує ШІ, затверджує людина"
   published-on:
     en: "Published on"
     uk: "Опубліковано"
@@ -1040,8 +1043,8 @@ texts:
     en: "In the bulletin"
     uk: "У бюлетені"
   products-in-note:
-    en: "The most widespread and most critical products, by type. If yours isn’t here, follow it yourself: see how below."
-    uk: "Найпоширеніші й найкритичніші продукти за типами. Якщо вашого тут немає, стежте за ним самостійно: нижче є інструкція."
+    en: "Widespread products by type, and those we learned were attacked. If yours isn’t here, follow it yourself: see how below."
+    uk: "Поширені продукти за типами і ті, про атаки на які ми дізналися. Якщо вашого тут немає, стежте за ним самостійно: нижче є інструкція."
   products-out:
     en: "Not in the bulletin"
     uk: "Поза бюлетенем"

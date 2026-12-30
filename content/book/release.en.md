@@ -40,7 +40,7 @@ Share of 67 CISOs and CSOs surveyed. Source: [SANS CTI Survey 2026](https://www.
 | NIST SP 800-53 | Controls of [revision 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) that could have stopped or shown such an attack, or removed its effects. The author of the issue picks them, starting from [CTID’s mapping to ATT&CK](https://center-for-threat-informed-defense.github.io/mappings-explorer/); it is a hint, not a compliance assessment |
 | OTX | The free indicator database of LevelBlue (formerly AlienVault). It is a convenient copy for downloading, not the source: look for the full list in the report |
 
-By a heading the number covers the event; how sure the attribution is stands in the "Assessment". In the GIR-3 table it covers the flaw and, if any were reported, the attacks; 1 means that CISA (KEV) or another independent source that we name confirmed this.
+By a heading the number covers the event; how sure the attribution is stands in the "Assessment". In the GIR-3 table it covers the flaw and, if any were reported, the attacks. [The scale](analysis.html#scales) says what each number means.
 
 {tlp: camp.webp; An engraving: Cossacks in a camp; Józef Brandt, detail of a painting; “Not a word to anyone”}
 

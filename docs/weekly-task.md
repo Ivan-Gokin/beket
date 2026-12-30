@@ -20,7 +20,7 @@ STEPS
 4. Choose the items and open every original. If a page needs an approval that nobody can give, search for the title of the report first and open the address that the search returned.
 5. Write the draft into a new document that I can edit, with a table of contents.
 6. Check every number, version, date and name against the originals.
-7. Finish with a short message: the link to the draft, what you left out and why, what you couldn't check, readers' answers if there are any, and the question whether to publish. Then stop.
+7. Finish with a short message: the link to the draft, what you left out and why, what you couldn't check, readers' answers and reported errors if there are any, and the question whether to publish. Then stop.
 
 IF I LATER WRITE "publish"
 Read the document again, because it holds my corrections. Then follow section 5 of the format.

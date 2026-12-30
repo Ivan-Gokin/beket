@@ -21,6 +21,7 @@ LINK = re.compile(r"\[([^\[\]]+)\]\(([^()\s]+)\)")
 PAGE = re.compile(r"[a-z]+\.html(#[a-z]+)?")
 IOC = re.compile(r"\b(?:\d{1,3}(?:\.|\[\.\])){3}\d{1,3}\b|\b[0-9a-f]{32,}\b", re.I)
 CVE = re.compile(r"CVE-\d{4}-\d{4,}")
+NUMBERS = re.compile(r"\[[A-F][1-6]\]|\d+(?:\.\d+)+(?:-\w+)?")          # marks, versions and dates in figures: the same in every language
 FIXED = re.compile(r"\*\*([^*]*\d{4}):\*\* (.+)")         # what was corrected and when, under the TLP label
 DAY = re.compile(r"(\d{2})\.(\d{2})\.(\d{4})$")
 WHOLE = re.compile(r"(?<![\w./-])(?=[\w.]*[A-Z0-9])[A-Za-z0-9.]+(?:-[A-Za-z0-9.]*[A-Za-z0-9])+(?![\w/-])")       # a version or a number with a hyphen: a line must not end inside
@@ -141,20 +142,45 @@ def pins(b):
     return out
 
 
+def anchors(b):
+    """({number of a heading: its address on the page}, {number of a row: its address}). They are made of names and CVEs, so a new item doesn't move the others."""
+    heads, rows, n, used = {}, {}, 0, {"main", "top", "toc", "poc", "about", "earlier", "feedback", "proof"}
+
+    def take(name, number):
+        name = number if not name or name in used else name
+        used.add(name)
+        return name
+
+    latin = lambda words: "-".join(re.findall(r"[a-z0-9]+", words.lower()))
+    for x in b.blocks:
+        n += x[0] in ("h2", "news")
+        if x[0] == "h2":
+            heads[n] = "h1" if n == 1 else take(latin((re.match(r"GIR-\d+", x[1]) or [""])[0]), f"h{n}")
+        elif x[0] == "news":
+            heads[n] = f"h{n}"
+        elif x[0] == "pin" and n:
+            heads[n] = take(latin(x[1]), f"h{n}")
+    for k, r in enumerate(flaws(b), 1):
+        name = LINK.match(r[0])
+        rows[k] = take((CVE.findall(r[2]) or [latin((name[1] if name else r[0]).split(" ")[0])])[0].lower(), f"p{k}")
+    return heads, rows
+
+
 def mentions(b):
     """[(requirement, title, place on the page, source, address, CVEs)] of all that an issue covers: its news, then the products of its table."""
     out, need, n, row = [], "", 0, 0
+    heads, rows = anchors(b)
     for x in b.blocks:
         n += x[0] in ("h2", "news")
         if x[0] == "h2":
             need = (re.match(r"GIR-\d+", x[1]) or [""])[0]
         elif x[0] == "news":
-            out.append((need, x[1], f"h{n}", x[3], x[2], []))
+            out.append((need, x[1], heads[n], x[3], x[2], []))
         elif x[0] == "table":
-            for r in (r for r in x[2] if len(r) > 2 and any(r[1:])):
+            for r in (r for r in x[2] if len(r) > 2 and r[1]):
                 row += 1
                 name = LINK.match(r[0])
-                out.append((need, name[1] if name else r[0], f"p{row}", urlsplit(name[2]).hostname.removeprefix("www.") if name else "", name[2] if name else "", list(dict.fromkeys(CVE.findall(LINK.sub(r"\1", r[2]))))))
+                out.append((need, name[1] if name else r[0], rows[row], urlsplit(name[2]).hostname.removeprefix("www.") if name else "", name[2] if name else "", list(dict.fromkeys(CVE.findall(LINK.sub(r"\1", r[2]))))))
     return out
 
 
@@ -235,7 +261,7 @@ def load(day, folder=CONTENT):
         if not found:
             pair[lang] = parse(texts[lang])
     if not wrong:
-        for what, seen in (("news, sources and marks", [[(u, m) for _n, _t, u, _s, m in news(b)] for b in pair.values()]), ("CVEs", [sorted(set(CVE.findall(t))) for t in texts.values()]), ("sections", [[x[0] for x in b.blocks] for b in pair.values()]), ("the products to update first", [{k: key for k, (key, _w) in queue(b)[0].items()} for b in pair.values()])):
+        for what, seen in (("news, sources and marks", [[(u, m) for _n, _t, u, _s, m in news(b)] for b in pair.values()]), ("CVEs", [sorted(set(CVE.findall(t))) for t in texts.values()]), ("marks or versions", [sorted(NUMBERS.findall(LINK.sub(r"\1", t))) for t in texts.values()]), ("sections", [[x[0] for x in b.blocks] for b in pair.values()]), ("the products to update first", [{k: key for k, (key, _w) in queue(b)[0].items()} for b in pair.values()])):
             if any(s != seen[0] for s in seen):
                 wrong.append(f"{day}: the languages differ in {what}")
     if wrong:
@@ -285,14 +311,14 @@ def _steps(cell, scale=""):
 
 
 def render(b, t, scale="", tlp=""):
-    """{head: the label and the corrections, parts: [(id, heading, [text or news])], toc: links to the headings}.
+    """{head: the label, fixes: the corrections, parts: [(id, heading, [text or news])], toc: links to the headings}.
 
     t gives the texts of the site. The parts are laid out by the page, so that a look can put each on a sheet of its own."""
-    order, names = queue(b)
+    (order, names), (spot, line) = queue(b), anchors(b)
     heads = [x[1] for x in walk(b.blocks) if x[0] in ("h2", "news")]
-    where = {m[0]: k for k, h in enumerate(heads, 1) if (m := re.match(r"GIR-\d+", h))}          # "see GIR-2" leads there
-    known = [*((name, f"#p{k}") for name, k in names.items()), *((name, f"#h{k}") for _need, name, _words, k in pins(b))]
-    toc, parts, head, n, row = [], [], "", 0, 0
+    where = {m[0]: spot[k] for k, h in enumerate(heads, 1) if (m := re.match(r"GIR-\d+", h))}          # "see GIR-2" leads there
+    known = [*((name, f"#{line[k]}") for name, k in names.items()), *((name, f"#{spot[k]}") for _need, name, _words, k in pins(b))]
+    toc, parts, head, changed, n, row = [], [], "", "", 0, 0
 
     def linked(text):
         for name, to in sorted(known, key=lambda x: -len(x[0])):
@@ -301,7 +327,7 @@ def render(b, t, scale="", tlp=""):
 
     def near(text, here):
         """GIR-2 in the text of another section becomes a link."""
-        return re.sub(r"(?<![\w\[>])GIR-\d+(?![\w\]])(?![^\[\]]*\]\()", lambda m: f"[{m[0]}](#h{where[m[0]]})" if m[0] in where and m[0] != here else m[0], text)
+        return re.sub(r"(?<![\w\[>])GIR-\d+(?![\w\]])(?![^\[\]]*\]\()", lambda m: f"[{m[0]}](#{where[m[0]]})" if m[0] in where and m[0] != here else m[0], text)
 
     def table(head_, rows, here):
         nonlocal row
@@ -312,11 +338,11 @@ def render(b, t, scale="", tlp=""):
                 none = ":**" in r[0]          # a sentence about the types without a flaw, not a heading
                 body += f'<tr class="kind{" none" if none else ""}"><th scope="rowgroup" colspan="{len(r)}">{inline(near(r[0], here))}</th></tr>\n'
                 continue
-            row += len(r) > 2
+            row += len(r) > 2 and bool(r[1])
             key = order.get(row) if len(r) > 2 else None
             label = f'<span class="tag {key[0]}">{html.escape(key[1])}</span>' if key else ""
             cells = "".join(f'<td data-l="{html.escape(h)}">{_steps(near(c, here), scale)}</td>' for h, c in zip(head_[1:], r[1:]))
-            body += f'<tr{f" id=p{row}" if len(r) > 2 else ""}><th scope="row">{inline(r[0], scale)}{label}</th>{cells}</tr>\n'
+            body += f'<tr{f" id={line[row]}" if len(r) > 2 and r[1] else ""}><th scope="row">{inline(r[0], scale)}{label}</th>{cells}</tr>\n'
         return f'<table class="t{" two" if len(head_) == 2 else ""}"><thead><tr>{out}</tr></thead><tbody>\n{body}</tbody></table>\n'
 
     def go(blocks, here="", first=False):
@@ -328,7 +354,7 @@ def render(b, t, scale="", tlp=""):
                 out += f'<details class="fold"><summary>{html.escape(x[0])}</summary>{go(x[1], here)}</details>\n'
             elif kind == "table":
                 if len(x[0]) > 2 and (code := with_exploit(b)):
-                    links = ", ".join(f'<a href="#p{k}">{html.escape(name)}</a>' for k, name in code)
+                    links = ", ".join(f'<a href="#{line[k]}">{html.escape(name)}</a>' for k, name in code)
                     out += f'<p class="text pocs" id="poc"><span class="tag poc">PoC</span> {t("exploit-code")}: {links}</p>\n'
                 out += table(*x, here)
             elif kind == "todo":
@@ -345,9 +371,10 @@ def render(b, t, scale="", tlp=""):
         if kind == "p" and (m := re.fullmatch(r"\[(TLP:CLEAR)\]\((https://[^()\s]+)\)", x[0])):
             head += f'<a class="tlp" href="{tlp or html.escape(m[2])}">{m[1]}</a>'
         elif kind == "p" and (m := FIXED.fullmatch(x[0])):
-            day, first = DAY.search(m[1]), "<details" not in head          # the newest one is open: it may change what a reader has already done
-            at = f' id="d{"-".join(reversed(day.groups()))}"' if day else ""
-            head += f'<details class="fix"{at}{" open" if first else ""}><summary>{html.escape(m[1])}</summary><p>{inline(m[2][0].upper() + m[2][1:], scale)}</p></details>'
+            day, first = DAY.search(m[1]), not changed          # the newest one is open: it may change what a reader has already done
+            at = "d" + "-".join(reversed(day.groups())) if day else "fix"
+            head += f'<a class="fixed" href="#{at}">{html.escape(m[1])}</a>' if first else ""
+            changed += f'<details class="fix"{f' id="{at}"' if day or first else ""}{" open" if first else ""}><summary>{html.escape(m[1])}</summary><p>{inline(m[2][0].upper() + m[2][1:], scale)}</p></details>\n'
         else:
             head += go([(kind, *x)])
     for x in blocks:
@@ -360,16 +387,16 @@ def render(b, t, scale="", tlp=""):
     for g, (title, items) in enumerate(groups):
         n += 1
         at, need, bodies = n, (re.match(r"GIR-\d+", title) or [""])[0], []
-        toc.append(f'<li class="h2"><a href="#h{n}">{html.escape(title)}</a></li>')
+        toc.append(f'<li class="h2"><a href="#{spot[n]}">{html.escape(title)}</a></li>')
         for news_, inside in items:
             lead = ""
             if news_:
                 n += 1
                 _kind, name, url, source, mark = news_
-                toc.append(f'<li class="news"><a href="#h{n}">{html.escape(name)}</a></li>')
-                lead = f'<h3 id="h{n}"><a href="{html.escape(url)}">{html.escape(name)}</a> <span class="by">{html.escape(source)} {_plain(f"[{mark}]", scale)}</span></h3>\n'
+                toc.append(f'<li class="news"><a href="#{spot[n]}">{html.escape(name)}</a></li>')
+                lead = f'<h3 id="{spot[n]}"><a href="{html.escape(url)}">{html.escape(name)}</a> <span class="by">{html.escape(source)} {_plain(f"[{mark}]", scale)}</span></h3>\n'
             if lead or inside:
                 bodies.append(lead + go(inside, need, first=not g))
         shown = f'<span class="gir">{need}.</span> {html.escape(title[len(need):].lstrip(". "))}' if need else html.escape(title)
-        parts.append((f"h{at}", f'<h2 id="h{at}">{shown}</h2>\n', bodies))
-    return {"head": head, "parts": parts, "toc": f'<ul class="toc">{"".join(toc)}</ul>'}
+        parts.append((spot[at], f'<h2 id="{spot[at]}">{shown}</h2>\n', bodies))
+    return {"head": head, "fixes": changed, "parts": parts, "toc": f'<ul class="toc">{"".join(toc)}</ul>'}

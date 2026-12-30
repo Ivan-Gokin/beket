@@ -35,4 +35,5 @@ jobs:
           git commit --quiet --message "Start of this copy"
           git push --quiet "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:"$GITHUB_REF_NAME"
           gh api "repos/$GITHUB_REPOSITORY/labels" -f name=feedback -f color=1f5f95 -f description="Answers from readers of the bulletin" > /dev/null 2>&1 || true
+          gh api "repos/$GITHUB_REPOSITORY/labels" -f name=report -f color=8a1230 -f description="Errors that readers found" > /dev/null 2>&1 || true
           echo "Next: docs/copy.md, from \"Planning\" on" >> "$GITHUB_STEP_SUMMARY"

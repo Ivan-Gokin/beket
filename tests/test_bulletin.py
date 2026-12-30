@@ -115,9 +115,9 @@ def test_the_front_page_leads_to_the_parts(full, issued):  # noqa: F811
     (issued / "look" / "logo.en.svg").write_text("<svg xmlns='http://www.w3.org/2000/svg'/>")
     files = site.Site(full, topics.load(full), NOW, folder=issued).files()
     front, old = files["en/index.html"], files["en/brief-2026-12-31.html"]
-    assert '<a href="#p1">Acme OS</a>' in front and '<tr id=p1>' in front and '<span class="tag first">Update first</span>' in front and '<ul class="sub"><li>change the keys;</li></ul>' in front
-    assert '<b>1</b> <span>to update first' in front and '<a href="#p2">Duck DB</a></p>' in front and 'href="#poc"' in front and '<span class="line"><b>Until then:</b> run <code>duck-stop.sh</code></span>' in front
-    assert front.count('class="pin home at1" href="#h3"') == 2 and "On the map" not in front and '<span class="tag att">Attacked</span>: see <a href="#h2">' in front
+    assert '<a href="#cve-2026-1234">Acme OS</a>' in front and '<tr id=cve-2026-1234>' in front and '<span class="tag first">Update first</span>' in front and '<ul class="sub"><li>change the keys;</li></ul>' in front
+    assert '<b>1</b> <span>to update first' in front and '<a href="#cve-2026-2345">Duck DB</a></p>' in front and 'href="#poc"' in front and '<span class="line"><b>Until then:</b> run <code>duck-stop.sh</code></span>' in front
+    assert front.count('class="pin home at1" href="#letters"') == 2 and "On the map" not in front and '<span class="tag att">Attacked</span>: see <a href="#gir-1">' in front
     assert '<dt>IOC</dt>' in front and '<img src="../look/logo.en.svg" alt="' in front and 'src="logo' not in files["index.html"]
     assert "There is a newer one" in old and "There is a newer one" not in files["en/brief-2027-01-14.html"] + front and old.count('class="neighbours"') == 1 and 'href="brief-2027-01-07.html"' in old and 'href="brief-2026-12-24.html"' in old
     ids, to = set(re.findall(r'id="?([\w-]+)', front)), set(re.findall(r'href="#([\w-]+)"', front))
@@ -169,7 +169,7 @@ def test_the_archive_the_feed_and_the_marks(full, issued):  # noqa: F811
     (issued / "my_site.yaml").write_text("pages: {pipeline: 2026-12-29}")
     files = site.Site(full, topics.load(full), NOW, folder=issued).files()
     archive = files["archive.html"]
-    assert '<a href="brief-2026-12-31.html#p1">Acme OS</a><span class="s">CVE-2026-1234</span>' in archive and ">acme.test</a>" in archive
+    assert '<a href="brief-2026-12-31.html#cve-2026-1234">Acme OS</a><span class="s">CVE-2026-1234</span>' in archive and ">acme.test</a>" in archive
     assert re.search(r'<a href="brief-2026-12-31.html#(h\d+)">Вигадана група', archive)[1] == re.search(r'id="(h\d+)"><a href="https://vendor.test/letters"', files["brief-2026-12-31.html"])[1]
     feed = files["feed.xml"]
     assert re.findall(r"<guid>[^<]*?([^</]+)</guid>", feed) == ["brief-2026-12-31.html#d2027-01-02", "brief-2026-12-31.html#d2027-01-01", "brief-2026-12-31.html"]
@@ -178,7 +178,25 @@ def test_the_archive_the_feed_and_the_marks(full, issued):  # noqa: F811
     assert page.count('<details class="fix"') == 2 and '<details class="fix" id="d2027-01-02" open>' in page and 'id="d2027-01-01">' in page
     meaning = "Є публічний код, працездатність не перевірено"
     assert page.count(meaning) == 1 and files["release.html"].count(meaning) == 1 and 'href="release.html#marks"' in page          # one text in two places
+    assert page.index("Acme OS</a>") < page.index('<details class="fix"') and '<a class="fixed" href="#d2027-01-02">Уточнено 02.01.2027</a>' in page          # the actions first, a line at the top leads to what changed
     assert not any("&amp;#" in f.partition("</title>")[0] for name, f in files.items() if name.endswith(".html"))
+
+
+def test_a_new_item_leaves_the_other_addresses_alone():
+    pin = "\n\n**On the map:** Duck RAT - trojan\n"
+    one = EN.replace(" - Vendor [B2]\n", " - Vendor [B2]" + pin)
+    more = one.replace("### [A made-up", "### [Another](https://vendor.test/b) - Vendor [B2]\n\n**On the map:** Goose - trojan\n\n### [A made-up").replace("| [Acme OS]", "| [Duck DB](https://duck.test/) [B2] | **Update** | Leak (CVE-2026-9, PoC) |\n| [Mail](https://m.test/) [B2] | **Update** | Leak |\n| [Mail 2](https://m.test/) [B2] | **Update** | Leak |\n| [Acme OS]")
+    (heads, rows), (heads2, rows2) = (bulletin.anchors(bulletin.parse(t)) for t in (one, more))
+    assert list(heads.values()) == ["h1", "gir-1", "duck-rat", "gir-3"] and list(rows.values()) == ["cve-2026-1234"]
+    assert list(heads2.values()) == ["h1", "gir-1", "goose", "duck-rat", "gir-3"] and list(rows2.values())[1:] == ["mail", "p3", "cve-2026-1234"]
+
+
+def test_the_languages_must_agree_on_versions_and_marks(issued):  # noqa: F811
+    path = issued / "bulletins" / "2026-12-31.uk.md"
+    for old, new in (("to 2.1 |", "to 2.0 |"), ("notice) [B1]", "notice) [A1]")):
+        path.write_text(UK.replace(old, new), "utf-8")
+        with pytest.raises(SystemExit, match="differ in marks or versions"):
+            bulletin.load("2026-12-31", issued)
 
 
 def test_no_issue_if_the_bulletin_takes_its_place(tmp_path):

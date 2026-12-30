@@ -9,7 +9,7 @@
 | Документ | Чим корисний |
 | --- | --- |
 | [NIST SP 800-150](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-150.pdf) | Guide to Cyber Threat Information Sharing |
-| ISO/IEC 27001:2022, захід A.5.7 | Розвідка загроз як вимога до СУІБ. Бюлетень і запис про те, що ви зробили після нього, можуть бути частиною доказів; самого бюлетеня замало |
+| ISO/IEC 27001:2022, захід A.5.7 | Розвідка загроз як захід із додатка A; чи застосовний він, вказують у Положенні про застосовність. Бюлетень і запис про те, що ви зробили після нього, можуть бути частиною доказів; самого бюлетеня замало |
 | [CTI-CMM](https://cti-cmm.org/) | Cyber Threat Intelligence Capability Maturity Model, модель зрілості |
 | [CERT-EU](https://www.cert.europa.eu/publications/threat-intelligence/cyber-threat-intelligence-framework/) | Cyber Threat Intelligence Framework |
 

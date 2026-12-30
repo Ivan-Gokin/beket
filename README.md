@@ -316,7 +316,7 @@ The bulletin on the site is short and written from the originals: what happened,
 **A file in `content/bulletins/` is public** as soon as it is pushed. Keep drafts elsewhere.
 
 - **Which flaws it takes:** the types with `bulletin: true` in `content/products.yaml`.
-- **NIST controls:** `content/nist.yaml` comes from the mapping by the Center for Threat-Informed Defense (Apache License 2.0).
+- **NIST controls:** `content/nist.yaml` comes from the mapping by the Center for Threat-Informed Defense ([Apache License 2.0](content/nist.LICENSE.txt)).
 
 **Readers can answer.** Under each bulletin stands a link to a short form: what they did, what was missing, what to look into next. The forms are in `.github/ISSUE_TEMPLATE/`; answers come as public issues with the label `feedback`, which you create once under Issues > Labels. To use another form, change `feedback` in `content/method.yaml`.
 
