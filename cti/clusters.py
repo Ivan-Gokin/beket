@@ -5,6 +5,7 @@ import yaml
 
 from .content import CONTENT, PLACE
 
+MONTH = r"\d{4}-(?:0[1-9]|1[0-2])"
 SURE = ("high", "medium", "low", "")
 KEYS = {"numbers", "name", "uk", "family", "sure", "seen", "tools", "public", "url", "reviewed"}
 

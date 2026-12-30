@@ -1,0 +1,7 @@
+# Your own corrections to what the reports say. The original repo never changes this file, and it can stay empty.
+# Copy the whole entry from readings.yaml and change it here; it replaces the shared one:
+# reports:
+#   "https://cert.gov.ua/article/6282902":
+#     victims: {state: "органи державного управління"}
+#     did:
+#       T1566.002: "посилання на файлові сервіси"

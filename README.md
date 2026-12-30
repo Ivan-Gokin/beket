@@ -53,6 +53,7 @@ A new copy collects nothing until you switch it on. Updates won't touch your own
 - `content/my_topics.yaml`: what comes first in the brief
 - `content/my_groups.yaml`: group names you want to add or correct
 - `content/my_landscape.yaml`: your corrections to who attacks Ukraine
+- `content/my_readings.yaml`: your corrections to what the reports say
 - `content/my_relations.yaml`: your own links between groups
 - `content/my_clusters.yaml`: your corrections to CERT-UA's clusters
 - `content/my_girs.yaml`: your wording of the requirements, and your products
@@ -235,11 +236,21 @@ A filter for banks shows the groups with `finance` first, then those with `any`.
 
 ### Clusters
 
-`content/clusters.yaml` holds 71 UAC numbers in 62 clusters, from the owner's handbook. It does three things:
+`content/clusters.yaml` holds 76 UAC numbers in 67 clusters, from the owner's handbook and the state's half-year reports. It does three things:
 
 - **Sorts the groups by who is behind them:** the GRU, the FSB, crime and so on, with how sure the sources are. The older clusters that no report in the list covers appear there too.
 - **Teaches the pipeline the names of their tools,** so it finds them in vendor reports.
 - **Points at possible links.** If a report on one group, or on nobody in particular, names a tool known from a single other cluster, the pair goes on your check list. Tools that anyone can get never count. A match is a hint, not proof, so nothing is linked until you add it to `content/my_relations.yaml`. To stop a pair from coming back, reject it there with `link: none`.
+
+### Read in full, not found by words
+
+Word rules miss what a report says in unusual words, and take advice or a tool's name for a deed. So `content/readings.yaml` holds what reports say when they are read from start to end: whom the attack went after, what the attackers did, and what their malware could do although the report doesn't say that they did it.
+
+- **It replaces the rules for that report.** A report that isn't in the file still goes through `content/ttps.yaml`.
+- **Read so far:** CERT-UA's reports on attacks from January 2022 to September 2026. AI read them, and nobody has checked them yet. The words next to a technique are a short retelling, not a quotation.
+- **To correct an entry,** copy it to `content/my_readings.yaml`.
+
+**When a group was last active** stands in `content/activity.yaml`, by the month tables in the state's half-year reports. The date of the last report isn't enough: a group can go on attacking for years after anyone last wrote about it. These months were read by eye from coloured tables, so one may be off by a month. They go into `facts.json`; the lists here still show the last report.
 
 ### Approve before you release
 
@@ -286,7 +297,7 @@ The weekly brief has one section per requirement. Each sub-question is answered 
 
 The first runs read CERT-UA's archive, 15 reports at a time, so about 230 reports take a week or so. Then only new ones are fetched.
 
-The mapping looks for words, so treat it as a draft: it can miss a technique described in unusual words, and it can't tell what an attacker did from what a tool is able to do. Sentences with advice are skipped. Retired ATT&CK numbers are replaced by the current ones. Every export maps all reports again, so a better rule also improves old rows.
+This table always shows the word rules, also for reports that were read in full. The mapping looks for words, so treat it as a draft: it can miss a technique described in unusual words, and it can't tell what an attacker did from what a tool is able to do. Sentences with advice are skipped. Retired ATT&CK numbers are replaced by the current ones. Every export maps all reports again, so a better rule also improves old rows.
 
 ## Write the weekly bulletin
 
@@ -438,9 +449,10 @@ With your own domain, enter it under Settings > Pages and add the variable `SITE
 | --- | --- | --- |
 | `groups` | Names, cluster numbers, who is behind it and who says so, the fields it goes after, ways in, last seen, and the day a person approved it | A number in `clusters`, such as UAC-0050. Names differ between companies, numbers don't |
 | `reports` | Address, dates, source, groups, the fields it speaks of, tools, ATT&CK techniques, CVEs | `url` |
+| `activity` | The last month a cluster was active, by the state's half-year reports, also for clusters that no report covers | A cluster number |
 
 - **Facts only.** It has no advice, no risk ratings, no controls and no report texts. What to conclude is up to the project that reads it.
-- **An empty `reviewed` means that no person has checked the group yet.** Techniques marked "found by words" come from word rules.
+- **An empty `reviewed` means that no person has checked the group yet.** A technique is marked with where it comes from: "found by words" by the word rules, "stated" if the report gives its number, "read in full" if the whole report was read, and "read in full, the tool can do it" if the report only says what the malware is able to do.
 - **Keep a copy** in your project and update it by a reviewed change, so a mistake here never breaks your site.
 - `schema` goes up if a field changes its meaning or disappears. New fields can appear without that.
 

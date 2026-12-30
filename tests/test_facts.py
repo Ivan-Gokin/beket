@@ -20,7 +20,7 @@ def build(tmp_path, public=True):
 
 def test_the_shape_that_others_rely_on(tmp_path):
     out, store = build(tmp_path)
-    assert out["schema"] == 1 and set(out) == {"schema", "made", "country", "sectors", "groups", "reports"}
+    assert out["schema"] == 1 and set(out) == {"schema", "made", "country", "sectors", "activity", "groups", "reports"}
     assert set(out["groups"][0]) == {"name", "clusters", "also", "attribution", "aim", "sectors", "victims", "ways", "first", "seen", "reviewed"}
     assert set(out["reports"][0]) == {"url", "date", "seen", "title", "source", "official", "numbers", "groups", "sectors", "tools", "techniques", "cves"}
     assert len({r["url"] for r in out["reports"]}) == len(out["reports"]) and all(r["url"].startswith("https://") for r in out["reports"])
@@ -33,6 +33,13 @@ def test_a_report_of_the_national_team(tmp_path):
     mine = next(r for r in out["reports"] if r["url"] == content.PLACE.page.format(7))
     assert mine["official"] and mine["numbers"] == ["CERT-UA#12345"] and mine["groups"] == ["UAC-0050"] and mine["cves"] == ["CVE-2026-11111"] and mine["sectors"] == ["finance"] and mine["techniques"] == {"T1566.001": "found by words"}
     assert "Private words" not in store.get(facts.KEY).decode()
+
+
+def test_when_a_group_was_last_active(tmp_path):
+    """Also for groups that no report in the list covers: a group can stay active long after anyone wrote about it."""
+    out, _store = build(tmp_path)
+    assert out["activity"]["UAC-0020"]["month"] == "2026-08" and not [g for g in out["groups"] if "UAC-0020" in g["clusters"]]
+    assert all(set(a) == {"month", "by", "url"} for a in out["activity"].values())
 
 
 def test_a_number_finds_its_group(tmp_path):
