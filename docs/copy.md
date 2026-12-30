@@ -37,7 +37,7 @@ The engine doesn't know any country. A test builds a whole site for an invented 
 | `topics.yaml` | What comes first |
 | `landscape.yaml` | Leave `sectors`. Make `ranking`, `groups`, `hide`, `elsewhere` and `reports` empty lists, `[]`. The pipeline adds reports by itself |
 | `clusters.yaml`, `relations.yaml` | `clusters: []` in the first, `[]` in the second |
-| `girs.yaml`, `site.yaml`, `method.yaml` | The country in the texts |
+| `girs.yaml`, `site.yaml`, `method.yaml`, `book/` | The country in the texts |
 
 `uk.yaml` holds the Ukrainian wording. The site needs both languages, English and Ukrainian: a third one, or another in place of Ukrainian, needs work on the program.
 

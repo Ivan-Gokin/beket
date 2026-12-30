@@ -82,7 +82,7 @@ Who was attacked, how, and what the attacker gets. Two or three sentences.
 
 ## GIR-3. Вразливості, які експлуатують
 
-Беремо найпоширеніші продукти за [переліком](products.html). Вразливості в решті своїх продуктів відстежуйте самостійно: [як це робити](products.html#follow).
+Беремо найпоширеніші продукти за [переліком](planning.html#products). Вразливості в решті своїх продуктів відстежуйте самостійно: [як це робити](planning.html#follow).
 
 | Продукт | Що зробити | Вразливості |
 | --- | --- | --- |
@@ -91,8 +91,6 @@ Who was attacked, how, and what the attacker gets. Two or three sentences.
 | **Операційні системи** | | |
 | [Apple iOS, iPadOS](https://notice-of-the-vendor) [B1] | **Оновити** до 27.3.1 | Виконання коду через SQLite ([CVE-2026-145459](https://www.cve.org/CVERecord?id=CVE-2026-145459), **KEV**) |
 | **Цього тижня немає:** СУБД, поштові сервери, ... | | |
-
-## Як читати позначки
 ```
 
 - **Order:** the week's main actions, GIR-1, GIR-2, and flaws last. A requirement with nothing to report stays, with one sentence that says so.

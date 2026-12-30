@@ -16,7 +16,7 @@ Longer material is in `references/`, one file for one subject, and `SKILL.md` na
 
 ## Install
 
-- **In Claude:** download the ZIP from the site's pipeline page and add it under Customize > Skills.
+- **In Claude:** download the ZIP from the chapter of the method on the site and add it under Customize > Skills.
 - **All of them, with updates:** in Claude Code, `/plugin marketplace add <owner>/<repo>`, then `/plugin install cti@beket`.
 - **By hand:** copy a folder into `~/.claude/skills/`.
 

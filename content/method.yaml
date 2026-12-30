@@ -1,32 +1,22 @@
-# The pages that show how the programme is built: requirements, products, sources, scales. Others can take them as a pattern.
-# The lists themselves stay in girs.yaml, products.yaml and sources.yaml, and the pages are made from them. Only the words around them are here.
+# The method: a book by the intelligence cycle. Others can take it as a pattern.
+# The texts of its chapters are in book/, one file for a page and a language. Here are the steps, the lists and the scales that stand between them.
+# The requirements, the software and the sources stay in girs.yaml, products.yaml and sources.yaml: the book takes them from there.
 #   how   the steps under "How to build your own": a short rule and why
-# The intelligence cycle, in the order the site shows it. Textbooks start with planning; here the bulletin stands first, because the reader starts with it.
-# Every page and every step of the pipeline belongs to a phase
-#   pages      pages of the site that belong to it; "brief" is the newest bulletin, "feedback" the form for readers
-#   reference  from this phase on, everything is for those who want to know more
+# The intelligence cycle. Each phase is a chapter with the same name in book/: planning.uk.md, planning.en.md
 cycle:
   title: {en: "The intelligence cycle", uk: "Розвідувальний цикл"}
-  middle: {en: ["From one bulletin", "to the next"], uk: ["Від бюлетеня", "до бюлетеня"]}
   phases:
-    - {key: release, name: {en: "Dissemination", uk: "Поширення"}, what: {en: "What it is all for: a short answer and what to do with it.", uk: "Те, заради чого все робиться: коротка відповідь і що з нею робити."}, pages: [brief]}
-    - {key: feedback, name: {en: "Feedback", uk: "Зворотний зв'язок"}, what: {en: "Whether it helped, and what was missing.", uk: "Чи допомогло і чого бракувало."}, pages: [feedback]}
-    - {key: planning, name: {en: "Planning", uk: "Планування"}, what: {en: "What we want to know, and why.", uk: "Що хочемо знати й навіщо."}, pages: [requirements, products]}
-    - {key: collecting, name: {en: "Collection", uk: "Збір"}, what: {en: "Where it comes from.", uk: "Звідки це береться."}, pages: [collection, sources]}
-    - {key: processing, name: {en: "Processing", uk: "Обробка"}, what: {en: "Turning texts into facts that can be compared.", uk: "Як тексти стають фактами, які можна порівняти."}, pages: []}
-    - {key: analysis, name: {en: "Analysis", uk: "Аналіз"}, what: {en: "What it means, and how sure we are.", uk: "Що це означає і наскільки ми певні."}, pages: [scales, groups, techniques]}
-  reference:
-    from: planning
-    title: {en: "How the bulletin is made", uk: "Як з'являється бюлетень"}
-    what: {en: "You don’t need this to use the bulletin. It is here for those who want to check us or build the same.", uk: "Щоб користуватися бюлетенем, це знати не потрібно. Далі довідка для тих, хто хоче перевірити нас або зробити таке саме."}
+    - {key: planning, name: {en: "Planning", uk: "Планування"}, what: {en: "What we want to know, and why.", uk: "Що хочемо знати й навіщо."}}
+    - {key: collecting, name: {en: "Collection", uk: "Збір"}, what: {en: "Where it comes from.", uk: "Звідки це береться."}}
+    - {key: processing, name: {en: "Processing", uk: "Обробка"}, what: {en: "Turning texts into facts that can be compared.", uk: "Як тексти стають фактами, які можна порівняти."}}
+    - {key: analysis, name: {en: "Analysis", uk: "Аналіз"}, what: {en: "What it means, and how sure we are.", uk: "Що це означає і наскільки ми певні."}}
+    - {key: release, name: {en: "Dissemination", uk: "Поширення"}, what: {en: "What it is all for: a short answer and what to do with it.", uk: "Те, заради чого все робиться: коротка відповідь і що з нею робити."}}
+    - {key: feedback, name: {en: "Feedback", uk: "Зворотний зв'язок"}, what: {en: "Whether it helped, and what was missing.", uk: "Чи допомогло і чого бракувало."}}
 # The steps of the pipeline, in order. {sources}, {girs} and {types} are counted from the lists.
 #   by     rules (the program), ai or person. More than one is fine
 #   phase  a phase of the cycle above
-#   see    where to look: pages of the site, or files of the repo
+#   see    where to look: requirements, products, collection, sources, scales, tlp, brief (the newest bulletin), feedback (the form), or files of the repo
 pipeline:
-  title: {en: "How the pipeline works", uk: "Як працює конвеєр"}
-  intro: {en: "The bulletin comes first, because that is what you are here for. Below it is how the bulletin is made: every step has files that you can open and copy.",
-          uk: "Першим стоїть бюлетень, бо ви тут заради нього. Нижче показано, як він з'являється: за кожним кроком стоять файли, які можна відкрити й скопіювати."}
   repo: "https://github.com/Ivan-Gokin/beket"          # change it in your copy
   feedback: {en: "https://github.com/Ivan-Gokin/beket/issues/new?template=feedback-en.yml", uk: "https://github.com/Ivan-Gokin/beket/issues/new?template=feedback-uk.yml"}         # where readers answer. Any form will do
   report: "https://github.com/Ivan-Gokin/beket/issues/new?template=report.yml"          # where they report an error: a link at the foot of each page. The address of the page is added to it
@@ -36,7 +26,7 @@ pipeline:
       by: [person]
       what: {en: "Once a week, usually on Thursday, you get a short text: what happened, what to do about it, and which exploited flaws to fix first. It is marked TLP:CLEAR, so you may pass it on to anyone. It comes out here and by RSS.", uk: "Раз на тиждень, зазвичай у четвер, ви отримуєте короткий текст: що сталося, що з цим зробити і які вразливості виправити першими. Він має позначку TLP:CLEAR, тож його можна пересилати кому завгодно. Виходить тут і через RSS."}
       without: {en: "Without it the rest is a collection of links.", uk: "Без цього все інше - просто збірка посилань."}
-      see: [brief, scales]
+      see: [brief, tlp]
     - name: {en: "Readers’ answers", uk: "Відповіді читачів"}
       phase: feedback
       by: [person]
@@ -160,7 +150,7 @@ collection:
     - {en: ["Let indicators expire.", "Attackers change IP addresses quickly, while the hash of a file stays true."], uk: ["Давайте індикаторам строк.", "IP-адреси зловмисники міняють швидко, а хеш файлу не застаріває."]}
     - {en: ["Read the terms.", "Free doesn’t always mean free for business or for passing on."], uk: ["Читайте умови.", "Безкоштовне не завжди дозволено для бізнесу чи передачі далі."]}
 requirements:
-  title: {en: "Intelligence requirements (GIR)", uk: "Вимоги до розвідки (GIR)"}
+  title: {en: "Requirements (GIR)", uk: "Вимоги (GIR)"}
   intro: {en: "The questions this programme answers. A report belongs to one requirement only; a flaw from it may also have a row in the GIR-3 table. “The program, by rules” means that the program picks the reports for the answer; AI drafts the assessment, and a person decides.", uk: "Питання, на які відповідає ця програма. Кожен звіт належить лише до однієї вимоги; вразливість із нього може мати ще й рядок у таблиці GIR-3. «Програма, за правилами» означає, що програма добирає звіти для відповіді; чернетку оцінки пише ШІ, а вирішує людина."}
   how:
     - {en: ["Start from a decision.", "Write down who will decide what once they have the answer. No decision means no need for the requirement."],
@@ -185,7 +175,8 @@ products:
        uk: ["Не публікуйте його.", "Перелік вашого софту підказує зловмиснику, де шукати. Тут названо поширені продукти, а не чиїсь системи."]}
     - {en: ["Decide about the rest.", "Alerts from the vendor, or from a service such as OpenCVE, are usually enough."],
        uk: ["Вирішіть, що робити з рештою.", "Зазвичай вистачає сповіщень від вендора або сервісу на кшталт OpenCVE."]}
-  # For the types that the bulletin leaves out. The bulletin links here
+  # For the types that the bulletin leaves out. The bulletin links here.
+  # A step is a rule, why, and more paragraphs if needed. "key" gives it an address of its own: planning.html#hacked
   follow:
     title: {en: "How to follow the rest yourself", uk: "Як відстежувати решту вразливостей"}
     steps:
@@ -193,7 +184,9 @@ products:
       - {en: ["Subscribe to KEV.", "This is CISA’s list of flaws that are already used in attacks."], uk: ["Підпишіться на KEV.", "Це перелік CISA вразливостей, які вже використовують в атаках."], url: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"}
       - {en: ["Set the order.", "First what is already attacked (in KEV, or the vendor says so) and open to the internet, then the rest of what is attacked, then flaws with a public exploit, then planned updates."], uk: ["Визначте черговість.", "Спершу те, що вже атакують (є в KEV або про це повідомив вендор) і доступне з інтернету. Далі решта, яку атакують, потім вразливості з публічним експлойтом, потім планові оновлення."]}
       - {en: ["Take the version from the vendor,", "not from the news. If there is no fix, close access from the internet or switch the weak function off."], uk: ["Версію беріть із бюлетеня вендора,", "а не з новини. Якщо виправлення немає, закрийте доступ з інтернету або вимкніть вразливу функцію."]}
-      - {en: ["Check whether someone got in before.", "If the flaw was already used in attacks, an update won’t remove an intruder: look through the logs from before it, for the whole period you have. The signs to look for are in the vendor’s notice; if it has none, look for new administrators, unknown files and processes. If you find traces, isolate the system but don’t wipe it, keep the logs, change every password and key stored on it, follow the vendor’s steps, and tell your response team or CERT-UA."], uk: ["Перевірте, чи не зламали вас раніше.", "Якщо вразливість уже використовували в атаках, саме оновлення не прибере зловмисника: перегляньте журнали за весь доступний період до нього. Ознаки зламу шукайте в повідомленні вендора; якщо їх там немає, шукайте нових адміністраторів, незнайомі файли й процеси. Якщо сліди є, ізолюйте систему, але не стирайте її, збережіть журнали, змініть усі паролі й ключі, які на ній зберігалися, виконайте кроки вендора і повідомте свою команду реагування або CERT-UA."]}
+      - key: hacked
+        en: ["Check whether someone got in before.", "If the flaw was already used in attacks, an update won’t remove an intruder: look through the logs from before it, for the whole period you have.", "The signs to look for are in the vendor’s notice; if it has none, look for new administrators, unknown files and processes.", "If you find traces, isolate the system but don’t wipe it, keep the logs, change every password and key stored on it, follow the vendor’s steps, and tell your response team or CERT-UA."]
+        uk: ["Перевірте, чи не зламали вас раніше.", "Якщо вразливість уже використовували в атаках, саме оновлення не прибере зловмисника: перегляньте журнали за весь доступний період до нього.", "Ознаки зламу шукайте в повідомленні вендора; якщо їх там немає, шукайте нових адміністраторів, незнайомі файли й процеси.", "Якщо сліди є, ізолюйте систему, але не стирайте її, збережіть журнали, змініть усі паролі й ключі, які на ній зберігалися, виконайте кроки вендора і повідомте свою команду реагування або CERT-UA."]
 sources:
   title: {en: "Sources and their ratings", uk: "Джерела та їхні оцінки"}
   intro: {en: "Where the reports come from. The letter rates the source, not a single claim. Vendors’ notices on their own products, which the table of flaws links to, are B and aren’t listed here.", uk: "Звідки беремо звіти. Літера оцінює джерело, а не окреме твердження. Повідомлення вендорів про власні продукти, на які веде таблиця вразливостей, мають оцінку B, і тут їх не перелічено."}

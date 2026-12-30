@@ -25,7 +25,8 @@ These files describe the place and the words:
 - `content/place.yaml`: the country, and the national team whose reports get their own table
 - `content/rules.yaml`: the words the program looks for in reports
 - `content/ways.yaml`: how attackers get in and what to watch for; `content/measures.yaml`: the plan, five basics for everyone and steps for some fields and products; `content/tools.yaml`: tools that many groups share
-- `content/method.yaml`: the words of six pages that show how the programme is built, so that others can use it as a pattern: the pipeline step by step, ways to collect, requirements (from `girs.yaml`), software (`products.yaml`), sources with their ratings (`sources.yaml`), and the scales, Admiralty and TLP. The lists are the files the program works by, so change the file and the page follows. Each page has its lists as CSV and stays hidden until you approve it in `my_site.yaml`
+- `content/book/`: the method as a book, so that others can use it as a pattern: contents, a foreword, a chapter for each phase of the intelligence cycle, and appendices. One file for a page and a language, in the same simple Markdown as a bulletin. A line in braces puts in a part that the program makes from its own lists, so the book can't drift apart from the program: `cti/book.py` begins with the list of them. The pictures are in `content/book/img/`
+- `content/method.yaml`: what stands between those texts: the phases, the steps of the pipeline, ways to collect, the scales (Admiralty and TLP) and the skills. Requirements come from `girs.yaml`, software from `products.yaml`, sources with their ratings from `sources.yaml`; the last three can be downloaded as CSV. Each part stays hidden until you approve it in `my_site.yaml`, and `pipeline` there opens the book itself
 - `content/site.yaml`: every text of the site, in both languages. If one is missing, the site isn't built
 - `content/bulletin.yaml`: the words in a bulletin that the page is built from, such as "Update first"
 
@@ -308,7 +309,7 @@ The bulletin on the site is short and written from the originals: what happened,
 2. The writer follows [the form of the bulletin](skills/cti-bulletin/references/format.md) and shows you a draft that you can edit.
 3. After your approval the text goes to `content/bulletins/`, one file for each language. `python -m cti check-bulletin` looks for indicators in the text, news sites cited as sources and other slips.
 
-**Skills for Claude** are in [skills/](skills/README.md): writing the bulletin, a table of actions for administrators, and setting up a copy. The site offers each as a ZIP file on the pipeline page, next to links to skills by others. The list is `skills` in `content/method.yaml`.
+**Skills for Claude** are in [skills/](skills/README.md): writing the bulletin, a table of actions for administrators, and setting up a copy. The site offers each as a ZIP file in the chapter it belongs to, next to links to skills by others. The list is `skills` in `content/method.yaml`.
 
 **By a schedule:** [docs/weekly-task.md](docs/weekly-task.md) has the text of a task that makes a draft every week.
 
@@ -372,7 +373,7 @@ Authors who don't defang their IOCs end up under `mention`. Check that table if 
 
 The program can write a public site in Ukrainian and English: who attacks Ukraine, how the groups are linked, CERT-UA's reports in one table, your weekly briefs and an archive. It's plain pages with no cookies, and nothing is loaded from other sites.
 
-**The newest bulletin is the front page**, whole, with the three before it and their headlines below, and "About the project" at the end. The same list goes out as RSS. The "Method" pages follow the intelligence cycle in the same order: the bulletin, readers' answers, and then, for those who want to know more, planning, collection, processing and analysis. The phases and their texts are in `content/method.yaml`.
+**The newest bulletin is the front page**, whole, with the three before it and their headlines below, and "About the project" at the end. The same list goes out as RSS. The method is a book that follows the intelligence cycle, a chapter for each phase; its texts are in `content/book/`. The addresses of the pages that were there before it lead to the right chapter.
 
 Below the bulletin the site starts from the reader, in four steps:
 
@@ -438,7 +439,7 @@ After that the site updates itself after each collection and each change of your
 | `logo.uk.svg`, `logo.en.svg`, or one `logo.svg` | Stand in place of the site's name at the top |
 | `map.webp`, `map-phone.webp` | The map on the front page. Without them there is no map. The places of the flags are in `look.css`, under `.pin` |
 
-The pictures were drawn for this site by code, with AI. The fonts, Alegreya and Literata, are under the SIL Open Font License, see the files beside them.
+The pictures were drawn for this site by code, with AI. The engravings in `content/book/img/` are made from fragments of paintings by Józef Brandt (1841-1915), which are in the public domain. The fonts, Alegreya and Literata, are under the SIL Open Font License, see the files beside them.
 
 With your own domain, enter it under Settings > Pages and add the variable `SITE_ADDRESS`.
 
