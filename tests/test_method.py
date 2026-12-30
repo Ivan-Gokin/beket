@@ -61,7 +61,7 @@ def test_the_pipeline_counts_and_links(store, folder):  # noqa: F811
     page, n = files["en/pipeline.html"], len(sources.load_config(folder)[0])
     assert f"reads {n} public sources" in page and "{" not in page.partition('class="flow"')[2].partition("</ol>")[0]
     assert 'href="sources.html"' in page and 'href="requirements.html"' not in page and "/blob/main/content/girs.yaml" in page
-    assert files["en/index.html"].count('href="pipeline.html"') == 2           # the menu and "About the project"
+    assert files["en/index.html"].count('href="pipeline.html"') == 3           # the menu, "About the project" and the list of the method
 
 
 def test_a_skill_can_be_downloaded(store, folder):  # noqa: F811

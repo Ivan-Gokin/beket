@@ -1,23 +1,41 @@
 """The weekly bulletin that a person has approved: content/bulletins/2026-12-31.uk.md and .en.md. This module reads it, looks for mistakes, and turns it into HTML.
 
-A small part of Markdown is allowed, and nothing else: headings, paragraphs, lists, tasks, tables, **bold**, links, and <details> for what may stay folded.
+A small part of Markdown is allowed, and nothing else: headings, paragraphs, lists, tasks with one level below them, tables, **bold**, `file names`, links, and <details> for what may stay folded.
 A file here goes to the site, so it is put here only after a person has said so. skills/cti-bulletin/references/format.md says how it is written."""
+import functools
 import html
 import re
 from collections import namedtuple
 from datetime import date
 
 from . import language, sources
-from .content import CONTENT
+from .content import CONTENT, read
 from .fetch import host_allowed
 
 FOLDER = "bulletins"
+Words = namedtuple("Words", "pin fact queue split marks names")
 Bulletin = namedtuple("Bulletin", "title blocks")       # blocks: (kind, content...), see parse()
 NEWS = re.compile(r"\[(?P<title>[^\[\]]+)\]\((?P<url>[^()\s]+)\) - (?P<source>[^\[\]]+) \[(?P<mark>[A-F][1-6])\]")
 LINK = re.compile(r"\[([^\[\]]+)\]\(([^()\s]+)\)")
 PAGE = re.compile(r"[a-z]+\.html(#[a-z]+)?")
 IOC = re.compile(r"\b(?:\d{1,3}(?:\.|\[\.\])){3}\d{1,3}\b|\b[0-9a-f]{32,}\b", re.I)
 CVE = re.compile(r"CVE-\d{4}-\d{4,}")
+FIXED = re.compile(r"\*\*([^*]*\d{4}):\*\* (.+)")         # what was corrected and when, under the TLP label
+WHOLE = re.compile(r"(?<![\w./-])(?=[\w.]*[A-Z0-9])[A-Za-z0-9.]+(?:-[A-Za-z0-9.]*[A-Za-z0-9])+(?![\w/-])")       # a version or a number with a hyphen: a line must not end inside
+
+
+@functools.lru_cache
+def words():
+    """The words of content/bulletin.yaml as patterns: pin, fact, queue, split, and marks: [(kind, word)]."""
+    data = read("bulletin.yaml")
+    try:
+        both = lambda x: [w for lang in language.LANGUAGES for w in (x[lang] if isinstance(x[lang], list) else [x[lang]])]
+        any_of = lambda x: "|".join(re.escape(w) for w in both(x))
+        marks = [(k, w) for k, x in data["marks"].items() for w in both(x)] + [(k, w) for k in ("first", "next") for w in both(data[k])]
+        return Words(pin=re.compile(rf"\*\*(?:{any_of(data['map'])}):\*\* (.+?) - (.+)"), fact=re.compile(rf"\*\*({any_of(data['facts'])}):\*\* ?(.*)", re.S),
+                     queue=[(k, re.compile(rf"\*\*({any_of(data[k])})")) for k in ("first", "next")], split=re.compile(rf"[,;:(]|\. | (?:{any_of(data['between'])}) "), marks=marks, names=data["marks"])
+    except (KeyError, TypeError, AttributeError) as err:
+        raise SystemExit(f"bulletin.yaml needs map, first, next, between, facts and marks, each with {' and '.join(language.LANGUAGES)}: {err}") from None
 
 
 def days(folder=CONTENT):
@@ -58,6 +76,8 @@ def _blocks(lines):
             if not m:
                 raise ValueError(f"a news heading looks like [Title](https://address) - Source [B2]: {line[4:]}")
             out.append(("news", m["title"], m["url"], m["source"], m["mark"]))
+        elif m := words().pin.fullmatch(line):
+            out.append(("pin", m[1], m[2]))
         elif line.startswith("#"):
             raise ValueError(f"only one title, then ## and ###: {line}")
         elif line.startswith("|"):
@@ -68,6 +88,8 @@ def _blocks(lines):
             if len(rows) < 3 or not all(re.fullmatch(r":?-{3,}:?", c) for c in rows[1]) or len({len(r) for r in rows}) != 1:
                 raise ValueError(f"a table needs a head, a line of dashes and rows with the same number of cells: {line}")
             out.append(("table", rows[0], rows[2:]))
+        elif (m := re.match(r" {2,}- ", line)) and out and out[-1][0] in ("todo", "ul", "ol"):
+            out[-1][1][-1] += "\n" + line[m.end():]           # a step inside the item above
         elif m := re.match(r"(- \[ \] |- |\d+\. )", line):
             kind = "todo" if m[1] == "- [ ] " else "ul" if m[1] == "- " else "ol"
             text = line[m.end():]
@@ -103,6 +125,38 @@ def news(b):
         elif x[0] == "news":
             out.append((need, *x[1:]))
     return out
+
+
+def pins(b):
+    """[(requirement, short name, a few words, number of the heading)] of the news that have a line for the map."""
+    out, need, n = [], "", 0
+    for x in b.blocks:
+        n += x[0] in ("h2", "news")
+        if x[0] == "h2":
+            need = (re.match(r"GIR-\d+", x[1]) or [""])[0]
+        elif x[0] == "pin":
+            out.append((need, x[1], x[2], n))
+    return out
+
+
+def queue(b):
+    """{number of the row: ("first" or "next", the words for it)} for the products that the main actions name, and {name in the actions: number of the row}."""
+    rows, order, names = [name[1] if (name := LINK.match(r[0])) else r[0] for r in flaws(b)], {}, {}
+    for text in next((x[1] for x in b.blocks if x[0] == "todo"), []):
+        for key, start in words().queue:
+            if not (m := start.match(text)):
+                continue
+            for item in (i.strip(" .*") for i in words().split.split(text[m.end():])):
+                for k, row in enumerate(rows, 1):
+                    if len(item) > 2 and k not in order and re.search(rf"(?<!\w){re.escape(item)}(?!\w)", row):
+                        order[k] = (key, m[1])
+                        names.setdefault(item, k)
+    return order, names
+
+
+def with_exploit(b):
+    """[(number of the row, product)] of the flaws with public code."""
+    return [(k, name[1]) for k, r in enumerate(flaws(b), 1) if re.search(r"\bPoC\b", " ".join(r[2:])) and (name := LINK.match(r[0]))]
 
 
 def flaws(b):
@@ -156,7 +210,7 @@ def load(day, folder=CONTENT):
         if not found:
             pair[lang] = parse(texts[lang])
     if not wrong:
-        for what, seen in (("news, sources and marks", [[(u, m) for _n, _t, u, _s, m in news(b)] for b in pair.values()]), ("CVEs", [sorted(set(CVE.findall(t))) for t in texts.values()]), ("sections", [[x[0] for x in b.blocks] for b in pair.values()])):
+        for what, seen in (("news, sources and marks", [[(u, m) for _n, _t, u, _s, m in news(b)] for b in pair.values()]), ("CVEs", [sorted(set(CVE.findall(t))) for t in texts.values()]), ("sections", [[x[0] for x in b.blocks] for b in pair.values()]), ("the products to update first", [{k: key for k, (key, _w) in queue(b)[0].items()} for b in pair.values()])):
             if any(s != seen[0] for s in seen):
                 wrong.append(f"{day}: the languages differ in {what}")
     if wrong:
@@ -168,15 +222,20 @@ def load(day, folder=CONTENT):
 
 def inline(text, scale=""):
     """Escaped text with links, bold and marks. A mark leads to the scale if that page is there."""
+    text = re.sub(r", (?:\*\*)?(KEV|PoC)(?:\*\*)?\)", r") **\1**", text)           # the label stands after the bracket with the CVE
     out, at = "", 0
     for m in LINK.finditer(text):
         out += _plain(text[at:m.start()], scale) + f'<a{" class=cve" if CVE.fullmatch(m[1]) else ""} href="{html.escape(m[2])}">{_plain(m[1], "")}</a>'
         at = m.end()
-    return _bold(out + _plain(text[at:], scale))
+    out = _bold(out + _plain(text[at:], scale))
+    for key, word in words().marks:
+        out = out.replace(f"<b>{word}</b>", f'<span class="tag {key}">{word}</span>')
+    return re.sub(r"(<a class=cve [^>]*>(?:<span[^>]*>)?[^<]*(?:</span>)?</a>\)) (<span class=\"tag [^<]*</span>)", r'<span class="nb">\1 \2</span>', out)
 
 
 def _plain(text, scale):
-    text = html.escape(text)
+    text = WHOLE.sub(r'<span class="nb">\g<0></span>', html.escape(text))
+    text = re.sub(r"`([^`]+)`", lambda m: f"<code>{re.sub('<[^>]+>', '', m[1])}</code>", text)
     return re.sub(r"\[([A-F][1-6])\]", rf'<a class="adm" href="{scale}">[\1]</a>' if scale else r"[\1]", text)
 
 
@@ -184,33 +243,101 @@ def _bold(text):
     return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
 
 
-def render(b, scale=""):
-    """(contents, body): the contents are links to the headings."""
-    toc, n = [], 0
+def _item(text, scale):
+    first, *steps = text.split("\n")
+    return f"<span>{inline(first, scale)}" + (f'<ul class="sub">{"".join(f"<li>{inline(t, scale)}</li>" for t in steps)}</ul>' if steps else "") + "</span>"
 
-    def go(blocks):
-        nonlocal n
+
+def _steps(cell, scale=""):
+    """What to do about a product: each step that begins with a bold word gets a line of its own."""
+    parts = re.split(r"(?<=[.;]) (?=\*\*)", cell)
+    return "".join(f'<span class="line">{inline(p, scale)}</span>' for p in parts) if len(parts) > 1 else inline(cell, scale)
+
+
+def render(b, t, scale="", tlp=""):
+    """{head: the label and the corrections, parts: [(id, heading, [text or news])], toc: links to the headings}.
+
+    t gives the texts of the site. The parts are laid out by the page, so that a look can put each on a sheet of its own."""
+    order, names = queue(b)
+    heads = [x[1] for x in walk(b.blocks) if x[0] in ("h2", "news")]
+    where = {m[0]: k for k, h in enumerate(heads, 1) if (m := re.match(r"GIR-\d+", h))}          # "see GIR-2" leads there
+    known = [*((name, f"#p{k}") for name, k in names.items()), *((name, f"#h{k}") for _need, name, _words, k in pins(b))]
+    toc, parts, head, n, row = [], [], "", 0, 0
+
+    def linked(text):
+        for name, to in sorted(known, key=lambda x: -len(x[0])):
+            text = re.sub(rf"(?<![\w\[])(?:{re.escape(name)})(?![\w\]])(?![^\[\]]*\]\()", f"[{name}]({to})", text, count=1)
+        return text
+
+    def near(text, here):
+        """GIR-2 in the text of another section becomes a link."""
+        return re.sub(r"(?<![\w\[>])GIR-\d+(?![\w\]])(?![^\[\]]*\]\()", lambda m: f"[{m[0]}](#h{where[m[0]]})" if m[0] in where and m[0] != here else m[0], text)
+
+    def table(head_, rows, here):
+        nonlocal row
+        out = "".join(f'<th scope="col">{inline(c)}</th>' for c in head_)
+        body = ""
+        for r in rows:
+            if not any(r[1:]):
+                none = ":**" in r[0]          # a sentence about the types without a flaw, not a heading
+                body += f'<tr class="kind{" none" if none else ""}"><th scope="rowgroup" colspan="{len(r)}">{inline(near(r[0], here))}</th></tr>\n'
+                continue
+            row += len(r) > 2
+            key = order.get(row) if len(r) > 2 else None
+            label = f'<span class="tag {key[0]}">{html.escape(key[1])}</span>' if key else ""
+            cells = "".join(f'<td data-l="{html.escape(h)}">{_steps(near(c, here), scale)}</td>' for h, c in zip(head_[1:], r[1:]))
+            body += f'<tr{f" id=p{row}" if len(r) > 2 else ""}><th scope="row">{inline(r[0], scale)}{label}</th>{cells}</tr>\n'
+        return f'<table class="t{" two" if len(head_) == 2 else ""}"><thead><tr>{out}</tr></thead><tbody>\n{body}</tbody></table>\n'
+
+    def go(blocks, here="", first=False):
         out = ""
         for kind, *x in blocks:
-            if kind in ("h2", "news"):
-                n += 1
-                toc.append(f'<li class="{kind}"><a href="#h{n}">{html.escape(x[0])}</a></li>')
-                out += f'<h2 id="h{n}">{html.escape(x[0])}</h2>\n' if kind == "h2" else \
-                    f'<h3 id="h{n}"><a href="{html.escape(x[1])}">{html.escape(x[0])}</a> <span class="by">{html.escape(x[2])} {_plain(f"[{x[3]}]", scale)}</span></h3>\n'
-            elif kind == "p":
-                out += f'<p class="text">{inline(x[0], scale)}</p>\n'
+            if kind == "p":
+                out += f'<p class="text">{inline(near(x[0], here), scale)}</p>\n'
             elif kind == "details":
-                out += f'<details class="fold"><summary>{html.escape(x[0])}</summary>{go(x[1])}</details>\n'
+                out += f'<details class="fold"><summary>{html.escape(x[0])}</summary>{go(x[1], here)}</details>\n'
             elif kind == "table":
-                head = "".join(f'<th scope="col">{inline(c)}</th>' for c in x[0])
-                rows = "".join(f'<tr class="kind"><th scope="rowgroup" colspan="{len(r)}">{inline(r[0])}</th></tr>\n' if not any(r[1:]) else
-                               f'<tr><th scope="row">{inline(r[0], scale)}</th>' + "".join(f'<td data-l="{html.escape(h)}">{inline(c)}</td>' for h, c in zip(x[0][1:], r[1:])) + "</tr>\n" for r in x[1])
-                out += f'<table class="t"><thead><tr>{head}</tr></thead><tbody>\n{rows}</tbody></table>\n'
-            else:
-                tag = "ol" if kind == "ol" else "ul"
-                box = '<span class="box" aria-hidden="true"></span>' if kind == "todo" else ""
-                out += f'<{tag} class="{"todo" if kind == "todo" else "lines"}">' + "".join(f"<li>{box}<span>{inline(t, scale)}</span></li>" if box else f"<li>{inline(t, scale)}</li>" for t in x[0]) + f"</{tag}>\n"
+                if len(x[0]) > 2 and (code := with_exploit(b)):
+                    links = ", ".join(f'<a href="#p{k}">{html.escape(name)}</a>' for k, name in code)
+                    out += f'<p class="text pocs" id="poc"><span class="tag poc">PoC</span> {t("exploit-code")}: {links}</p>\n'
+                out += table(*x, here)
+            elif kind == "todo":
+                do, facts = [i for i in x[0] if not words().fact.match(i)], [m for i in x[0] if (m := words().fact.match(i))]
+                out += f'<ul class="todo">{"".join(f"<li>{_item(linked(i) if first else near(i, here), scale)}</li>" for i in do)}</ul>\n' if do else ""
+                out += f'<dl class="facts">{"".join(f"<div><dt>{html.escape(m[1])}</dt><dd>{inline(near(m[2], here), scale)}</dd></div>" for m in facts)}</dl>\n' if facts else ""
+            elif kind in ("ul", "ol"):
+                out += f'<{kind} class="lines">' + "".join(f"<li>{_item(i, scale)}</li>" for i in x[0]) + f"</{kind}>\n"
         return out
 
-    body = go(b.blocks)
-    return f'<ul class="toc">{"".join(toc)}</ul>', body
+    groups, blocks = [], list(b.blocks)
+    while blocks and blocks[0][0] != "h2":           # the label and the corrections
+        kind, *x = blocks.pop(0)
+        if kind == "p" and (m := re.fullmatch(r"\[(TLP:CLEAR)\]\((https://[^()\s]+)\)", x[0])):
+            head += f'<a class="tlp" href="{tlp or html.escape(m[2])}">{m[1]}</a>'
+        elif kind == "p" and (m := FIXED.fullmatch(x[0])):
+            head += f'<details class="fix"><summary>{html.escape(m[1])}</summary><p>{inline(m[2][0].upper() + m[2][1:], scale)}</p></details>'
+        else:
+            head += go([(kind, *x)])
+    for x in blocks:
+        if x[0] == "h2":
+            groups.append((x[1], [[None, []]]))
+        elif x[0] == "news":
+            groups[-1][1].append([x, []])
+        else:
+            groups[-1][1][-1][1].append(x)
+    for g, (title, items) in enumerate(groups):
+        n += 1
+        at, need, bodies = n, (re.match(r"GIR-\d+", title) or [""])[0], []
+        toc.append(f'<li class="h2"><a href="#h{n}">{html.escape(title)}</a></li>')
+        for news_, inside in items:
+            lead = ""
+            if news_:
+                n += 1
+                _kind, name, url, source, mark = news_
+                toc.append(f'<li class="news"><a href="#h{n}">{html.escape(name)}</a></li>')
+                lead = f'<h3 id="h{n}"><a href="{html.escape(url)}">{html.escape(name)}</a> <span class="by">{html.escape(source)} {_plain(f"[{mark}]", scale)}</span></h3>\n'
+            if lead or inside:
+                bodies.append(lead + go(inside, need, first=not g))
+        shown = f'<span class="gir">{need}.</span> {html.escape(title[len(need):].lstrip(". "))}' if need else html.escape(title)
+        parts.append((f"h{at}", f'<h2 id="h{at}">{shown}</h2>\n', bodies))
+    return {"head": head, "parts": parts, "toc": f'<ul class="toc">{"".join(toc)}</ul>'}

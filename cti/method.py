@@ -166,7 +166,7 @@ class Method:
         """head: [(width, title)], rows: [[cell]] where the first cell names the row. The titles stand by the cells on a phone."""
         top = "".join(f'<th scope="col" style="width:{w}">{t}</th>' for w, t in head)
         line = lambda r: f'<tr><th scope="row">{r[0]}</th>' + "".join(f'<td data-l="{t}">{c}</td>' for (_w, t), c in zip(head[1:], r[1:])) + "</tr>\n"
-        return f'<table class="t"><thead><tr>{top}</tr></thead><tbody>\n{"".join(map(line, rows))}</tbody></table>'
+        return f'<table class="t{" two" if len(head) == 2 else ""}"><thead><tr>{top}</tr></thead><tbody>\n{"".join(map(line, rows))}</tbody></table>'
 
     def answered(self, part):
         """Who answers a question: the program, the program in part, or a person, and why."""

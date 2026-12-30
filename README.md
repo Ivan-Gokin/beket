@@ -27,6 +27,7 @@ These files describe the place and the words:
 - `content/ways.yaml`: how attackers get in and what to watch for; `content/measures.yaml`: the plan, five basics for everyone and steps for some fields and products; `content/tools.yaml`: tools that many groups share
 - `content/method.yaml`: the words of six pages that show how the programme is built, so that others can use it as a pattern: the pipeline step by step, ways to collect, requirements (from `girs.yaml`), software (`products.yaml`), sources with their ratings (`sources.yaml`), and the scales, Admiralty and TLP. The lists are the files the program works by, so change the file and the page follows. Each page has its lists as CSV and stays hidden until you approve it in `my_site.yaml`
 - `content/site.yaml`: every text of the site, in both languages. If one is missing, the site isn't built
+- `content/bulletin.yaml`: the words in a bulletin that the page is built from, such as "Update first"
 
 ## Get your own copy
 
@@ -57,7 +58,7 @@ A new copy collects nothing until you switch it on. Updates won't touch your own
 - `content/my_clusters.yaml`: your corrections to CERT-UA's clusters
 - `content/my_girs.yaml`: your wording of the requirements, and your products
 - `content/my_uk.yaml`: your own Ukrainian wording
-- `content/my_site.yaml`: the name of your public site, and which of its pages you approved
+- `content/my_site.yaml`: the name of your public site, a sentence about it, and which of its pages you approved
 - `content/my_settings.yaml`: how long data is kept, and the language of the brief you receive
 
 ## Try it on your computer first
@@ -427,7 +428,16 @@ After that the site updates itself after each collection and each change of your
 
 **Light and dark:** the site follows the reader's system, and a switch in the header overrides that. The choice stays in the reader's browser. The switch appears only if `look.css` has rules for `[data-theme="dark"]`.
 
-**The look** is in `content/look/`: `look.css`, the fonts and `icon.svg`. It is loaded after the plain style in `site/`. Replace it with your own, or delete the folder to get the plain style. The fonts, Tektur and IBM Plex Sans, are under the SIL Open Font License, see the files beside them.
+**The look** is in `content/look/`, and `look.css` there is loaded after the plain style in `site/`. Replace the folder with your own, or delete it to get the plain style.
+
+| File | What it does |
+| --- | --- |
+| `look.css`, `img/`, `fonts/` | Scrolls for the bulletin, a book for the method, and the way both print |
+| `icon.svg` | The icon in the browser's tab |
+| `logo.uk.svg`, `logo.en.svg`, or one `logo.svg` | Stand in place of the site's name at the top |
+| `map.webp`, `map-phone.webp` | The map on the front page. Without them there is no map. The places of the flags are in `look.css`, under `.pin` |
+
+The pictures were drawn for this site by code, with AI. The fonts, Alegreya and Literata, are under the SIL Open Font License, see the files beside them.
 
 With your own domain, enter it under Settings > Pages and add the variable `SITE_ADDRESS`.
 
