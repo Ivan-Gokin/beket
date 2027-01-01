@@ -1,0 +1,645 @@
+{
+"version": 7,
+"reports": {
+"https://www.microsoft.com/en-us/security/blog/2025/05/27/new-russia-affiliated-actor-void-blizzard-targets-critical-sectors-for-espionage/": {
+"groups": [
+"Void Blizzard"
+],
+"victims": {
+"Void Blizzard": {
+"state": "Void Blizzard regularly targets government organizations and law enforcement agencies, particularly in NATO member states and especially in countries that provide direct ...",
+"justice": "... Blizzard regularly targets government organizations and law enforcement agencies, particularly in NATO member states and especially in countries that provide direct ...",
+"defence": "Within Ukraine, Void Blizzard has successfully compromised organizations in multiple sectors, including education, transportation, and defense.",
+"arms": "Within Ukraine, Void Blizzard has successfully compromised organizations in multiple sectors, including education, transportation, and defense.",
+"education": "Within Ukraine, Void Blizzard has successfully compromised organizations in multiple sectors, including education, transportation, and defense.",
+"industry": "Within Ukraine, Void Blizzard has successfully compromised organizations in multiple sectors, including education, transportation, and defense."
+}
+},
+"sectors": [
+"health",
+"civil",
+"industry"
+],
+"ttps": {
+"T1566.001": "attachment",
+"T1566.002": "phishing link",
+"T1505.003": "Web Shell",
+"T1539": "cookies",
+"T1115": "clipboard"
+}
+},
+"https://highload.tech/uk/fejkovi-sajty-brygad-zsu-ta-zastosunky-pro-tryvogu-derzhspetszv-yazku-poperedzhaye-pro-novi-zagrozy/": {
+"groups": [
+"APT28",
+"Cyber Serp",
+"Ghostwriter",
+"Sandworm",
+"UAC-0050",
+"UAC-0173",
+"UAC-0226",
+"UAC-0244",
+"UAC-0246",
+"UAC-0252",
+"UAC-0263"
+],
+"victims": {
+"Sandworm": {
+"it": "... у першому кварталі атакував постачальників електронних комунікацій, підприємства тепло-, водо-, газо- й енергопостачання, держоргани та розробників ПЗ."
+},
+"UAC-0226": {
+"local": "UAC-0226 займається кібершпигунством проти осередків військових інновацій, військових формувань, правоохоронців і місцевого самоврядування.",
+"defence": "UAC-0226 займається кібершпигунством проти осередків військових інновацій, військових формувань, правоохоронців і місцевого самоврядування.",
+"justice": "UAC-0226 займається кібершпигунством проти осередків військових інновацій, військових формувань, правоохоронців і місцевого самоврядування."
+},
+"UAC-0252": {
+"local": "UAC-0252 атакує з січня 2026 року органи місцевого самоврядування, об’єкти критичної інфраструктури та військові формування.",
+"defence": "UAC-0252 атакує з січня 2026 року органи місцевого самоврядування, об’єкти критичної інфраструктури та військові формування.",
+"critical": "UAC-0252 атакує з січня 2026 року органи місцевого самоврядування, об’єкти критичної інфраструктури та військові формування."
+}
+},
+"sectors": [],
+"ttps": {}
+},
+"https://web-assets.esetstatic.com/wls/en/papers/threat-reports/eset-apt-activity-report-q2-2026-q3-2026.pdf": {
+"groups": [
+"APT28",
+"Gamaredon Group",
+"Ghostwriter",
+"Turla",
+"UAC-0099",
+"UAC-0244",
+"Void Blizzard"
+],
+"victims": {
+"Ghostwriter": {
+"industry": "FrostyNeighbor attacked a manufacturing company in Ukraine"
+}
+},
+"sectors": [
+"it"
+],
+"ttps": {}
+},
+"https://mallory.ai/stories/01a2a977-7c9d-71fe-b423-7a25eec44020": {
+"groups": [
+"GitPower campaign"
+],
+"victims": {},
+"sectors": [],
+"ttps": {
+"T1566.002": "email address link",
+"T1059.001": "PowerShell",
+"T1059.005": "VBScript",
+"T1053.005": "scheduled task",
+"T1027": "obfuscated",
+"T1497": "sandbox",
+"T1071.001": "HTTP C2",
+"T1486": "ransomware"
+}
+},
+"https://rogueauthority.org/azalea-loader-macro-ukraine-kherson-phishing": {
+"groups": [
+"Azalea campaign"
+],
+"victims": {
+"Azalea campaign": {
+"state": "A phishing email targeted a local government administration in Ukraine’s Kherson region.",
+"local": "A phishing email targeted a local government administration in Ukraine’s Kherson region."
+}
+},
+"sectors": [
+"state",
+"local"
+],
+"ttps": {
+"T1566.001": "attachment",
+"T1059.003": "cmd.exe",
+"T1059.006": "Python",
+"T1053.005": "scheduled task",
+"T1497": "Sandbox",
+"T1539": "cookies"
+}
+},
+"https://mallory.ai/stories/01a260b8-a66a-704a-a3ae-e0d62a106f04": {
+"groups": [
+"COBA campaign"
+],
+"victims": {
+"COBA campaign": {
+"defence": "ExaTrack published a report detailing a campaign active from at least September through December 2026 against Ukrainian defense and government targets.",
+"arms": "ExaTrack published a report detailing a campaign active from at least September through December 2026 against Ukrainian defense and government targets.",
+"state": "A phishing campaign began targeting Ukrainian organizations, particularly in defense and government administration."
+}
+},
+"sectors": [],
+"ttps": {
+"T1091": "usb",
+"T1059.001": "PowerShell",
+"T1059.005": "VBS",
+"T1059.007": "JavaScript",
+"T1218.011": "rundll32",
+"T1053.005": "scheduled task",
+"T1546.015": "COM hijacking",
+"T1574.001": "Sideloading",
+"T1027": "obfuscated",
+"T1497": "sandbox",
+"T1539": "cookies",
+"T1113": "screenshot",
+"T1071.001": "C2 over **HTTPS**, with other samples using **HTTP"
+}
+},
+"https://www.seqrite.com/blog/from-phishing-email-to-azalea-agent-uncovering-a-multi-stage-attack-on-ukrainian-government-bodies/": {
+"groups": [
+"Azalea campaign"
+],
+"victims": {
+"Azalea campaign": {
+"state": "From Phishing Email to Azalea Agent: Uncovering a Multi-Stage Attack on Ukrainian Government Bodies | Seqrite"
+}
+},
+"sectors": [
+"state",
+"defence"
+],
+"ttps": {
+"T1566.001": "",
+"T1190": "public-facing",
+"T1059.003": "",
+"T1053.005": "",
+"T1027": "",
+"T1036.007": "и.pdf.lnk",
+"T1497": "sandbox",
+"T1056.001": "",
+"T1021.001": "RDP, and Prometheus Node Exporter",
+"T1115": "",
+"T1071.001": "",
+"T1027.007": "",
+"T1027.009": "",
+"T1036": "",
+"T1057": "",
+"T1082": "",
+"T1083": "",
+"T1106": "",
+"T1113": "",
+"T1140": "",
+"T1204.002": "",
+"T1547.001": "",
+"T1564.003": "",
+"T1573": ""
+}
+},
+"https://thehackernews.com/2026/06/google-details-turlas-new-stockstay.html": {
+"groups": [
+"Turla"
+],
+"victims": {
+"Turla": {
+"state": "... backdoor called STOCKSTAY that has been deployed against government and military organizations in Ukraine, and entities that have an interest in Italian foreign policy.",
+"defence": "... backdoor called STOCKSTAY that has been deployed against government and military organizations in Ukraine, and entities that have an interest in Italian foreign policy."
+}
+},
+"sectors": [
+"state",
+"defence",
+"critical"
+],
+"ttps": {
+"T1566.001": "attachment",
+"T1059.006": "Python",
+"T1218.005": "HTA",
+"T1027": "obfuscates",
+"T1021.001": "RDP file attachment that, when op",
+"T1071.001": "C2) via a secure WebSocket connection, utilizing the open-source websocket"
+}
+},
+"https://thehackernews.com/2026/05/new-russian-linked-greyvibe-targets.html": {
+"groups": [
+"GREYVIBE"
+],
+"victims": {},
+"sectors": [],
+"ttps": {
+"T1566.002": "phishing emails to distribute link",
+"T1204.004": "ClickFix",
+"T1059.001": "PowerShell",
+"T1059.007": "JavaScript",
+"T1027": "obfuscators",
+"T1021.001": "RDP access setup",
+"T1113": "screenshot",
+"T1496.001": "XMRig"
+}
+},
+"https://blog.synapticsystems.de/swipe-right-for-silentloop-inside-uac-0244s-ukrainian-queens-campaign": {
+"groups": [
+"UAC-0244"
+],
+"victims": {},
+"sectors": [],
+"ttps": {
+"T1059.001": "PowerShell",
+"T1059.003": "cmd",
+"T1059.006": "Python",
+"T1053.005": "scheduled task",
+"T1027": "obfuscation",
+"T1497": "sandbox",
+"T1113": "screenshot",
+"T1071.001": "WebSocket C2",
+"T1572": "Ligolo-ng",
+"T1102.001": "dead drop"
+}
+},
+"https://www.eset.com/blog/en/research/gorbag-orcs-border-harvesting-intelligence-ukraine/": {
+"groups": [
+"Gorbag"
+],
+"victims": {
+"Gorbag": {
+"arms": "... exclusively on Ukrainian targets, with a clear preference for law enforcement and justice entities, local administrations near the front line, and the defense sector.",
+"justice": "... exclusively on Ukrainian targets, with a clear preference for law enforcement and justice entities, local administrations near the front line, and the defense sector.",
+"industry": "... strategic priorities: Ukrainian law enforcement and justice entities, local administrations, the defense sector, and a major transportation hub for foreign military aid.",
+"state": "About a quarter of Gorbag’s targets are Ukrainian governmental organizations active in the law enforcement and justice sectors.",
+"local": "Another quarter of Gorbag’s targets are local governmental entities, most of them city councils in areas close to the front line."
+}
+},
+"sectors": [
+"arms",
+"justice"
+],
+"ttps": {
+"T1566.001": "",
+"T1059.001": "PowerShell",
+"T1059.005": "VBA",
+"T1027": "Obfuscated",
+"T1539": "",
+"T1021.001": "rdp, .pfx, or .json",
+"T1102.001": "dead drop",
+"T1005": "",
+"T1027.009": "",
+"T1048.001": "",
+"T1059": "",
+"T1070.004": "",
+"T1071.001": "",
+"T1199": "",
+"T1203": "",
+"T1204.002": "",
+"T1217": "",
+"T1547.001": "",
+"T1555.003": "",
+"T1560": "",
+"T1567": "",
+"T1583": "",
+"T1586.002": "",
+"T1587.001": "",
+"T1588.001": "",
+"T1588.005": ""
+}
+},
+"https://www.eset.com/blog/en/research/mythicratatoskr-yggdrasil-enabled-backdoor-deployed-uac0099-sandworm-collaboration/": {
+"groups": [
+"Sandworm",
+"UAC-0099"
+],
+"victims": {
+"Sandworm": {
+"critical": "In April 2022, CERT‑UA thwarted an attack against an energy company in Ukraine where the Sandworm group tried to deploy a new variant of this malware, Industroyer2."
+}
+},
+"sectors": [
+"industry"
+],
+"ttps": {}
+},
+"https://www.microsoft.com/en-us/security/blog/2026/09/29/star-blizzard-refines-phishing-and-malware-delivery-with-the-redflick-technique/": {
+"groups": [
+"Callisto"
+],
+"victims": {
+"Callisto": {
+"state": "... individuals and institutions as well as international non-government organizations (NGOs), Western think tanks, governments, and other organizations associated with ...",
+"civil": "... as well as international non-government organizations (NGOs), Western think tanks, governments, and other organizations associated with international policy—particularly ...",
+"finance": "... individuals and institutions, as well as international NGOs, think tanks, governments, and financial institutions that have supported Ukraine politically or financially.",
+"education": "... Strategic Discussion” – Initial contact campaign targeting government officials, foreign policy practitioners, security researchers, academia, media, and NGOs."
+}
+},
+"sectors": [
+"state",
+"civil"
+],
+"ttps": {
+"T1566.001": "attachment",
+"T1566.002": "email contact with targets before sending a follow-up containing a malicious link",
+"T1684.001": "impersonating",
+"T1204.004": "ClickFix",
+"T1059.001": "PowerShell",
+"T1059.003": "cmd.exe",
+"T1059.006": "Python",
+"T1218.007": "msiexec",
+"T1053.005": "scheduled task",
+"T1027": "obfuscated",
+"T1021.002": "SMB",
+"T1115": "clipboard"
+}
+},
+"https://www.eset.com/blog/en/research/gamaredon-2025-leveraging-tunnels-workers-dead-drops-new-alliances/": {
+"groups": [
+"Gamaredon Group"
+],
+"victims": {
+"Gamaredon Group": {
+"state": "Throughout 2025, Gamaredon exclusively targeted governmental and military institutions in Ukraine.",
+"defence": "Throughout 2025, Gamaredon exclusively targeted governmental and military institutions in Ukraine."
+}
+},
+"sectors": [
+"state",
+"defence"
+],
+"ttps": {
+"T1566.001": "attachment",
+"T1091": "USB",
+"T1059.001": "PowerShell",
+"T1059.005": "VBScript",
+"T1218.005": "HTA",
+"T1572": "bore",
+"T1102.001": "dead drop"
+}
+},
+"https://interfax.com.ua/news/interview/1224037.html": {
+"groups": [
+"Gamaredon Group",
+"UAC-0050",
+"UAC-0150",
+"UAC-0246"
+],
+"victims": {},
+"sectors": [],
+"ttps": {}
+},
+"https://socradar.io/blog/denmark-greenland-ukraine-under-ddos-3-mar26/": {
+"groups": [
+"NoName057(16)"
+],
+"victims": {
+"NoName057(16)": {
+"arms": "... complemented by significant targeting of Ukrainian defense industry companies (10.7%), tourism and travel infrastructure (11.1%) — particularly across Greenland’s Arctic ...",
+"industry": "... companies (10.7%), tourism and travel infrastructure (11.1%) — particularly across Greenland’s Arctic economy — and critical transportation infrastructure (9.5%).",
+"state": "... a comprehensive, multi-sector targeting strategy affecting government, critical infrastructure, defense industry, media, education, and tourism entities simultaneously ...",
+"education": "... critical infrastructure, defense industry, media, education, and tourism entities simultaneously across three countries and multiple international commercial targets.",
+"critical": "... multi-sector targeting strategy affecting government, critical infrastructure, defense industry, media, education, and tourism entities simultaneously across three ...",
+"civil": "... government, critical infrastructure, defense industry, media, education, and tourism entities simultaneously across three countries and multiple international commercial ...",
+"defence": "The campaign targeted a strategically selected cross-section of government, critical infrastructure, defense, and economic entities across three countries.",
+"it": "... manufacturers of armored vehicles (www.autokraz.com.ua), drone and UAV components, telemetry systems, electronic warfare equipment, and defense-related IT services."
+}
+},
+"sectors": [
+"arms"
+],
+"ttps": {
+"T1195": "supply chain",
+"T1539": "cookies",
+"T1498": "DDoS"
+}
+},
+"https://therecord.media/russian-espionage-financial-theft-campaign": {
+"groups": [
+"Gamaredon Group",
+"UAC-0006",
+"UAC-0050"
+],
+"victims": {
+"Gamaredon Group": {
+"state": "... tracked as UAC-0010 — also known by the name Gamaredon — remains the most active state-sponsored threat actor targeting Ukrainian state agencies and defense enterprises."
+}
+},
+"sectors": [],
+"ttps": {}
+},
+"https://therecord.media/smokeloader-malware-russia-ukraine-financial-institutions": {
+"groups": [
+"UAC-0006"
+],
+"victims": {
+"UAC-0006": {
+"state": "... and November 2023, researchers identified 23 Smokeloader campaigns aimed at various targets in Ukraine, including financial institutions and government organizations.",
+"finance": "... and November 2023, researchers identified 23 Smokeloader campaigns aimed at various targets in Ukraine, including financial institutions and government organizations."
+}
+},
+"sectors": [
+"state",
+"finance"
+],
+"ttps": {
+"T1486": "ransomware"
+}
+},
+"https://www.kmu.gov.ua/news/khakery-rozsylaiut-lysty-derzhustanovam-vid-imeni-dtek-dlia-vstanovlennia-prohram-viddalenoho-dostupu": {
+"groups": [
+"UAC-0050"
+],
+"victims": {
+"UAC-0050": {
+"state": "... реагування на кіберінциденти, кібератаки, кіберзагрози CERT-UA, що діє при Держспецзв’язку, зафіксували нову кібератаку угруповання UAC-0050 на державні установи."
+}
+},
+"sectors": [
+"state",
+"critical",
+"finance"
+],
+"ttps": {
+"T1566.002": "лист із прикріпленим PDF-файлом, у якому містилося посиланн",
+"T1684.001": "від імені",
+"T1204.001": "переходити за сумнівними посиланнями",
+"T1219": "LiteManager"
+}
+},
+"https://www.eset.com/blog/en/research/gamaredon-x-turla-collab/": {
+"groups": [
+"Gamaredon Group",
+"Turla"
+],
+"victims": {},
+"sectors": [
+"state"
+],
+"ttps": {}
+},
+"https://www.microsoft.com/en-us/security/blog/2025/02/12/the-badpilot-campaign-seashell-blizzard-subgroup-conducts-multiyear-global-access-operation/": {
+"groups": [
+"Sandworm"
+],
+"victims": {
+"Sandworm": {
+"critical": "... to global targets across sensitive sectors including energy, oil and gas, telecommunications, shipping, arms manufacturing, in addition to international governments.",
+"telecom": "... to global targets across sensitive sectors including energy, oil and gas, telecommunications, shipping, arms manufacturing, in addition to international governments.",
+"industry": "... to global targets across sensitive sectors including energy, oil and gas, telecommunications, shipping, arms manufacturing, in addition to international governments.",
+"state": "... included critical infrastructure such as energy and water, government, military, transportation and logistics, manufacturing, telecommunications, and other supportive ...",
+"it": "Other hybrid methods have included compromise of regional managed IT service providers, which often afforded regional or vertical-specific access to diverse targets.",
+"education": "In 2022, its primary focus was Ukraine, specifically targeting the energy, retail, education, consulting, and agriculture sectors."
+}
+},
+"sectors": [],
+"ttps": {
+"T1566.001": "attachment",
+"T1059.001": "PowerShell",
+"T1059.003": "cmd.exe",
+"T1059.005": "VBScript",
+"T1059.006": "Python",
+"T1059.007": "JavaScript",
+"T1218.005": "HTA",
+"T1218.007": "msiexec",
+"T1218.010": "regsvr32",
+"T1047": "WMI",
+"T1053.005": "Scheduled Task",
+"T1505.003": "Web shell",
+"T1027": "obfuscated",
+"T1003.001": "LSASS",
+"T1021.001": "RDP) and SecureShell (SSH) Protoc",
+"T1021.002": "PSExec",
+"T1115": "clipboard",
+"T1572": "Chisel",
+"T1090.003": "Tor",
+"T1486": "ransomware"
+}
+},
+"https://thehackernews.com/2026/01/russia-aligned-hackers-abuse-viber-to.html": {
+"groups": [
+"UAC-0184"
+],
+"victims": {
+"UAC-0184": {
+"defence": "Russia-Aligned Hackers Abuse Viber to Target Ukrainian Military and Government",
+"state": "... known as UAC-0184 has been observed targeting Ukrainian military and government entities by leveraging the Viber messaging platform to deliver malicious ZIP archives."
+}
+},
+"sectors": [
+"state",
+"defence"
+],
+"ttps": {
+"T1059.001": "PowerShell",
+"T1053.005": "scheduled task",
+"T1574.001": "side-loading"
+}
+},
+"https://cloudsek.com/blog/getsmoked-uac-0006-returns-with-smokeloader-targeting-ukraines-largest-state-owned-bank": {
+"failed": 3
+},
+"https://www.microsoft.com/en-us/security/blog/2024/12/11/frequent-freeloader-part-ii-russian-actor-secret-blizzard-using-tools-of-other-groups-to-attack-ukraine/": {
+"groups": [
+"Turla"
+],
+"victims": {
+"Turla": {
+"state": "... targeting a wide array of sectors, but most prominently ministries of foreign affairs, embassies, government offices, defense departments, and defense-related companies ..."
+}
+},
+"sectors": [],
+"ttps": {
+"T1684.001": "impersonating",
+"T1189": "watering hole",
+"T1059.001": "PowerShell",
+"T1047": "WMI",
+"T1574.001": "sideloading",
+"T1505.003": "Webshell",
+"T1027": "obfuscated",
+"T1539": "cookies",
+"T1056.001": "keylogging",
+"T1021.002": "SMB",
+"T1115": "clipboard",
+"T1071.001": "C2 at http",
+"T1496.001": "XMRIG"
+}
+},
+"https://cip.gov.ua/services/cm/api/attachment/download?id=71277": {
+"groups": [
+"APT28",
+"Gamaredon Group",
+"Sandworm",
+"UAC-0218",
+"UAC-0227"
+],
+"victims": {},
+"sectors": [],
+"ttps": {}
+},
+"https://cip.gov.ua/services/cm/api/attachment/download?id=68768": {
+"groups": [
+"APT28"
+],
+"victims": {
+"APT28": {
+"telecom": "December 2023 attack on Ukraine’s largest telecommunications",
+"state": "the December attack on the state registries of the Ministry of",
+"critical": "Direct attacks on critical infrastructure (CI) have become signifi-",
+"arms": "attacks targeting the defense industry.",
+"defence": "against individual military personnel whose computers may contain"
+}
+},
+"sectors": [
+"state",
+"arms",
+"telecom"
+],
+"ttps": {
+"T1566.001": "attachment",
+"T1566.002": "emails from the second campaign, there was a link",
+"T1195": "supply chain",
+"T1091": "Usb",
+"T1059.001": "PowerShell",
+"T1059.005": "VBS",
+"T1059.006": "Python",
+"T1059.007": "JavaScript",
+"T1218.005": "HTA",
+"T1539": "Cookies",
+"T1056.001": "keylogging",
+"T1113": "screenshot",
+"T1090.003": "Tor",
+"T1219": "anydesk",
+"T1486": "ransomware"
+}
+},
+"https://cip.gov.ua/services/cm/api/attachment/download?id=68770": {
+"groups": [
+"UAC-0006",
+"UAC-0149",
+"UAC-0180",
+"UAC-0184",
+"UAC-0188",
+"UAC-0200"
+],
+"victims": {},
+"sectors": [
+"critical"
+],
+"ttps": {}
+},
+"https://cip.gov.ua/services/cm/api/attachment/download?id=68774": {
+"groups": [
+"Gamaredon Group",
+"Sandworm"
+],
+"victims": {},
+"sectors": [
+"civil"
+],
+"ttps": {}
+},
+"https://cip.gov.ua/services/cm/api/attachment/download?id=68772": {
+"groups": [
+"Gamaredon Group",
+"InvisiMole",
+"Sandworm"
+],
+"victims": {},
+"sectors": [
+"arms",
+"critical",
+"telecom",
+"finance",
+"industry"
+],
+"ttps": {}
+}
+}
+}
