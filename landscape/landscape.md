@@ -1,4 +1,4 @@
-# Who attacks Ukraine, 01 January 2027
+# Who attacks Ukraine, 02 January 2027
 
 61 groups from 206 public reports since 2018-03-22. Drafted by fixed rules; check a line against its report before you rely on it.
 

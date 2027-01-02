@@ -1,6 +1,6 @@
 {
 "schema": 1,
-"made": "2027-01-01",
+"made": "2027-01-02",
 "country": "UA",
 "sectors": {"any": "Everyone", "state": "State bodies", "local": "Local authorities", "defence": "Defence Forces", "arms": "Defence industry", "justice": "Police, courts, notaries", "health": "Healthcare", "education": "Education and research", "critical": "Energy, water, heating", "telecom": "Telecom", "finance": "Banks and finance", "it": "IT and software", "civil": "Media, NGOs, think tanks", "industry": "Transport, farming, manufacturing"},
 "families": {"gru": "Russian military intelligence (GRU)", "fsb": "FSB", "svr": "Russian foreign intelligence (SVR)", "belarus": "Belarus", "luhansk": "Security bodies in occupied Luhansk", "russia": "Russia, service unknown", "china": "China", "north_korea": "North Korea", "other": "Other states", "hire": "Mercenaries", "crime": "Crime, sometimes with espionage", "public": "Groups that act in public", "none": "Nobody named"},
